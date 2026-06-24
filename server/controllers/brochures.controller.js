@@ -1,0 +1,13 @@
+export const getBrochures = async (req, res, next) => {};
+export const getBrochureById = async (req, res, next) => {};
+export const createBrochure = async (req, res, next) => {};
+export const updateBrochure = async (req, res, next) => {};
+export const deleteBrochure = async (req, res, next) => {};
+export const getMyBrochures = async (req, res, next) => {};
+export const updateBrochureStatus = async (req, res, next) => {};
+export const addBrochureImage = async (req, res, next) => {};
+export const deleteBrochureImage = async (req, res, next) => {};
+export const getBrochureAvailability = async (req, res, next) => {};
+export const addBrochureAvailability = async (req, res, next) => {};
+export const deleteBrochureAvailability = async (req, res, next) => {};
+export const getBrochureReviews = async (req, res, next) => {};
