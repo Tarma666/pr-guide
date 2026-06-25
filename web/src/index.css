@@ -4,9 +4,16 @@
  
 @layer base {
   :root {
-    --brand-primary: "";
-    --brand-light: "";
-    --brand-dark: "";
+    --brand-light: #FFF4E0;
+    --brand-soft: #FFCC70;
+    --brand: #F5A623;
+    --brand-deep: #E08C10;
+    --brand-dark: #B86E0A;
+
+    --surface-cream: #FFFBF4;
+    --surface-beige: #F7EDD8;
+    --surface-mocha: #DDD0B0;
+    --surface-brown: #2C2010;
 
     --background: 0 0% 100%;
     --foreground: 222.2 84% 4.9%;
@@ -40,9 +47,16 @@
   }
  
   .dark {
-    --brand-primary: "";
-    --brand-light: "";
-    --brand-dark: "";
+    --brand-light: #FFF4E0;
+    --brand-soft: #FFCC70;
+    --brand: #F5A623;
+    --brand-deep: #E08C10;
+    --brand-dark: #B86E0A;
+
+    --surface-cream: #2C2010;
+    --surface-beige: #DDD0B0;
+    --surface-mocha: #F7EDD8;
+    --surface-brown: #FFFBF4;
 
     --background: 222.2 84% 4.9%;
     --foreground: 210 40% 98%;

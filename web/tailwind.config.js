@@ -6,12 +6,26 @@ export default {
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
+    // 반응형 브레이크포인트 (Mobile First)
+    // 주의: 기본 스타일은 모바일(~768px) 기준이며, sm / xl / 2xl 등 3단계 외 브레이크포인트는 사용을 금지합니다.
+    screens: {
+      md: '768px',   // 태블릿
+      lg: '1024px',  // 데스크탑
+    },
     extend: {
       colors: {
         brand: {
-          DEFAULT: "var(--brand-primary)",
           light: "var(--brand-light)",
+          soft: "var(--brand-soft)",
+          DEFAULT: "var(--brand)",
+          deep: "var(--brand-deep)",
           dark: "var(--brand-dark)",
+        },
+        surface: {
+          cream: "var(--surface-cream)",
+          beige: "var(--surface-beige)",
+          mocha: "var(--surface-mocha)",
+          brown: "var(--surface-brown)",
         },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
