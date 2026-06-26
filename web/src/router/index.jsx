@@ -6,7 +6,7 @@ import AuthLayout from '@/components/layout/AuthLayout';
 import Login from '@/pages/auth/Login';
 import Register from '@/pages/auth/Register';
 import Explore from '@/pages/explore/ExplorePage';
-import BrochureDetail from '@/pages/explore/BrochureDetail';
+import BrochureDetail from '@/pages/explore/BrochureDetailPage';
 import ChatList from '@/pages/chat/ChatList';
 import ChatDetail from '@/pages/chat/ChatDetail';
 import BookingStatus from '@/pages/booking/BookingStatus';

@@ -1,0 +1,54 @@
+{
+  "common": {
+    "search": "",
+    "cancel": "",
+    "confirm": "",
+    "close": "",
+    "save": "",
+    "delete": "",
+    "edit": "",
+    "back": "",
+    "loading": "",
+    "error": ""
+  },
+  "nav": {
+    "explore": "",
+    "chat": "",
+    "booking": "",
+    "profile": ""
+  },
+  "header": {
+    "registerGuide": "",
+    "login": "",
+    "logout": "",
+    "helpCenter": "",
+    "languageAndCurrency": "",
+    "alarm": "",
+    "settings": ""
+  },
+  "search": {
+    "placeholder": "",
+    "region": "",
+    "regionPlaceholder": "",
+    "date": "",
+    "datePlaceholder": "",
+    "people": "",
+    "peoplePlaceholder": "",
+    "language": "",
+    "languagePlaceholder": "",
+    "clearAll": "",
+    "recommendedRegions": "",
+    "adult": "",
+    "child": ""
+  },
+  "badge": {
+    "online": "",
+    "offline": ""
+  },
+  "auth": {
+    "login": "",
+    "register": "",
+    "email": "",
+    "password": ""
+  }
+}

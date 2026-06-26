@@ -1,0 +1,54 @@
+{
+  "common": {
+    "search": "Search",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "close": "Close",
+    "save": "Save",
+    "delete": "Delete",
+    "edit": "Edit",
+    "back": "Back",
+    "loading": "Loading...",
+    "error": "An error occurred"
+  },
+  "nav": {
+    "explore": "Explore",
+    "chat": "Chat",
+    "booking": "Booking",
+    "profile": "Profile"
+  },
+  "header": {
+    "registerGuide": "Register as Guide",
+    "login": "Login or Sign up",
+    "logout": "Logout",
+    "helpCenter": "Help Center",
+    "languageAndCurrency": "Language & Currency",
+    "alarm": "Notifications",
+    "settings": "Settings"
+  },
+  "search": {
+    "placeholder": "Start your search",
+    "region": "Region",
+    "regionPlaceholder": "Search destination",
+    "date": "Date",
+    "datePlaceholder": "Add dates",
+    "people": "Guests",
+    "peoplePlaceholder": "Add guests",
+    "language": "Language",
+    "languagePlaceholder": "Select language",
+    "clearAll": "Clear all",
+    "recommendedRegions": "Recommended regions",
+    "adult": "Adults",
+    "child": "Children"
+  },
+  "badge": {
+    "online": "ONLINE",
+    "offline": "OFFLINE"
+  },
+  "auth": {
+    "login": "Login",
+    "register": "Sign up",
+    "email": "Email",
+    "password": "Password"
+  }
+}

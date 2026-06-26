@@ -1,43 +1,89 @@
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Header from './Header';
 import SearchBar from '../features/brochure/SearchBar';
+import BottomTabBar from './BottomTabBar';
 
-const titleMap = {
-  '/chats': '채팅',
-  '/bookings': '예약 현황',
-  '/profile': '프로필',
-  '/settings': '설정',
-  '/reviews': '리뷰 관리',
-  '/guide/brochures': '내 브로셔',
-  '/guide/bookings': '예약 관리',
+const getPageTitle = (pathname) => {
+  if (pathname.startsWith('/chats')) return '채팅';
+  if (pathname.startsWith('/bookings') || pathname.startsWith('/guide/bookings')) return '예약 현황';
+  if (pathname.startsWith('/profile')) return '프로필';
+  if (pathname.startsWith('/settings')) return '설정';
+  if (pathname.startsWith('/reviews')) return '리뷰 관리';
+  if (pathname.startsWith('/guide/brochures')) return '내 브로셔';
+  if (pathname.startsWith('/explore/')) return '브로셔 상세';
+  return '나란이';
 };
 
 const ROUTES_WITH_SEARCH = ['/', '/explore'];
 
 export default function MainLayout() {
   const location = useLocation();
-  const pageTitle = titleMap[location.pathname] || '나란이';
+  const pageTitle = getPageTitle(location.pathname);
   
   // 루트와 /explore 외에는 showSearch = false
   const showSearch = ROUTES_WITH_SEARCH.includes(location.pathname);
+  
+  // 브로셔 상세 페이지 여부 확인
+  const isBrochureDetail = location.pathname.match(/^\/explore\/\d+/);
+
+  const [isScrolled, setIsScrolled] = useState(false);
+  const lastScrollY = useRef(0);
+  const isSnapping = useRef(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+
+      if (isSnapping.current) {
+        if (currentScrollY === 0) isSnapping.current = false;
+        setIsScrolled(currentScrollY > 50);
+        lastScrollY.current = currentScrollY;
+        return;
+      }
+
+      // 50px 지점에서 위로 스크롤 시 강제로 0px로 스크롤 (스냅 효과)
+      if (currentScrollY < lastScrollY.current && currentScrollY > 0 && currentScrollY <= 50) {
+        isSnapping.current = true;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        // 스크롤이 정확히 0에 도달하지 않더라도 락을 풀어주기 위한 타임아웃
+        setTimeout(() => { isSnapping.current = false; }, 500);
+      }
+
+      setIsScrolled(currentScrollY > 50);
+      lastScrollY.current = currentScrollY;
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   return (
     <div className="flex flex-col min-h-screen bg-white pb-[64px] lg:pb-0">
-      {/* Header Sticky Container */}
-      <Header showSearch={showSearch} title={pageTitle} />
       
-      {/* 별도 검색 영역 (Header와 완전히 분리) */}
-      {showSearch && (
-        <div className="w-full bg-[#f8f8f8] py-4 lg:py-6 sticky top-0 lg:top-20 z-30 flex justify-center px-4">
-          <SearchBar />
-        </div>
-      )}
+      {/* =========================================
+          Single Sticky Container (z-50)
+      ========================================= */}
+      <div className={`sticky top-0 z-50 bg-[#f8f8f8] flex flex-col ${isBrochureDetail ? 'hidden lg:flex' : ''}`}>
+        {/* Header: z-30 (투명 배경, 중앙 클릭 통과) */}
+        <Header showSearch={showSearch} title={pageTitle} />
+        
+        {/* SearchBar 영역: z-20 (Header 뒤로 들어감) */}
+        {showSearch && (
+          <div className={`w-full flex justify-center px-4 transition-all duration-300 ease-in-out relative z-20 ${
+            isScrolled ? 'py-0 max-h-0 overflow-visible' : 'py-4 lg:py-6 max-h-[150px]'
+          }`}>
+            <SearchBar isScrolled={isScrolled} />
+          </div>
+        )}
+      </div>
       
       {/* Main Content Area */}
       <main className="flex-1 w-full">
         <Outlet />
       </main>
+
+      {/* 모바일 하단 탭바 */}
+      {!isBrochureDetail && <BottomTabBar />}
     </div>
   );
 }

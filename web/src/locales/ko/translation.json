@@ -1,0 +1,54 @@
+{
+  "common": {
+    "search": "검색",
+    "cancel": "취소",
+    "confirm": "확인",
+    "close": "닫기",
+    "save": "저장",
+    "delete": "삭제",
+    "edit": "수정",
+    "back": "뒤로",
+    "loading": "로딩 중",
+    "error": "오류가 발생했습니다"
+  },
+  "nav": {
+    "explore": "탐색",
+    "chat": "채팅",
+    "booking": "예약",
+    "profile": "프로필"
+  },
+  "header": {
+    "registerGuide": "가이드 등록하기",
+    "login": "로그인 또는 회원가입",
+    "logout": "로그아웃",
+    "helpCenter": "도움말 센터",
+    "languageAndCurrency": "언어 및 통화",
+    "alarm": "알림",
+    "settings": "설정"
+  },
+  "search": {
+    "placeholder": "검색을 시작해 보세요",
+    "region": "지역",
+    "regionPlaceholder": "여행지 검색",
+    "date": "날짜",
+    "datePlaceholder": "날짜 입력",
+    "people": "인원",
+    "peoplePlaceholder": "게스트 추가",
+    "language": "언어",
+    "languagePlaceholder": "언어 선택",
+    "clearAll": "전체 삭제",
+    "recommendedRegions": "추천 여행지",
+    "adult": "성인",
+    "child": "어린이"
+  },
+  "badge": {
+    "online": "ONLINE",
+    "offline": "OFFLINE"
+  },
+  "auth": {
+    "login": "로그인",
+    "register": "회원가입",
+    "email": "이메일",
+    "password": "비밀번호"
+  }
+}

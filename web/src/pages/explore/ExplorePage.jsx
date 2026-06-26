@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useInView } from 'react-intersection-observer';
+import { useTranslation } from 'react-i18next';
 import BrochureCard from '../../components/features/brochure/BrochureCard';
 
 const DUMMY_DATA = [
@@ -110,6 +111,7 @@ const DUMMY_DATA = [
 ];
 
 export default function ExplorePage() {
+  const { t } = useTranslation();
   const [items, setItems] = useState(DUMMY_DATA);
   const { ref, inView } = useInView({
     threshold: 0,

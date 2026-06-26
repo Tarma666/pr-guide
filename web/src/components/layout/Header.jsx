@@ -2,6 +2,9 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Globe, Menu, User, X } from 'lucide-react';
 import { useAuthStore } from '../../stores/authStore';
+import Modal from '../common/Modal';
+import { useTranslation } from 'react-i18next';
+import { useUiStore } from '../../stores/uiStore';
 
 const LANGS = [
   { code: 'ko', label: '한국어' },
@@ -15,6 +18,8 @@ const LANGS = [
 export default function Header({ showSearch = true, title = '나란이' }) {
   const navigate = useNavigate();
   const { isLoggedIn, logout } = useAuthStore();
+  const { openModal } = useUiStore();
+  const { t, i18n } = useTranslation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isLangModalOpen, setIsLangModalOpen] = useState(false);
   const menuRef = useRef(null);
@@ -32,12 +37,13 @@ export default function Header({ showSearch = true, title = '나란이' }) {
 
   // 언어 선택 저장 핸들러
   const handleLangSelect = (code) => {
-    localStorage.setItem('language', code);
+    localStorage.setItem('narani_lang', code);
+    i18n.changeLanguage(code);
     setIsLangModalOpen(false);
   };
 
   return (
-    <header className={`sticky top-0 z-40 bg-[#f8f8f8] ${showSearch ? 'hidden lg:block' : ''}`}>
+    <header className={`relative z-30 pointer-events-none ${showSearch ? 'hidden lg:block' : ''}`}>
       <div className="max-w-[1440px] mx-auto px-4 lg:px-8">
         
         {/* 데스크탑 레이아웃 (lg: 1024px 이상) */}
@@ -45,7 +51,7 @@ export default function Header({ showSearch = true, title = '나란이' }) {
           {/* 좌측: 로고 */}
           <div 
             onClick={() => navigate('/')}
-            className="text-[#F5A623] font-black text-2xl cursor-pointer shrink-0 tracking-tighter"
+            className="text-[#F5A623] font-black text-2xl cursor-pointer shrink-0 tracking-tighter pointer-events-auto"
           >
             나란이
           </div>
@@ -54,10 +60,10 @@ export default function Header({ showSearch = true, title = '나란이' }) {
           <div className="flex-1"></div>
 
           {/* 우측: 버튼 그룹 */}
-          <div className="flex items-center gap-2 shrink-0 relative" ref={menuRef}>
+          <div className="flex items-center gap-2 shrink-0 relative pointer-events-auto" ref={menuRef}>
             {/* 가이드 등록하기 버튼 */}
             <button className="text-sm font-medium text-gray-800 hover:bg-gray-50 px-4 py-2.5 rounded-full transition-colors mr-1">
-              가이드 등록하기
+              {t('header.registerGuide')}
             </button>
             
             {/* 언어/국가 아이콘 */}
@@ -84,27 +90,27 @@ export default function Header({ showSearch = true, title = '나란이' }) {
               <div className="absolute top-[calc(100%+8px)] right-0 w-64 bg-white rounded-2xl shadow-[0_8px_28px_rgba(0,0,0,0.12)] border border-gray-100 py-3">
                 {isLoggedIn ? (
                   <>
-                    <div onClick={() => { navigate('/chats'); setIsMenuOpen(false); }} className="px-5 py-3 hover:bg-gray-50 cursor-pointer text-sm font-medium text-gray-800">채팅</div>
-                    <div onClick={() => { navigate('/bookings'); setIsMenuOpen(false); }} className="px-5 py-3 hover:bg-gray-50 cursor-pointer text-sm font-medium text-gray-800">예약 현황</div>
-                    <div onClick={() => { navigate('/profile'); setIsMenuOpen(false); }} className="px-5 py-3 hover:bg-gray-50 cursor-pointer text-sm font-medium text-gray-800">프로필</div>
+                    <div onClick={() => { navigate('/chats'); setIsMenuOpen(false); }} className="px-5 py-3 hover:bg-gray-50 cursor-pointer text-sm font-medium text-gray-800">{t('nav.chat')}</div>
+                    <div onClick={() => { navigate('/bookings'); setIsMenuOpen(false); }} className="px-5 py-3 hover:bg-gray-50 cursor-pointer text-sm font-medium text-gray-800">{t('nav.booking')}</div>
+                    <div onClick={() => { navigate('/profile'); setIsMenuOpen(false); }} className="px-5 py-3 hover:bg-gray-50 cursor-pointer text-sm font-medium text-gray-800">{t('nav.profile')}</div>
                     <div className="h-px bg-gray-200 my-1.5"></div>
-                    <div className="px-5 py-3 hover:bg-gray-50 cursor-pointer text-sm text-gray-600">알림</div>
-                    <div onClick={() => { navigate('/settings'); setIsMenuOpen(false); }} className="px-5 py-3 hover:bg-gray-50 cursor-pointer text-sm text-gray-600">설정</div>
-                    <div onClick={() => { setIsLangModalOpen(true); setIsMenuOpen(false); }} className="px-5 py-3 hover:bg-gray-50 cursor-pointer text-sm text-gray-600">언어 및 통화</div>
-                    <div className="px-5 py-3 hover:bg-gray-50 cursor-pointer text-sm text-gray-600">도움말 센터</div>
+                    <div className="px-5 py-3 hover:bg-gray-50 cursor-pointer text-sm text-gray-600">{t('header.alarm')}</div>
+                    <div onClick={() => { navigate('/settings'); setIsMenuOpen(false); }} className="px-5 py-3 hover:bg-gray-50 cursor-pointer text-sm text-gray-600">{t('header.settings')}</div>
+                    <div onClick={() => { setIsLangModalOpen(true); setIsMenuOpen(false); }} className="px-5 py-3 hover:bg-gray-50 cursor-pointer text-sm text-gray-600">{t('header.languageAndCurrency')}</div>
+                    <div className="px-5 py-3 hover:bg-gray-50 cursor-pointer text-sm text-gray-600">{t('header.helpCenter')}</div>
                     <div className="h-px bg-gray-200 my-1.5"></div>
-                    <div className="px-5 py-3 hover:bg-gray-50 cursor-pointer text-sm text-gray-600">가이드 등록하기</div>
+                    <div className="px-5 py-3 hover:bg-gray-50 cursor-pointer text-sm text-gray-600">{t('header.registerGuide')}</div>
                     <div className="h-px bg-gray-200 my-1.5"></div>
-                    <div onClick={() => { logout(); setIsMenuOpen(false); navigate('/'); }} className="px-5 py-3 hover:bg-gray-50 cursor-pointer text-sm font-medium text-red-500">로그아웃</div>
+                    <div onClick={() => { logout(); setIsMenuOpen(false); navigate('/'); }} className="px-5 py-3 hover:bg-gray-50 cursor-pointer text-sm font-medium text-red-500">{t('header.logout')}</div>
                   </>
                 ) : (
                   <>
-                    <div onClick={() => { setIsLangModalOpen(true); setIsMenuOpen(false); }} className="px-5 py-3 hover:bg-gray-50 cursor-pointer text-sm font-medium text-gray-800">언어 및 통화</div>
-                    <div className="px-5 py-3 hover:bg-gray-50 cursor-pointer text-sm font-medium text-gray-800">도움말 센터</div>
+                    <div onClick={() => { setIsLangModalOpen(true); setIsMenuOpen(false); }} className="px-5 py-3 hover:bg-gray-50 cursor-pointer text-sm font-medium text-gray-800">{t('header.languageAndCurrency')}</div>
+                    <div className="px-5 py-3 hover:bg-gray-50 cursor-pointer text-sm font-medium text-gray-800">{t('header.helpCenter')}</div>
                     <div className="h-px bg-gray-200 my-1.5"></div>
-                    <div className="px-5 py-3 hover:bg-gray-50 cursor-pointer text-sm text-gray-600">가이드 등록하기</div>
+                    <div className="px-5 py-3 hover:bg-gray-50 cursor-pointer text-sm text-gray-600">{t('header.registerGuide')}</div>
                     <div className="h-px bg-gray-200 my-1.5"></div>
-                    <div onClick={() => { navigate('/auth/login'); setIsMenuOpen(false); }} className="px-5 py-3 hover:bg-gray-50 cursor-pointer text-sm font-bold text-[#F5A623]">로그인 또는 회원가입</div>
+                    <div onClick={() => { openModal('auth', { mode: 'login' }); setIsMenuOpen(false); }} className="px-5 py-3 hover:bg-gray-50 cursor-pointer text-sm font-bold text-[#F5A623]">{t('header.login')}</div>
                   </>
                 )}
               </div>
@@ -113,42 +119,34 @@ export default function Header({ showSearch = true, title = '나란이' }) {
         </div>
 
         {/* 모바일 레이아웃 (~1024px 미만) */}
-        <div className="lg:hidden flex items-center justify-center py-4 w-full h-16">
+        <div className="lg:hidden flex items-center justify-center py-4 w-full h-16 pointer-events-auto">
           <span className="font-bold text-lg text-gray-800">{title}</span>
         </div>
 
       </div>
 
-      {/* 언어 선택 모달 */}
-      {isLangModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 transition-opacity">
-          <div className="bg-white rounded-2xl w-11/12 max-w-2xl p-6 relative">
-            <button 
-              onClick={() => setIsLangModalOpen(false)}
-              className="absolute top-5 left-5 p-2 hover:bg-gray-100 rounded-full transition-colors"
+      {/* 언어 선택 모달 (공통 컴포넌트 활용) */}
+      <Modal 
+        isOpen={isLangModalOpen} 
+        onClose={() => setIsLangModalOpen(false)}
+        title={t('header.languageAndCurrency')}
+      >
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 lg:p-4">
+          {LANGS.map(lang => (
+            <button
+              key={lang.code}
+              onClick={() => handleLangSelect(lang.code)}
+              className="flex flex-col items-center justify-center py-5 border border-gray-200 rounded-xl hover:border-gray-800 hover:bg-gray-50 transition-all group"
             >
-              <X className="w-5 h-5 text-gray-600" />
+              <span className="font-medium text-gray-800 group-hover:text-black">{lang.label}</span>
             </button>
-            <h2 className="text-xl font-bold mb-8 text-center mt-1">언어 및 지역 설정</h2>
-            
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-              {LANGS.map(lang => (
-                <button
-                  key={lang.code}
-                  onClick={() => handleLangSelect(lang.code)}
-                  className="flex flex-col items-center justify-center py-5 border border-gray-200 rounded-xl hover:border-gray-800 hover:bg-gray-50 transition-all group"
-                >
-                  <span className="font-medium text-gray-800 group-hover:text-black">{lang.label}</span>
-                </button>
-              ))}
-            </div>
-            
-            <div className="mt-8 text-center text-sm text-gray-500">
-              * 실제 번역 기능은 추후 연동될 예정입니다.
-            </div>
-          </div>
+          ))}
         </div>
-      )}
+        
+        <div className="mt-8 text-center text-sm text-gray-500">
+          * 실제 번역 기능은 추후 연동될 예정입니다.
+        </div>
+      </Modal>
     </header>
   );
 }

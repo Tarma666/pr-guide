@@ -2,6 +2,7 @@
 SET FOREIGN_KEY_CHECKS = 0;
 
 -- Drop tables in reverse order of dependencies
+DROP TABLE IF EXISTS wishlists;
 DROP TABLE IF EXISTS guide_reviews;
 DROP TABLE IF EXISTS brochure_reviews;
 DROP TABLE IF EXISTS messages;
@@ -199,4 +200,15 @@ CREATE TABLE guide_reviews (
     FOREIGN KEY (guide_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE CASCADE,
     FOREIGN KEY (reviewer_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 14. wishlists
+CREATE TABLE wishlists (
+  id              INT PRIMARY KEY AUTO_INCREMENT,
+  user_id         INT NOT NULL,
+  brochure_id     INT NOT NULL,
+  created_at      DATETIME DEFAULT NOW(),
+  FOREIGN KEY (user_id) REFERENCES users(id),
+  FOREIGN KEY (brochure_id) REFERENCES brochures(id),
+  UNIQUE KEY unique_wishlist (user_id, brochure_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

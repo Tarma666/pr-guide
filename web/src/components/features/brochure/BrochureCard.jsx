@@ -1,7 +1,12 @@
 import React from 'react';
-import { Star } from 'lucide-react';
+import { Star, Heart } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
+import { useUiStore } from '../../../stores/uiStore';
+import { useAuthStore } from '../../../stores/authStore';
 
 export default function BrochureCard({
+  id = 1,
   thumbnail = 'https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?q=80&w=600&auto=format&fit=crop',
   profileImage = 'https://i.pravatar.cc/150?u=1',
   guideName = '김타르마',
@@ -15,7 +20,25 @@ export default function BrochureCard({
   ],
   onlinePrice = 20000,
   offlinePrice = null,
+  isWishlisted = false,
+  onWishlistToggle,
 }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { isLoggedIn } = useAuthStore();
+  const { openModal } = useUiStore();
+
+  const handleHeartClick = (e) => {
+    e.stopPropagation(); // 카드 클릭(상세 이동) 방지
+    if (!isLoggedIn) {
+      openModal('auth', { mode: 'login' });
+      return;
+    }
+    if (onWishlistToggle) {
+      onWishlistToggle();
+    }
+  };
+
   // 4. 언어 레벨에 따른 점 색상 (Hex 코드 기준)
   const getLanguageDotColor = (level) => {
     if (level <= 2) return 'bg-[#f97316]'; // 주황색
@@ -27,7 +50,7 @@ export default function BrochureCard({
   const displayPrice = onlineAvailable && onlinePrice != null ? onlinePrice : offlinePrice;
 
   return (
-    <div className="flex flex-col gap-2 cursor-pointer group">
+    <div onClick={() => navigate(`/explore/${id}`)} className="flex flex-col gap-2 cursor-pointer group">
       {/* 1. 썸네일 & 지역 배지 */}
       <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-gray-100">
         <img
@@ -38,6 +61,21 @@ export default function BrochureCard({
         <div className="absolute bottom-2 left-2 bg-black/60 text-white text-xs px-2 py-1 rounded-md backdrop-blur-sm">
           {region}
         </div>
+        
+        {/* 하트(위시리스트) 버튼 */}
+        <button 
+          onClick={handleHeartClick}
+          className="absolute top-3 right-3 z-10 p-1 hover:scale-110 active:scale-95 transition-transform"
+        >
+          <Heart 
+            className={`w-6 h-6 ${
+              isWishlisted 
+                ? 'fill-[#FF3B30] text-[#FF3B30]' 
+                : 'fill-black/30 text-white'
+            }`} 
+            strokeWidth={1.5}
+          />
+        </button>
       </div>
 
       {/* 2. 프로필 & 이름 & 별점 */}
@@ -60,12 +98,12 @@ export default function BrochureCard({
       <div className="flex flex-wrap items-center gap-2 mt-1">
         {onlineAvailable && (
           <span className="bg-[#FFF4E0] text-[#B86E0A] text-[10px] font-bold px-2 py-0.5 rounded-sm">
-            ONLINE
+            {t('badge.online')}
           </span>
         )}
         {offlineAvailable && (
           <span className="bg-[#F7EDD8] text-[#2C2010] text-[10px] font-bold px-2 py-0.5 rounded-sm">
-            OFFLINE
+            {t('badge.offline')}
           </span>
         )}
       </div>
