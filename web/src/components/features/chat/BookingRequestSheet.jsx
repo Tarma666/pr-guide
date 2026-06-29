@@ -1,0 +1,230 @@
+import React, { useState, useEffect } from 'react';
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
+import { X, Plus, Minus } from 'lucide-react';
+
+export default function BookingRequestSheet({
+  isOpen,
+  onClose,
+  onSubmit,
+  onlineAvailable = true,
+  offlineAvailable = true,
+  onlinePrice = 50000,
+  offlinePrice = 120000,
+}) {
+  const [mode, setMode] = useState('online');
+  const [dateRange, setDateRange] = useState([null, null]);
+  const [startDate, endDate] = dateRange;
+  const [adults, setAdults] = useState(1);
+  const [childrenCount, setChildrenCount] = useState(0);
+  const [requestText, setRequestText] = useState('');
+
+  // Initial mode setup
+  useEffect(() => {
+    if (isOpen) {
+      if (onlineAvailable) {
+        setMode('online');
+      } else if (offlineAvailable) {
+        setMode('offline');
+      }
+      setDateRange([null, null]);
+      setAdults(1);
+      setChildrenCount(0);
+      setRequestText('');
+    }
+  }, [isOpen, onlineAvailable, offlineAvailable]);
+
+  if (!isOpen) return null;
+
+  const currentPrice = mode === 'online' ? onlinePrice : offlinePrice;
+  const formattedPrice = currentPrice 
+    ? new Intl.NumberFormat('ko-KR').format(currentPrice) 
+    : '0';
+
+  const handleSubmit = () => {
+    if (!startDate) return;
+
+    // Format YYYY-MM-DD
+    const formatDate = (date) => {
+      const d = new Date(date);
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    };
+
+    const bookingData = {
+      mode,
+      startDate: formatDate(startDate),
+      endDate: endDate ? formatDate(endDate) : formatDate(startDate),
+      partySize: adults + childrenCount,
+      request: requestText.trim() || null,
+      price: currentPrice || 0,
+    };
+
+    console.log('Booking Request:', bookingData);
+    if (onSubmit) {
+      onSubmit(bookingData);
+    }
+    onClose();
+  };
+
+  return (
+    <>
+      {/* Overlay */}
+      <div 
+        className="fixed inset-0 z-[60] bg-black/40 lg:bg-black/50 transition-opacity" 
+        onClick={onClose}
+      />
+      
+      {/* Sheet / Modal Container */}
+      <div 
+        className="
+          fixed z-[70] bg-white flex flex-col
+          inset-x-0 bottom-0 rounded-t-2xl max-h-[90dvh]
+          transform transition-transform duration-300 ease-out animate-in slide-in-from-bottom lg:slide-in-from-bottom-0
+          lg:inset-auto lg:top-1/2 lg:left-1/2 lg:-translate-x-1/2 lg:-translate-y-1/2 lg:animate-in lg:fade-in lg:zoom-in-95
+          lg:w-full lg:max-w-[480px] lg:rounded-2xl lg:max-h-[90vh]
+        "
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 shrink-0">
+          <h2 className="text-lg font-bold text-gray-900">예약 신청</h2>
+          <button onClick={onClose} className="p-1 text-gray-400 hover:text-gray-600 rounded-full hover:bg-gray-100">
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Scrollable Content */}
+        <div className="flex-1 overflow-y-auto px-5 py-6 space-y-8">
+          
+          {/* 1. 모드 선택 탭 */}
+          <section>
+            <h3 className="text-sm font-semibold text-gray-900 mb-3">투어 방식</h3>
+            <div className="flex p-1 bg-gray-100 rounded-lg">
+              <button
+                type="button"
+                disabled={!onlineAvailable}
+                onClick={() => setMode('online')}
+                className={`flex-1 py-2 text-sm font-medium rounded-md transition-colors ${
+                  mode === 'online' 
+                    ? 'bg-white text-gray-900 shadow-sm' 
+                    : 'text-gray-500 hover:text-gray-700 disabled:opacity-40 disabled:hover:text-gray-500'
+                }`}
+              >
+                온라인
+              </button>
+              <button
+                type="button"
+                disabled={!offlineAvailable}
+                onClick={() => setMode('offline')}
+                className={`flex-1 py-2 text-sm font-medium rounded-md transition-colors ${
+                  mode === 'offline' 
+                    ? 'bg-white text-gray-900 shadow-sm' 
+                    : 'text-gray-500 hover:text-gray-700 disabled:opacity-40 disabled:hover:text-gray-500'
+                }`}
+              >
+                오프라인
+              </button>
+            </div>
+          </section>
+
+          {/* 2. 날짜 선택 */}
+          <section>
+            <h3 className="text-sm font-semibold text-gray-900 mb-3">일정 선택</h3>
+            <div className="flex justify-center bg-gray-50 p-4 rounded-xl">
+              <DatePicker
+                selectsRange={true}
+                startDate={startDate}
+                endDate={endDate}
+                onChange={(update) => setDateRange(update)}
+                inline
+                minDate={new Date()}
+                calendarClassName="border-0 bg-transparent !w-full !font-sans shadow-none"
+              />
+            </div>
+          </section>
+
+          {/* 3. 인원 선택 */}
+          <section>
+            <h3 className="text-sm font-semibold text-gray-900 mb-3">인원</h3>
+            <div className="space-y-4">
+              {/* 성인 */}
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-gray-700">성인</span>
+                <div className="flex items-center space-x-3">
+                  <button 
+                    onClick={() => setAdults(Math.max(0, adults - 1))}
+                    className="p-1 border border-gray-300 rounded-full text-gray-500 hover:bg-gray-100 disabled:opacity-50"
+                    disabled={adults <= 0}
+                  >
+                    <Minus className="w-4 h-4" />
+                  </button>
+                  <span className="w-6 text-center font-medium text-gray-900">{adults}</span>
+                  <button 
+                    onClick={() => setAdults(adults + 1)}
+                    className="p-1 border border-gray-300 rounded-full text-gray-500 hover:bg-gray-100"
+                  >
+                    <Plus className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+
+              {/* 어린이 */}
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-gray-700">어린이</span>
+                <div className="flex items-center space-x-3">
+                  <button 
+                    onClick={() => setChildrenCount(Math.max(0, childrenCount - 1))}
+                    className="p-1 border border-gray-300 rounded-full text-gray-500 hover:bg-gray-100 disabled:opacity-50"
+                    disabled={childrenCount <= 0}
+                  >
+                    <Minus className="w-4 h-4" />
+                  </button>
+                  <span className="w-6 text-center font-medium text-gray-900">{childrenCount}</span>
+                  <button 
+                    onClick={() => setChildrenCount(childrenCount + 1)}
+                    className="p-1 border border-gray-300 rounded-full text-gray-500 hover:bg-gray-100"
+                  >
+                    <Plus className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* 4. 요청사항 */}
+          <section>
+            <h3 className="text-sm font-semibold text-gray-900 mb-3">요청사항 <span className="text-xs text-gray-400 font-normal">(선택)</span></h3>
+            <textarea
+              value={requestText}
+              onChange={(e) => setRequestText(e.target.value)}
+              placeholder="가이드에게 전달할 요청사항을 입력해주세요."
+              className="w-full p-3 text-sm bg-gray-50 border border-gray-200 rounded-xl resize-none focus:outline-none focus:ring-1 focus:ring-[#F5A623]"
+              rows={3}
+            />
+          </section>
+        </div>
+
+        {/* Footer Area */}
+        <div className="p-5 border-t border-gray-100 bg-white shrink-0 lg:rounded-b-2xl">
+          <div className="flex items-center justify-between mb-4">
+            <span className="text-sm text-gray-600">예상 금액</span>
+            <span className="text-lg font-bold text-gray-900">₩{formattedPrice} <span className="text-sm font-medium text-gray-500">/ 일</span></span>
+          </div>
+          <button
+            onClick={handleSubmit}
+            disabled={!startDate}
+            className={`w-full py-3.5 text-base font-semibold rounded-xl transition-colors ${
+              startDate
+                ? 'bg-[#F5A623] text-white hover:bg-[#E08C10]'
+                : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+            }`}
+          >
+            예약 신청하기
+          </button>
+        </div>
+      </div>
+    </>
+  );
+}

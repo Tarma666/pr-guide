@@ -3,10 +3,12 @@ import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useUiStore } from '../../../stores/uiStore';
+import { useAuthStore } from '../../../stores/authStore';
 
 export default function AuthModal() {
   const { t } = useTranslation();
   const { modal, closeModal } = useUiStore();
+  const { setUser, setIsLoggedIn, setRole } = useAuthStore();
   
   const isOpen = modal.isOpen && modal.type === 'auth';
   
@@ -49,6 +51,18 @@ export default function AuthModal() {
   if (!shouldRender) return null;
 
   const handleClose = () => {
+    closeModal();
+  };
+
+  const handleSampleLogin = () => {
+    setUser({
+      id: 1,
+      name: '나란이 테스터',
+      email: 'test@narani.com',
+      profileImage: 'https://via.placeholder.com/32'
+    });
+    setRole('traveler');
+    setIsLoggedIn(true);
     closeModal();
   };
 
@@ -133,7 +147,7 @@ export default function AuthModal() {
               </div>
 
               {/* 전환 링크 */}
-              <div className="text-center mt-auto lg:mt-0">
+              <div className="flex flex-col items-center mt-auto lg:mt-0 gap-4">
                 <button 
                   onClick={() => setMode(mode === 'login' ? 'register' : 'login')}
                   className="text-sm font-medium text-gray-600 hover:text-gray-900 underline underline-offset-2"
@@ -141,6 +155,12 @@ export default function AuthModal() {
                   {mode === 'login' 
                     ? "아직 계정이 없으신가요? 회원가입" 
                     : "이미 계정이 있으신가요? 로그인"}
+                </button>
+                <button 
+                  onClick={handleSampleLogin}
+                  className="text-sm font-bold text-[#F5A623] hover:text-[#E08C10] transition-colors bg-[#F5A623]/10 px-4 py-2 rounded-full"
+                >
+                  샘플 계정으로 바로 시작하기
                 </button>
               </div>
             </div>

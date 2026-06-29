@@ -1,6 +1,11 @@
 {
   "common": {
     "search": "검색",
+    "explore": "탐색",
+    "wishlists": "위시리스트",
+    "chats": "채팅",
+    "bookings": "예약",
+    "profile": "프로필",
     "cancel": "취소",
     "confirm": "확인",
     "close": "닫기",

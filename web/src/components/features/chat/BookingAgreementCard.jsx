@@ -1,0 +1,128 @@
+import React from 'react';
+
+export default function BookingAgreementCard({
+  mode = 'online',
+  startDate,
+  endDate,
+  partySize = 1,
+  price = 0,
+  request = null,
+  status = 'pending',
+  isGuide = false,
+  onAccept,
+  onReject,
+}) {
+  const formatDates = (start, end) => {
+    if (!start) return '';
+    const d1 = new Date(start);
+    const d2 = end ? new Date(end) : d1;
+    
+    const year = d1.getFullYear();
+    const m1 = String(d1.getMonth() + 1).padStart(2, '0');
+    const day1 = String(d1.getDate()).padStart(2, '0');
+    const m2 = String(d2.getMonth() + 1).padStart(2, '0');
+    const day2 = String(d2.getDate()).padStart(2, '0');
+    
+    if (d1.getTime() === d2.getTime()) {
+      return `${year}.${m1}.${day1}`;
+    }
+    return `${year}.${m1}.${day1} ~ ${m2}.${day2}`;
+  };
+
+  const handleAccept = () => {
+    console.log('Accepted booking:', { startDate, endDate, mode });
+    if (onAccept) onAccept();
+  };
+
+  const handleReject = () => {
+    console.log('Rejected booking:', { startDate, endDate, mode });
+    if (onReject) onReject();
+  };
+
+  const isConfirmed = status === 'confirmed';
+  const isRejected = status === 'rejected';
+  const isPending = status === 'pending';
+
+  return (
+    <div 
+      className={`w-full max-w-[320px] bg-white rounded-xl shadow-sm border p-4 transition-all ${
+        isConfirmed ? 'border-green-500' :
+        isRejected ? 'opacity-60 bg-gray-50 border-gray-200 grayscale' :
+        'border-gray-200'
+      }`}
+    >
+      {/* Status Header */}
+      {isConfirmed && (
+        <div className="flex items-center text-sm font-semibold text-green-600 mb-3">
+          <span className="mr-1.5">✅</span> 예약이 확정되었습니다
+        </div>
+      )}
+      {isRejected && (
+        <div className="flex items-center text-sm font-semibold text-gray-400 mb-3">
+          <span className="mr-1.5">❌</span> 예약이 거절되었습니다
+        </div>
+      )}
+
+      {/* Title */}
+      <h3 className="flex items-center text-base font-bold text-gray-900 mb-4">
+        <span className="mr-1.5 text-lg">📋</span> 예약 신청
+      </h3>
+
+      {/* Details */}
+      <div className="space-y-2 text-sm">
+        <div className="flex items-start justify-between">
+          <span className="text-gray-500 shrink-0 mt-0.5">일정</span>
+          <span className="font-medium text-gray-900 text-right">
+            {formatDates(startDate, endDate)}
+            <span className="mx-1.5 text-gray-300">·</span>
+            <span className={mode === 'online' ? 'text-blue-600' : 'text-purple-600'}>
+              {mode === 'online' ? '온라인' : '오프라인'}
+            </span>
+          </span>
+        </div>
+        <div className="flex items-center justify-between">
+          <span className="text-gray-500">인원</span>
+          <span className="font-medium text-gray-900">{partySize}명</span>
+        </div>
+        <div className="flex items-center justify-between">
+          <span className="text-gray-500">예상 금액</span>
+          <span className="font-bold text-gray-900">₩{price.toLocaleString('ko-KR')}</span>
+        </div>
+        {request && (
+          <div className="pt-2">
+            <span className="block text-xs text-gray-500 mb-1.5">요청사항</span>
+            <p className="p-2.5 text-xs text-gray-700 bg-gray-50 border border-gray-100 rounded-lg whitespace-pre-wrap">
+              {request}
+            </p>
+          </div>
+        )}
+      </div>
+
+      {/* Action Buttons */}
+      {isPending && (
+        <div className="pt-4 mt-3 border-t border-gray-100">
+          {isGuide ? (
+            <div className="flex items-center space-x-2">
+              <button 
+                onClick={handleReject} 
+                className="flex-1 py-2 text-sm font-medium text-gray-600 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+              >
+                거절
+              </button>
+              <button 
+                onClick={handleAccept} 
+                className="flex-1 py-2 text-sm font-medium text-white bg-[#F5A623] border border-[#F5A623] rounded-lg hover:bg-[#E08C10] hover:border-[#E08C10] transition-colors"
+              >
+                수락
+              </button>
+            </div>
+          ) : (
+            <div className="py-2 text-sm text-center text-gray-400">
+              가이드 응답 대기 중...
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

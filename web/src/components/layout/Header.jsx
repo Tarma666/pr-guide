@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { Globe, Menu, User, X } from 'lucide-react';
 import { useAuthStore } from '../../stores/authStore';
 import Modal from '../common/Modal';
@@ -17,6 +17,7 @@ const LANGS = [
 
 export default function Header({ showSearch = true, title = '나란이' }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const { isLoggedIn, logout } = useAuthStore();
   const { openModal } = useUiStore();
   const { t, i18n } = useTranslation();
@@ -42,8 +43,10 @@ export default function Header({ showSearch = true, title = '나란이' }) {
     setIsLangModalOpen(false);
   };
 
+  const isMainPage = location.pathname === '/' || location.pathname === '/explore';
+
   return (
-    <header className={`relative z-30 pointer-events-none ${showSearch ? 'hidden lg:block' : ''}`}>
+    <header className={`relative z-30 pointer-events-none ${showSearch ? 'hidden lg:block' : ''} ${isMainPage ? '' : 'bg-white border-b border-gray-200'}`}>
       <div className="max-w-[1440px] mx-auto px-4 lg:px-8">
         
         {/* 데스크탑 레이아웃 (lg: 1024px 이상) */}
@@ -120,7 +123,7 @@ export default function Header({ showSearch = true, title = '나란이' }) {
 
         {/* 모바일 레이아웃 (~1024px 미만) */}
         <div className="lg:hidden flex items-center justify-center py-4 w-full h-16 pointer-events-auto">
-          <span className="font-bold text-lg text-gray-800">{title}</span>
+          <span className="text-lg font-semibold text-[#F5A623]">{title}</span>
         </div>
 
       </div>
