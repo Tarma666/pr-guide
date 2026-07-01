@@ -65,17 +65,18 @@ export default function MainLayout() {
 
   const hiddenTabbarRoutes = ['/auth/login', '/auth/register'];
   const isChatRoom = location.pathname.startsWith('/chats/') && location.pathname !== '/chats';
-  const showTabbar = !hiddenTabbarRoutes.includes(location.pathname) && !isChatRoom && !isBrochureDetail;
+  const isBookingDetail = location.pathname.startsWith('/bookings/') && location.pathname !== '/bookings';
+  const showTabbar = !hiddenTabbarRoutes.includes(location.pathname) && !isChatRoom && !isBrochureDetail && !isBookingDetail;
 
   const isChatsPage = location.pathname.startsWith('/chats');
 
   return (
-    <div className={`flex flex-col ${isChatsPage ? 'h-[100dvh] overflow-hidden' : 'min-h-[100dvh]'} bg-white ${isChatRoom ? '' : 'pb-[64px] lg:pb-0'}`}>
+    <div className={`flex flex-col ${isChatsPage ? 'h-[100dvh] overflow-hidden' : 'min-h-[100dvh]'} bg-white ${(isChatRoom || isBookingDetail) ? '' : 'pb-[64px] lg:pb-0'}`}>
       
       {/* =========================================
           Single Sticky Container (z-50)
       ========================================= */}
-      <div className={`sticky top-0 z-50 bg-[#f8f8f8] flex flex-col ${(isBrochureDetail || isChatRoom) ? 'hidden lg:flex' : ''}`}>
+      <div className={`sticky top-0 z-50 bg-[#f8f8f8] flex flex-col ${(isBrochureDetail || isChatRoom || isBookingDetail) ? 'hidden lg:flex' : ''}`}>
         {/* Header: z-30 (투명 배경, 중앙 클릭 통과) */}
         <Header showSearch={showSearch} title={pageTitle} />
         

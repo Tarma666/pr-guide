@@ -2,10 +2,24 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuthStore } from '../../stores/authStore';
 import { useChatStore } from '../../stores/chatStore';
-import { ChevronLeft, Send, Plus, Image as ImageIcon } from 'lucide-react';
+import { ChevronLeft, Send, Plus, Image as ImageIcon, ClipboardList } from 'lucide-react';
 
 import BookingRequestSheet from '../../components/features/chat/BookingRequestSheet';
 import BookingAgreementCard from '../../components/features/chat/BookingAgreementCard';
+import ScheduleProposalSheet from '../../components/features/chat/ScheduleProposalSheet';
+import ItinerarySummarySheet from '../../components/features/chat/ItinerarySummarySheet';
+
+const dummyBrochureItinerary = {
+  1: [
+    { time: '09:00', title: '압구정 갤러리아 오픈런 대기' },
+    { time: '11:00', title: '가로수길' },
+    { time: '13:00', title: '점심 식사 — OO식당' },
+  ],
+  2: [
+    { time: '10:00', title: '북촌 한옥마을' },
+    { time: '14:00', title: '인사동 거리 투어' },
+  ],
+};
 
 const DUMMY_ROOM = {
   id: 1,
@@ -89,6 +103,32 @@ const DUMMY_ROOM = {
     { id: 50, senderId: 1, content: '앗 찾았습니다! 손 흔들게요 🙋‍♀️', contentType: 'text', createdAt: '2025-08-08T13:52:00', isRead: true },
     { id: 51, senderId: 2, content: '보이네요! 이쪽으로 오세요~', contentType: 'text', createdAt: '2025-08-08T13:53:00', isRead: false },
     { id: 52, senderId: 2, content: '길이 복잡하니 조심해서 오세요.', contentType: 'text', createdAt: '2025-08-08T13:54:00', isRead: false },
+    {
+      id: 'msg-agreement-1',
+      senderId: 2,
+      contentType: 'booking_agreement',
+      createdAt: '2025-08-08T14:00:00',
+      bookingData: {
+        mode: 'online',
+        startDate: '2025-08-01',
+        endDate: '2025-08-03',
+        partySize: 2,
+        price: 150000,
+        request: '갤러리아 일정은 빼고 싶어요',
+        status: 'proposed',
+        itinerary: {
+          1: [
+            { time: '09:00', title: '압구정 갤러리아 오픈런 대기' },
+            { time: '11:00', title: '가로수길' },
+            { time: '13:00', title: '점심 식사 — OO식당' },
+          ],
+          2: [
+            { time: '10:00', title: '북촌 한옥마을' },
+            { time: '14:00', title: '인사동 거리 투어' },
+          ],
+        },
+      }
+    }
   ],
 };
 
@@ -109,6 +149,8 @@ export default function ChatRoomPage(props) {
   const [isReconnecting, setIsReconnecting] = useState(false);
   const [showScrollButton, setShowScrollButton] = useState(false);
   const [isBookingSheetOpen, setIsBookingSheetOpen] = useState(false);
+  const [isScheduleProposalOpen, setIsScheduleProposalOpen] = useState(false);
+  const [isHeaderItineraryOpen, setIsHeaderItineraryOpen] = useState(false);
   
   // Action Menu State (for booked status)
   const [isActionMenuOpen, setIsActionMenuOpen] = useState(false);
@@ -181,6 +223,43 @@ export default function ChatRoomPage(props) {
     }, 500);
   };
 
+  const handleAcceptAgreement = (msgId) => {
+    setMessages(prev => prev.map(msg => 
+      msg.id === msgId ? { ...msg, bookingData: { ...msg.bookingData, status: 'accepted' } } : msg
+    ));
+    setMessages(prev => [
+      ...prev,
+      {
+        id: `msg-system-${Date.now()}`,
+        contentType: 'system',
+        content: '일정이 확정되었습니다.',
+        createdAt: new Date().toISOString(),
+      }
+    ]);
+    setRoomInfo(prev => ({ ...prev, status: 'booked' }));
+  };
+
+  const handleRejectAgreement = (msgId) => {
+    setMessages(prev => prev.map(msg => 
+      msg.id === msgId ? { ...msg, bookingData: { ...msg.bookingData, status: 'rejected' } } : msg
+    ));
+  };
+
+  const handleScheduleSubmit = (data) => {
+    const newMessage = {
+      id: `msg-agreement-${Date.now()}`,
+      senderId: currentUserId,
+      contentType: 'booking_agreement',
+      createdAt: new Date().toISOString(),
+      bookingData: {
+        ...data,
+        status: 'proposed'
+      }
+    };
+    console.log('bookingData:', newMessage.bookingData);
+    setMessages(prev => [...prev, newMessage]);
+  };
+
   const handleImageUpload = (e) => {
     const file = e.target.files[0];
     if (file) {
@@ -232,14 +311,20 @@ export default function ChatRoomPage(props) {
             <span className="text-xs text-gray-500 mt-0.5 lg:ml-8">{roomInfo.guideName}</span>
           </div>
 
-          <div className="shrink-0">
+          <div className="shrink-0 flex items-center space-x-2">
+            <button
+              onClick={() => setIsHeaderItineraryOpen(true)}
+              className="p-1 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-full transition-colors"
+            >
+              <ClipboardList className="w-5 h-5" />
+            </button>
             {roomInfo.status === 'inquiring' ? (
               <span className="px-2 py-1 text-xs font-medium text-gray-600 bg-gray-100 rounded-full">
                 문의중
               </span>
             ) : (
               <span className="px-2 py-1 text-xs font-medium text-[#B86E0A] bg-[#FFF4E0] rounded-full">
-                예약확정
+                확정
               </span>
             )}
           </div>
@@ -289,6 +374,37 @@ export default function ChatRoomPage(props) {
                   <div className="flex justify-center my-2">
                     <div className="px-4 py-3 text-sm italic text-[#2C2010] bg-[#F7EDD8] rounded-lg text-center whitespace-pre-wrap max-w-[85%]">
                       {msg.content}
+                    </div>
+                  </div>
+                ) : msg.contentType === 'booking_agreement' ? (
+                  <div className="flex items-start mb-2 space-x-2.5">
+                    {isLastInGroup ? (
+                      <img 
+                        src={roomInfo.guideProfileImage} 
+                        alt="profile" 
+                        className="w-8 h-8 rounded-full shrink-0 object-cover mt-0.5"
+                      />
+                    ) : (
+                      <div className="w-8 h-8 shrink-0" />
+                    )}
+                    <div className="flex items-end space-x-1.5 max-w-[75%] lg:max-w-[500px]">
+                      <BookingAgreementCard 
+                        mode={msg.bookingData.mode}
+                        startDate={msg.bookingData.startDate}
+                        endDate={msg.bookingData.endDate}
+                        partySize={msg.bookingData.partySize}
+                        price={msg.bookingData.price}
+                        request={msg.bookingData.request}
+                        status={msg.bookingData.status}
+                        itinerary={msg.bookingData.itinerary}
+                        brochureTitle={roomInfo.brochureTitle}
+                        isGuide={!isTraveler}
+                        onAccept={() => handleAcceptAgreement(msg.id)}
+                        onReject={() => handleRejectAgreement(msg.id)}
+                      />
+                      <span className="text-xs text-gray-400 pb-0.5 shrink-0">
+                        {formatTime(msg.createdAt)}
+                      </span>
                     </div>
                   </div>
                 ) : isMyMessage ? (
@@ -424,9 +540,21 @@ export default function ChatRoomPage(props) {
           <div className="px-4 lg:px-0 pb-4">
             <button 
               onClick={() => setIsBookingSheetOpen(true)}
-              className="w-full py-3 text-sm font-semibold text-gray-700 bg-gray-100 rounded-xl hover:bg-gray-200 transition-colors"
+              className="w-full py-3 text-sm font-semibold text-white bg-[#F5A623] rounded-xl hover:bg-[#E08C10] transition-colors"
             >
               예약 신청하기
+            </button>
+          </div>
+        )}
+
+        {/* 일정 제안하기 버튼 (가이드용) */}
+        {roomInfo.status === 'inquiring' && !isTraveler && (
+          <div className="px-4 lg:px-0 pb-4">
+            <button 
+              onClick={() => setIsScheduleProposalOpen(true)}
+              className="w-full py-3 text-sm font-semibold text-white bg-[#F5A623] rounded-xl hover:bg-[#E08C10] transition-colors"
+            >
+              일정 제안하기
             </button>
           </div>
         )}
@@ -445,6 +573,20 @@ export default function ChatRoomPage(props) {
         offlineAvailable={true}
         onlinePrice={50000}
         offlinePrice={120000}
+      />
+
+      <ScheduleProposalSheet
+        isOpen={isScheduleProposalOpen}
+        onClose={() => setIsScheduleProposalOpen(false)}
+        onSubmit={handleScheduleSubmit}
+        initialRequest="저녁 맛집 위주로 부탁드려요"
+      />
+
+      <ItinerarySummarySheet
+        isOpen={isHeaderItineraryOpen}
+        onClose={() => setIsHeaderItineraryOpen(false)}
+        title={roomInfo.brochureTitle}
+        itinerary={dummyBrochureItinerary}
       />
     </div>
   );

@@ -55,5 +55,15 @@
     "register": "회원가입",
     "email": "이메일",
     "password": "비밀번호"
+  },
+  "booking": {
+    "status": {
+      "pending": "대기중",
+      "confirmed": "확정",
+      "completed": "완료",
+      "cancelled": "취소"
+    },
+    "goToChat": "채팅방 바로가기",
+    "noSchedule": "일정이 없습니다."
   }
 }

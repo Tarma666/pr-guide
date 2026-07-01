@@ -66,6 +66,18 @@ export default function AuthModal() {
     closeModal();
   };
 
+  const handleGuideSampleLogin = () => {
+    setUser({
+      id: 2,
+      name: '나란이 가이드',
+      email: 'guide@narani.com',
+      profileImage: 'https://via.placeholder.com/32'
+    });
+    setRole('guide');
+    setIsLoggedIn(true);
+    closeModal();
+  };
+
   return createPortal(
     <div 
       className={`fixed inset-0 z-[100] flex justify-center items-center transition-colors duration-300 pointer-events-auto
@@ -156,12 +168,20 @@ export default function AuthModal() {
                     ? "아직 계정이 없으신가요? 회원가입" 
                     : "이미 계정이 있으신가요? 로그인"}
                 </button>
-                <button 
-                  onClick={handleSampleLogin}
-                  className="text-sm font-bold text-[#F5A623] hover:text-[#E08C10] transition-colors bg-[#F5A623]/10 px-4 py-2 rounded-full"
-                >
-                  샘플 계정으로 바로 시작하기
-                </button>
+                <div className="flex gap-2">
+                  <button 
+                    onClick={handleSampleLogin}
+                    className="text-sm font-bold text-[#F5A623] hover:text-[#E08C10] transition-colors bg-[#F5A623]/10 px-4 py-2 rounded-full"
+                  >
+                    여행자 샘플 로그인
+                  </button>
+                  <button 
+                    onClick={handleGuideSampleLogin}
+                    className="text-sm font-bold text-blue-600 hover:text-blue-700 transition-colors bg-blue-50 px-4 py-2 rounded-full"
+                  >
+                    가이드 샘플 로그인
+                  </button>
+                </div>
               </div>
             </div>
           ) : (

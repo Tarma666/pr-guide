@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
+import ItinerarySummarySheet from './ItinerarySummarySheet';
 
 export default function BookingAgreementCard({
   mode = 'online',
@@ -7,11 +8,15 @@ export default function BookingAgreementCard({
   partySize = 1,
   price = 0,
   request = null,
-  status = 'pending',
+  status = 'proposed',
   isGuide = false,
+  brochureTitle,
+  itinerary,
   onAccept,
   onReject,
 }) {
+  const [isItinerarySheetOpen, setIsItinerarySheetOpen] = useState(false);
+  const hasItinerary = itinerary && Object.keys(itinerary).length > 0;
   const formatDates = (start, end) => {
     if (!start) return '';
     const d1 = new Date(start);
@@ -39,9 +44,9 @@ export default function BookingAgreementCard({
     if (onReject) onReject();
   };
 
-  const isConfirmed = status === 'confirmed';
+  const isConfirmed = status === 'accepted';
   const isRejected = status === 'rejected';
-  const isPending = status === 'pending';
+  const isPending = status === 'proposed';
 
   return (
     <div 
@@ -54,18 +59,18 @@ export default function BookingAgreementCard({
       {/* Status Header */}
       {isConfirmed && (
         <div className="flex items-center text-sm font-semibold text-green-600 mb-3">
-          <span className="mr-1.5">✅</span> 예약이 확정되었습니다
+          <span className="mr-1.5">✅</span> 일정이 확정되었습니다
         </div>
       )}
       {isRejected && (
         <div className="flex items-center text-sm font-semibold text-gray-400 mb-3">
-          <span className="mr-1.5">❌</span> 예약이 거절되었습니다
+          <span className="mr-1.5">❌</span> 일정이 거절되었습니다
         </div>
       )}
 
       {/* Title */}
       <h3 className="flex items-center text-base font-bold text-gray-900 mb-4">
-        <span className="mr-1.5 text-lg">📋</span> 예약 신청
+        <span className="mr-1.5 text-lg">📋</span> 일정 제안
       </h3>
 
       {/* Details */}
@@ -96,6 +101,17 @@ export default function BookingAgreementCard({
             </p>
           </div>
         )}
+        
+        {hasItinerary && (
+          <div className="pt-2 text-center">
+            <button
+              onClick={() => setIsItinerarySheetOpen(true)}
+              className="text-sm text-[#F5A623] font-medium hover:underline focus:outline-none"
+            >
+              일정 보기
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Action Buttons */}
@@ -123,6 +139,13 @@ export default function BookingAgreementCard({
           )}
         </div>
       )}
+
+      <ItinerarySummarySheet
+        isOpen={isItinerarySheetOpen}
+        onClose={() => setIsItinerarySheetOpen(false)}
+        title={brochureTitle}
+        itinerary={itinerary}
+      />
     </div>
   );
 }
