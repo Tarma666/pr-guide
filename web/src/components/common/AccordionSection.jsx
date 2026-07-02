@@ -1,26 +1,33 @@
 import React, { forwardRef } from 'react';
-import { Check, ChevronDown } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { clsx } from 'clsx';
 
 const AccordionSection = forwardRef(({
   title,
   sectionNumber,
   status, // 'pending' | 'active' | 'completed'
-  summary,
+  isValid,
   children,
   onHeaderClick
 }, ref) => {
   const isPending = status === 'pending';
   const isActive = status === 'active';
-  const isCompleted = status === 'completed';
+  const isCompleted = isValid || status === 'completed';
+
+  const handleInteract = () => {
+    if (!isActive && onHeaderClick) {
+      onHeaderClick();
+    }
+  };
 
   return (
     <div 
       ref={ref}
+      onClickCapture={handleInteract}
+      onFocusCapture={handleInteract}
       className={clsx(
         "rounded-2xl border transition-all duration-300 overflow-hidden bg-white scroll-mt-24",
-        isActive ? "border-[#F5A623] shadow-md" : "border-gray-200",
-        isPending ? "opacity-50" : "opacity-100"
+        isActive ? "border-[#F5A623] shadow-md" : "border-gray-200"
       )}
     >
       <div 
@@ -48,28 +55,12 @@ const AccordionSection = forwardRef(({
             )}>
               {title}
             </h3>
-            {isCompleted && !isActive && summary && (
-              <p className="text-sm text-gray-500 mt-1">{summary}</p>
-            )}
           </div>
         </div>
-        <ChevronDown className={clsx(
-          "w-5 h-5 text-gray-400 transition-transform duration-300 shrink-0",
-          isActive && "rotate-180"
-        )} />
       </div>
 
-      <div 
-        className={clsx(
-          "grid transition-all duration-300 ease-in-out",
-          isActive ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
-        )}
-      >
-        <div className="overflow-hidden">
-          <div className="p-5 pt-0 border-t border-gray-100 mt-2">
-            {children}
-          </div>
-        </div>
+      <div className="p-5 border-t border-gray-100">
+        {children}
       </div>
     </div>
   );

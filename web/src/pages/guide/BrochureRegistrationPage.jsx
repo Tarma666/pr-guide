@@ -2,7 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../stores/authStore';
 import AccordionSection from '../../components/common/AccordionSection';
-import { Plus, Trash2, Image as ImageIcon, Star, GripVertical, Check } from 'lucide-react';
+import ItineraryEditor from '../../components/common/ItineraryEditor';
+import { Plus, Trash2, Image as ImageIcon, Star, GripVertical, Check, Info } from 'lucide-react';
 import { DndContext, closestCenter } from '@dnd-kit/core';
 import { arrayMove, SortableContext, rectSortingStrategy, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
@@ -34,9 +35,11 @@ function SortableImageItem({ image, isThumbnail, onSetThumbnail, onRemove }) {
       <img src={image.previewUrl} alt="" className="w-full h-full object-cover" />
       <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2">
         <div className="flex items-center gap-2">
-          <button type="button" {...attributes} {...listeners} className="p-2 bg-white rounded-full text-gray-700 hover:text-black cursor-grab active:cursor-grabbing shadow-sm">
-            <GripVertical className="w-4 h-4" />
-          </button>
+          {!isThumbnail && (
+            <button type="button" {...attributes} {...listeners} className="p-2 bg-white rounded-full text-gray-700 hover:text-black cursor-grab active:cursor-grabbing shadow-sm">
+              <GripVertical className="w-4 h-4" />
+            </button>
+          )}
           <button type="button" onClick={() => onSetThumbnail(image.id)} className="p-2 bg-white rounded-full text-gray-700 hover:text-black shadow-sm">
             {isThumbnail ? <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" /> : <Star className="w-4 h-4" />}
           </button>
@@ -73,6 +76,8 @@ export default function BrochureRegistrationPage() {
     onlinePrice: '',
     offlineAvailable: false,
     offlinePrice: '',
+    itinerary: { 1: [{ time: '', title: '', note: '' }] },
+    availableDays: [],
   });
 
   const [activeSection, setActiveSection] = useState(1);
@@ -89,8 +94,17 @@ export default function BrochureRegistrationPage() {
   const isSection1Valid = formData.title.trim() !== '' && formData.region !== '' && formData.content.trim() !== '' && formData.languages.length > 0 && formData.languages.every(l => l.language);
   const isSection2Valid = formData.images.length > 0;
   const isSection3Valid = (formData.onlineAvailable && formData.onlinePrice !== '') || (formData.offlineAvailable && formData.offlinePrice !== '');
-  const isSection4Valid = false; // 강제 미구현 처리
-  const isSection5Valid = false; // 강제 미구현 처리
+  const isSection4Valid = (() => {
+    if (!formData.itinerary || Object.keys(formData.itinerary).length === 0) return false;
+    for (const day of Object.values(formData.itinerary)) {
+      if (!day || day.length === 0) return false;
+      for (const item of day) {
+        if (!item.time.trim() || !item.title.trim()) return false;
+      }
+    }
+    return true;
+  })();
+  const isSection5Valid = formData.availableDays.length >= 1;
 
   const sectionValidities = {
     1: isSection1Valid,
@@ -104,9 +118,8 @@ export default function BrochureRegistrationPage() {
   const allSectionsValid = completedSections === 5;
 
   const getSectionStatus = (sectionNum, isValid) => {
-    if (activeSection === sectionNum) return 'active';
-    if (sectionNum === 4 || sectionNum === 5) return 'pending'; // 강제 미구현 처리
     if (isValid) return 'completed';
+    if (activeSection === sectionNum) return 'active';
     
     let prevValid = true;
     for (let i = 1; i < sectionNum; i++) {
@@ -122,14 +135,19 @@ export default function BrochureRegistrationPage() {
     const handleAutoAdvance = (currentSec, nextSec, isValid) => {
       if (activeSection === currentSec && isValid && !autoAdvanced.current.has(currentSec)) {
         autoAdvanced.current.add(currentSec);
-        setActiveSection(nextSec);
-        setTimeout(() => sectionRefs[nextSec].current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
+        if (nextSec) {
+          setActiveSection(nextSec);
+          setTimeout(() => sectionRefs[nextSec].current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
+        } else {
+          setActiveSection(null);
+        }
       }
     };
 
-    handleAutoAdvance(1, 2, isSection1Valid);
-    handleAutoAdvance(2, 3, isSection2Valid);
-    handleAutoAdvance(3, 4, isSection3Valid);
+    // 사용자의 요청으로 자동 포커싱(스크롤 이동) 기능 임시 주석 처리
+    // handleAutoAdvance(1, 2, isSection1Valid);
+    // handleAutoAdvance(2, 3, isSection2Valid);
+    // handleAutoAdvance(3, 4, isSection3Valid);
   }, [activeSection, isSection1Valid, isSection2Valid, isSection3Valid]);
 
   const handleSidebarClick = (sectionNum) => {
@@ -194,6 +212,43 @@ export default function BrochureRegistrationPage() {
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
+  const removeImage = (idToRemove) => {
+    setFormData(prev => {
+      const nextImages = prev.images.filter(img => img.id !== idToRemove);
+      let nextThumbnailId = prev.thumbnailId;
+      
+      // 삭제된 이미지가 현재 대표 썸네일이었다면, 남은 첫 번째 이미지로 대표 재지정
+      if (prev.thumbnailId === idToRemove) {
+        nextThumbnailId = nextImages.length > 0 ? nextImages[0].id : null;
+      }
+      
+      return {
+        ...prev,
+        images: nextImages,
+        thumbnailId: nextThumbnailId
+      };
+    });
+  };
+
+  const handleSetThumbnail = (id) => {
+    setFormData(prev => {
+      const imgIndex = prev.images.findIndex(img => img.id === id);
+      if (imgIndex <= 0) {
+        return { ...prev, thumbnailId: id };
+      }
+      
+      const newImages = [...prev.images];
+      const [selectedImg] = newImages.splice(imgIndex, 1);
+      newImages.unshift(selectedImg);
+      
+      return {
+        ...prev,
+        images: newImages,
+        thumbnailId: id
+      };
+    });
+  };
+
   const handleDragEnd = (event) => {
     const { active, over } = event;
     if (active.id !== over?.id) {
@@ -222,10 +277,11 @@ export default function BrochureRegistrationPage() {
       <div className="lg:hidden sticky top-[64px] z-30 bg-white border-b border-gray-200 shadow-[0_2px_8px_rgba(0,0,0,0.04)] overflow-x-auto no-scrollbar">
           <nav className="flex items-center px-4 py-3 gap-5 min-w-max">
              {sidebarItems.map((sec, idx) => {
-               const status = getSectionStatus(sec.id, sectionValidities[sec.id]);
+               const isValid = sectionValidities[sec.id];
+               const status = getSectionStatus(sec.id, isValid);
                const isPending = status === 'pending';
                const isActive = status === 'active';
-               const isCompleted = status === 'completed';
+               const isCompleted = isValid || status === 'completed';
 
                return (
                  <div key={sec.id} className="flex items-center gap-5">
@@ -261,10 +317,11 @@ export default function BrochureRegistrationPage() {
           
           <nav className="flex flex-col gap-1">
              {sidebarItems.map(sec => {
-               const status = getSectionStatus(sec.id, sectionValidities[sec.id]);
+               const isValid = sectionValidities[sec.id];
+               const status = getSectionStatus(sec.id, isValid);
                const isPending = status === 'pending';
                const isActive = status === 'active';
-               const isCompleted = status === 'completed';
+               const isCompleted = isValid || status === 'completed';
 
                return (
                  <button 
@@ -309,7 +366,7 @@ export default function BrochureRegistrationPage() {
             title="기본 정보"
             sectionNumber={1}
             status={getSectionStatus(1, isSection1Valid)}
-            summary={formData.title}
+            isValid={isSection1Valid}
             onHeaderClick={() => setActiveSection(1)}
           >
             <div className="space-y-5">
@@ -403,7 +460,7 @@ export default function BrochureRegistrationPage() {
             title="이미지"
             sectionNumber={2}
             status={getSectionStatus(2, isSection2Valid)}
-            summary={`${formData.images.length}장 등록됨`}
+            isValid={isSection2Valid}
             onHeaderClick={() => setActiveSection(2)}
           >
             <div className="space-y-4">
@@ -421,33 +478,30 @@ export default function BrochureRegistrationPage() {
                 className="hidden" 
               />
 
-              {formData.images.length < 10 && (
-                <button 
-                  onClick={() => fileInputRef.current?.click()}
-                  className="w-full py-8 border-2 border-dashed border-gray-300 rounded-xl flex flex-col items-center justify-center text-gray-500 hover:bg-gray-50 hover:border-[#F5A623] hover:text-[#F5A623] transition-colors"
-                >
-                  <ImageIcon className="w-8 h-8 mb-2" />
-                  <span className="text-sm font-medium">이미지 추가하기</span>
-                </button>
-              )}
-
-              {formData.images.length > 0 && (
-                <DndContext collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-                  <SortableContext items={formData.images.map(img => img.id)} strategy={rectSortingStrategy}>
-                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 mt-4">
-                      {formData.images.map(img => (
-                        <SortableImageItem 
-                          key={img.id} 
-                          image={img} 
-                          isThumbnail={formData.thumbnailId === img.id}
-                          onSetThumbnail={(id) => setFormData({ ...formData, thumbnailId: id })}
-                          onRemove={removeImage}
-                        />
-                      ))}
-                    </div>
-                  </SortableContext>
-                </DndContext>
-              )}
+              <DndContext collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+                <SortableContext items={formData.images.map(img => img.id)} strategy={rectSortingStrategy}>
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 mt-4">
+                    {formData.images.length < 10 && (
+                      <button 
+                        onClick={() => fileInputRef.current?.click()}
+                        className="aspect-[4/3] w-full border-2 border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center text-gray-500 hover:bg-gray-50 hover:border-[#F5A623] hover:text-[#F5A623] transition-colors"
+                      >
+                        <ImageIcon className="w-6 h-6 mb-1" />
+                        <span className="text-sm font-medium">추가하기</span>
+                      </button>
+                    )}
+                    {formData.images.map(img => (
+                      <SortableImageItem 
+                        key={img.id} 
+                        image={img} 
+                        isThumbnail={formData.thumbnailId === img.id}
+                        onSetThumbnail={handleSetThumbnail}
+                        onRemove={removeImage}
+                      />
+                    ))}
+                  </div>
+                </SortableContext>
+              </DndContext>
             </div>
           </AccordionSection>
 
@@ -457,12 +511,7 @@ export default function BrochureRegistrationPage() {
             title="가격 설정"
             sectionNumber={3}
             status={getSectionStatus(3, isSection3Valid)}
-            summary={
-              [
-                formData.onlineAvailable ? `온라인 ₩${Number(formData.onlinePrice).toLocaleString()}` : null,
-                formData.offlineAvailable ? `오프라인 ₩${Number(formData.offlinePrice).toLocaleString()}` : null
-              ].filter(Boolean).join(' · ') || '미설정'
-            }
+            isValid={isSection3Valid}
             onHeaderClick={() => setActiveSection(3)}
           >
             <div className="space-y-6">
@@ -498,7 +547,7 @@ export default function BrochureRegistrationPage() {
                         type="number"
                         value={formData.onlinePrice}
                         onChange={e => setFormData({ ...formData, onlinePrice: e.target.value })}
-                        className="w-full pl-8 pr-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:border-[#F5A623] focus:ring-1 focus:ring-[#F5A623] bg-white font-medium"
+                        className="w-full pl-8 pr-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:border-[#F5A623] focus:ring-1 focus:ring-[#F5A623] bg-white font-medium [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                         placeholder="0"
                       />
                     </div>
@@ -532,7 +581,7 @@ export default function BrochureRegistrationPage() {
                         type="number"
                         value={formData.offlinePrice}
                         onChange={e => setFormData({ ...formData, offlinePrice: e.target.value })}
-                        className="w-full pl-8 pr-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:border-[#F5A623] focus:ring-1 focus:ring-[#F5A623] bg-white font-medium"
+                        className="w-full pl-8 pr-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:border-[#F5A623] focus:ring-1 focus:ring-[#F5A623] bg-white font-medium [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                         placeholder="0"
                       />
                     </div>
@@ -542,31 +591,77 @@ export default function BrochureRegistrationPage() {
             </div>
           </AccordionSection>
 
-          {/* Section 4: 일정표 (Placeholder) */}
+          {/* Section 4: 일정표 */}
           <AccordionSection
             ref={sectionRefs[4]}
             title="일정표"
             sectionNumber={4}
             status={getSectionStatus(4, isSection4Valid)}
-            summary="기본 일정"
+            isValid={isSection4Valid}
             onHeaderClick={() => setActiveSection(4)}
           >
-            <div className="py-8 text-center text-gray-500 bg-gray-50 rounded-xl border border-dashed border-gray-200">
-              <p>준비 중 (다음 단계에서 구현)</p>
-            </div>
+            <ItineraryEditor
+              value={formData.itinerary}
+              onChange={(newItinerary) => setFormData({ ...formData, itinerary: newItinerary })}
+              minDays={1}
+              minItemsPerDay={1}
+            />
           </AccordionSection>
 
-          {/* Section 5: 가용 요일 (Placeholder) */}
+          {/* Section 5: 가용 요일 */}
           <AccordionSection
             ref={sectionRefs[5]}
             title="가용 요일"
             sectionNumber={5}
             status={getSectionStatus(5, isSection5Valid)}
-            summary="매일"
+            isValid={isSection5Valid}
             onHeaderClick={() => setActiveSection(5)}
           >
-            <div className="py-8 text-center text-gray-500 bg-gray-50 rounded-xl border border-dashed border-gray-200">
-              <p>준비 중 (다음 단계에서 구현)</p>
+            <div className="space-y-6">
+              <div className="p-4 bg-gray-50 border border-gray-200 rounded-xl flex items-start gap-3">
+                <Info className="w-5 h-5 text-gray-500 shrink-0 mt-0.5" />
+                <p className="text-sm text-gray-600 leading-relaxed">
+                  예약 요청을 자동으로 막지 않습니다. 참고용 정보이며, 실제 수락 여부는 채팅에서 결정할 수 있습니다.
+                </p>
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-3">투어 가능한 요일을 선택하세요 <span className="text-red-500">*</span></label>
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    { code: 'mon', label: '월' },
+                    { code: 'tue', label: '화' },
+                    { code: 'wed', label: '수' },
+                    { code: 'thu', label: '목' },
+                    { code: 'fri', label: '금' },
+                    { code: 'sat', label: '토' },
+                    { code: 'sun', label: '일' },
+                  ].map(day => {
+                    const isSelected = formData.availableDays.includes(day.code);
+                    return (
+                      <button
+                        key={day.code}
+                        type="button"
+                        onClick={() => {
+                          setFormData(prev => ({
+                            ...prev,
+                            availableDays: isSelected
+                              ? prev.availableDays.filter(d => d !== day.code)
+                              : [...prev.availableDays, day.code]
+                          }));
+                        }}
+                        className={`w-12 h-12 rounded-full font-bold text-base transition-colors ${
+                          isSelected
+                            ? 'bg-[#F5A623] text-white shadow-md'
+                            : 'bg-white text-gray-500 border border-gray-200 hover:border-[#F5A623] hover:text-[#F5A623]'
+                        }`}
+                      >
+                        {day.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           </AccordionSection>
         </div>
