@@ -1,5 +1,5 @@
 import React from 'react';
-import { X } from 'lucide-react';
+import { X, Info } from 'lucide-react';
 
 export default function ItinerarySummarySheet({ isOpen, onClose, title, itinerary }) {
   if (!isOpen) return null;
@@ -45,9 +45,17 @@ export default function ItinerarySummarySheet({ isOpen, onClose, title, itinerar
                   </div>
                   <div className="space-y-3">
                     {items.map((item, idx) => (
-                      <div key={idx} className="flex items-start">
-                        <span className="text-sm text-gray-400 w-14 shrink-0">{item.time}</span>
-                        <span className="text-sm text-gray-900 flex-1">{item.title}</span>
+                      <div key={idx} className="flex flex-col">
+                        <div className="flex items-start">
+                          <span className="text-sm text-gray-400 w-14 shrink-0">{item.time}</span>
+                          <span className="text-sm text-gray-900 flex-1">{item.title}</span>
+                        </div>
+                        {item.note && item.note.trim() !== '' && (
+                          <div className="flex items-start mt-1 pl-14">
+                            <Info className="w-3.5 h-3.5 text-[#F5A623] mr-1.5 shrink-0 mt-0.5" />
+                            <span className="text-[12px] text-[#F5A623] leading-snug">{item.note}</span>
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>

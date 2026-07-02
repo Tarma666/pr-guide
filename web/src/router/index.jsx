@@ -12,7 +12,7 @@ import ChatRoomPage from '@/pages/chat/ChatRoomPage';
 import BookingsPage from '@/pages/booking/BookingsPage';
 import BookingDetailPage from '@/pages/booking/BookingDetailPage';
 import MyBrochures from '@/pages/guide/MyBrochures';
-import NewBrochure from '@/pages/guide/NewBrochure';
+import BrochureRegistrationPage from '@/pages/guide/BrochureRegistrationPage';
 import EditBrochure from '@/pages/guide/EditBrochure';
 import BookingManagement from '@/pages/guide/BookingManagement';
 import Profile from '@/pages/profile/Profile';
@@ -31,7 +31,7 @@ export const router = createBrowserRouter([
       { path: '/bookings', element: <BookingsPage /> },
       { path: '/bookings/:id', element: <BookingDetailPage /> },
       { path: '/guide/brochures', element: <MyBrochures /> },
-      { path: '/guide/brochures/new', element: <NewBrochure /> },
+      { path: '/guide/brochures/new', element: <BrochureRegistrationPage /> },
       { path: '/guide/brochures/:id/edit', element: <EditBrochure /> },
       { path: '/guide/bookings', element: <BookingManagement /> },
       { path: '/profile', element: <Profile /> },

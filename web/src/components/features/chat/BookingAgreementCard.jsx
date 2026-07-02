@@ -117,7 +117,7 @@ export default function BookingAgreementCard({
       {/* Action Buttons */}
       {isPending && (
         <div className="pt-4 mt-3 border-t border-gray-100">
-          {isGuide ? (
+          {!isGuide ? (
             <div className="flex items-center space-x-2">
               <button 
                 onClick={handleReject} 
@@ -134,7 +134,7 @@ export default function BookingAgreementCard({
             </div>
           ) : (
             <div className="py-2 text-sm text-center text-gray-400">
-              가이드 응답 대기 중...
+              여행자 응답 대기 중...
             </div>
           )}
         </div>

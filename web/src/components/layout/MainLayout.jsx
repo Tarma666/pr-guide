@@ -11,6 +11,7 @@ const getPageTitle = (pathname) => {
   if (pathname.startsWith('/profile')) return '프로필';
   if (pathname.startsWith('/settings')) return '설정';
   if (pathname.startsWith('/reviews')) return '리뷰 관리';
+  if (pathname === '/guide/brochures/new') return '새 브로셔 등록';
   if (pathname.startsWith('/guide/brochures')) return '내 브로셔';
   if (pathname.startsWith('/explore/')) return '브로셔 상세';
   return '나란이';

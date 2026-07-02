@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
-import { X, Plus, Minus, Trash2 } from 'lucide-react';
+import { X, Plus, Minus } from 'lucide-react';
+import ItineraryEditor from '../../common/ItineraryEditor';
 
 const dummyBrochureItinerary = {
   1: [
@@ -25,14 +26,14 @@ export default function ScheduleProposalSheet({
   const [dateRange, setDateRange] = useState([null, null]);
   const [startDate, endDate] = dateRange;
   const [partySize, setPartySize] = useState(1);
-  const [itinerary, setItinerary] = useState({ 1: [{ time: '', title: '' }] });
+  const [itinerary, setItinerary] = useState({ 1: [{ time: '', title: '', note: '' }] });
 
   useEffect(() => {
     if (isOpen) {
       setMode('online');
       setDateRange([null, null]);
       setPartySize(1);
-      setItinerary({ 1: [{ time: '', title: '' }] });
+      setItinerary({ 1: [{ time: '', title: '', note: '' }] });
     }
   }, [isOpen]);
 
@@ -41,54 +42,6 @@ export default function ScheduleProposalSheet({
   const handleLoadOriginal = () => {
     // 깊은 복사로 상태 오염 방지
     setItinerary(JSON.parse(JSON.stringify(dummyBrochureItinerary)));
-  };
-
-  const addDay = () => {
-    const days = Object.keys(itinerary).map(Number);
-    const nextDay = days.length > 0 ? Math.max(...days) + 1 : 1;
-    setItinerary(prev => ({
-      ...prev,
-      [nextDay]: [{ time: '', title: '' }]
-    }));
-  };
-
-  const removeDay = (dayKey) => {
-    const keys = Object.keys(itinerary);
-    if (keys.length <= 1) return; // 최소 1개 유지
-    
-    const newItinerary = { ...itinerary };
-    delete newItinerary[dayKey];
-    setItinerary(newItinerary);
-  };
-
-  const addItem = (dayKey) => {
-    setItinerary(prev => ({
-      ...prev,
-      [dayKey]: [...prev[dayKey], { time: '', title: '' }]
-    }));
-  };
-
-  const removeItem = (dayKey, index) => {
-    setItinerary(prev => {
-      if (prev[dayKey].length <= 1) return prev; // 최소 1개 유지
-      const newItems = [...prev[dayKey]];
-      newItems.splice(index, 1);
-      return {
-        ...prev,
-        [dayKey]: newItems
-      };
-    });
-  };
-
-  const updateItem = (dayKey, index, field, value) => {
-    setItinerary(prev => {
-      const newItems = [...prev[dayKey]];
-      newItems[index] = { ...newItems[index], [field]: value };
-      return {
-        ...prev,
-        [dayKey]: newItems
-      };
-    });
   };
 
   const handleSubmit = () => {
@@ -233,64 +186,10 @@ export default function ScheduleProposalSheet({
               </button>
             </div>
 
-            <div className="space-y-6">
-              {Object.entries(itinerary).map(([dayKey, items], dIdx) => (
-                <div key={dayKey} className="p-4 bg-gray-50 rounded-xl border border-gray-200">
-                  <div className="flex items-center justify-between mb-3">
-                    <h4 className="font-semibold text-gray-800">Day {dayKey}</h4>
-                    <div className="flex gap-3">
-                      <button 
-                        onClick={() => addItem(dayKey)}
-                        className="text-xs flex items-center font-medium text-blue-600 hover:text-blue-800 transition-colors"
-                      >
-                        <Plus className="w-3 h-3 mr-0.5" /> 항목 추가
-                      </button>
-                      <button 
-                        onClick={() => removeDay(dayKey)}
-                        disabled={Object.keys(itinerary).length <= 1}
-                        className="text-xs flex items-center font-medium text-red-500 hover:text-red-700 disabled:opacity-30 transition-colors"
-                      >
-                        <Trash2 className="w-3 h-3 mr-0.5" /> Day 삭제
-                      </button>
-                    </div>
-                  </div>
-                  
-                  <div className="space-y-2">
-                    {items.map((item, idx) => (
-                      <div key={idx} className="flex gap-2 items-center">
-                        <input
-                          type="time"
-                          value={item.time}
-                          onChange={(e) => updateItem(dayKey, idx, 'time', e.target.value)}
-                          className="p-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#F5A623]"
-                        />
-                        <input
-                          type="text"
-                          value={item.title}
-                          onChange={(e) => updateItem(dayKey, idx, 'title', e.target.value)}
-                          placeholder="일정 내용"
-                          className="flex-1 p-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#F5A623]"
-                        />
-                        <button
-                          onClick={() => removeItem(dayKey, idx)}
-                          disabled={items.length <= 1}
-                          className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-md disabled:opacity-30 disabled:hover:bg-transparent shrink-0 transition-colors"
-                        >
-                          <X className="w-4 h-4" />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <button
-              onClick={addDay}
-              className="w-full py-2.5 mt-2 flex items-center justify-center text-sm font-medium text-gray-600 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors"
-            >
-              <Plus className="w-4 h-4 mr-1" /> Day 추가
-            </button>
+            <ItineraryEditor 
+              value={itinerary} 
+              onChange={setItinerary} 
+            />
           </section>
 
         </div>
