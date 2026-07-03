@@ -18,7 +18,8 @@ const LANGS = [
 export default function Header({ showSearch = true, title = '나란이' }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const { isLoggedIn, logout } = useAuthStore();
+  // Auth state
+  const { isLoggedIn, logout, role } = useAuthStore();
   const { openModal } = useUiStore();
   const { t, i18n } = useTranslation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -65,9 +66,11 @@ export default function Header({ showSearch = true, title = '나란이' }) {
           {/* 우측: 버튼 그룹 */}
           <div className="flex items-center gap-2 shrink-0 relative pointer-events-auto" ref={menuRef}>
             {/* 가이드 등록하기 버튼 */}
-            <button className="text-sm font-medium text-gray-800 hover:bg-gray-50 px-4 py-2.5 rounded-full transition-colors mr-1">
-              {t('header.registerGuide')}
-            </button>
+            {role !== 'guide' && (
+              <button className="text-sm font-medium text-gray-800 hover:bg-gray-50 px-4 py-2.5 rounded-full transition-colors mr-1">
+                {t('header.registerGuide')}
+              </button>
+            )}
             
             {/* 언어/국가 아이콘 */}
             <button 
@@ -102,7 +105,14 @@ export default function Header({ showSearch = true, title = '나란이' }) {
                     <div onClick={() => { setIsLangModalOpen(true); setIsMenuOpen(false); }} className="px-5 py-3 hover:bg-gray-50 cursor-pointer text-sm text-gray-600">{t('header.languageAndCurrency')}</div>
                     <div className="px-5 py-3 hover:bg-gray-50 cursor-pointer text-sm text-gray-600">{t('header.helpCenter')}</div>
                     <div className="h-px bg-gray-200 my-1.5"></div>
-                    <div className="px-5 py-3 hover:bg-gray-50 cursor-pointer text-sm text-gray-600">{t('header.registerGuide')}</div>
+                    {role === 'guide' ? (
+                      <>
+                        <div onClick={() => { navigate('/guide/brochures'); setIsMenuOpen(false); }} className="px-5 py-3 hover:bg-gray-50 cursor-pointer text-sm text-gray-600">브로셔 관리</div>
+                        <div onClick={() => { navigate('/reviews'); setIsMenuOpen(false); }} className="px-5 py-3 hover:bg-gray-50 cursor-pointer text-sm text-gray-600">리뷰</div>
+                      </>
+                    ) : (
+                      <div className="px-5 py-3 hover:bg-gray-50 cursor-pointer text-sm text-gray-600">{t('header.registerGuide')}</div>
+                    )}
                     <div className="h-px bg-gray-200 my-1.5"></div>
                     <div onClick={() => { logout(); setIsMenuOpen(false); navigate('/'); }} className="px-5 py-3 hover:bg-gray-50 cursor-pointer text-sm font-medium text-red-500">{t('header.logout')}</div>
                   </>

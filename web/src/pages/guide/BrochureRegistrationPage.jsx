@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useAuthStore } from '../../stores/authStore';
 import AccordionSection from '../../components/common/AccordionSection';
 import ItineraryEditor from '../../components/common/ItineraryEditor';
@@ -23,7 +23,52 @@ const REGIONS = [
 
 const LANGUAGES = ['한국어','일본어','영어','중국어','태국어','베트남어','필리핀어'];
 
-function SortableImageItem({ image, isThumbnail, onSetThumbnail, onRemove }) {
+const DUMMY_BROCHURES = {
+  1: {
+    title: '서울 강남 현지인 투어',
+    region: '서울',
+    content: '강남의 숨겨진 로컬 스팟을 안내합니다...',
+    languages: [{ name: '일본어', level: 5 }, { name: '영어', level: 3 }],
+    images: ['https://via.placeholder.com/300x200?text=1', 'https://via.placeholder.com/300x200?text=2'],
+    thumbnailIndex: 0,
+    onlineAvailable: true,
+    onlinePrice: 15000,
+    offlineAvailable: true,
+    offlinePrice: 30000,
+    itinerary: { 1: [{ time: '09:00', title: '압구정 갤러리아 오픈런', note: '' }, { time: '11:00', title: '가로수길', note: '' }] },
+    availability: ['mon', 'wed', 'fri'],
+  },
+  2: {
+    title: '부산 해운대 맛집 투어',
+    region: '부산',
+    content: '해운대 로컬 맛집을 소개합니다...',
+    languages: [{ name: '영어', level: 4 }],
+    images: ['https://via.placeholder.com/300x200?text=3'],
+    thumbnailIndex: 0,
+    onlineAvailable: false,
+    onlinePrice: null,
+    offlineAvailable: true,
+    offlinePrice: 30000,
+    itinerary: { 1: [{ time: '18:00', title: '해운대 시장 투어', note: '주말 저녁만 가능' }] },
+    availability: ['fri', 'sat'],
+  },
+  3: {
+    title: '제주 올레길 트레킹',
+    region: '제주',
+    content: '제주 올레길을 함께 걷습니다...',
+    languages: [{ name: '중국어', level: 2 }],
+    images: ['https://via.placeholder.com/300x200?text=4'],
+    thumbnailIndex: 0,
+    onlineAvailable: false,
+    onlinePrice: null,
+    offlineAvailable: true,
+    offlinePrice: 20000,
+    itinerary: { 1: [{ time: '08:00', title: '올레 7코스 시작', note: '' }] },
+    availability: ['sat', 'sun'],
+  },
+};
+
+function SortableImageItem({ image, isThumbnail, onSetThumbnail, onRemove, disableRemove }) {
   const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: image.id });
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -43,7 +88,7 @@ function SortableImageItem({ image, isThumbnail, onSetThumbnail, onRemove }) {
           <button type="button" onClick={() => onSetThumbnail(image.id)} className="p-2 bg-white rounded-full text-gray-700 hover:text-black shadow-sm">
             {isThumbnail ? <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" /> : <Star className="w-4 h-4" />}
           </button>
-          <button type="button" onClick={() => onRemove(image.id)} className="p-2 bg-white rounded-full text-red-500 hover:text-red-700 shadow-sm">
+          <button type="button" disabled={disableRemove} onClick={() => !disableRemove && onRemove(image.id)} className={`p-2 bg-white rounded-full shadow-sm ${disableRemove ? 'text-gray-300' : 'text-red-500 hover:text-red-700'}`}>
             <Trash2 className="w-4 h-4" />
           </button>
         </div>
@@ -58,6 +103,8 @@ function SortableImageItem({ image, isThumbnail, onSetThumbnail, onRemove }) {
 export default function BrochureRegistrationPage() {
   const { role } = useAuthStore();
   const navigate = useNavigate();
+  const { id } = useParams();
+  const isEditMode = !!id;
 
   useEffect(() => {
     if (role !== 'guide') {
@@ -79,6 +126,32 @@ export default function BrochureRegistrationPage() {
     itinerary: { 1: [{ time: '', title: '', note: '' }] },
     availableDays: [],
   });
+
+  useEffect(() => {
+    if (isEditMode && DUMMY_BROCHURES[id]) {
+      const data = DUMMY_BROCHURES[id];
+      const mappedImages = data.images.map((url, i) => ({
+        id: `dummy-img-${i}`,
+        previewUrl: url,
+        isDummy: true
+      }));
+
+      setFormData({
+        title: data.title,
+        region: data.region,
+        content: data.content,
+        languages: data.languages.map(l => ({ language: l.name, level: String(l.level) })),
+        images: mappedImages,
+        thumbnailId: mappedImages[data.thumbnailIndex]?.id || null,
+        onlineAvailable: data.onlineAvailable,
+        onlinePrice: data.onlinePrice !== null ? String(data.onlinePrice) : '',
+        offlineAvailable: data.offlineAvailable,
+        offlinePrice: data.offlinePrice !== null ? String(data.offlinePrice) : '',
+        itinerary: data.itinerary,
+        availableDays: data.availability,
+      });
+    }
+  }, [id, isEditMode]);
 
   const [activeSection, setActiveSection] = useState(1);
   const fileInputRef = useRef(null);
@@ -263,6 +336,15 @@ export default function BrochureRegistrationPage() {
     }
   };
 
+  const handleSubmit = () => {
+    if (isEditMode) {
+      console.log(`PUT /api/brochures/${id}`, formData);
+    } else {
+      console.log('POST /api/brochures', formData);
+    }
+    navigate('/guide/brochures');
+  };
+
   const sidebarItems = [
     { id: 1, title: '기본 정보' },
     { id: 2, title: '이미지' },
@@ -313,7 +395,7 @@ export default function BrochureRegistrationPage() {
         
         {/* 데스크탑(lg) 좌측 사이드바 */}
         <div className="hidden lg:flex w-[260px] shrink-0 sticky top-[120px] flex-col gap-6 bg-white border border-gray-200 rounded-2xl p-6 shadow-sm h-fit">
-          <h2 className="text-lg font-bold text-gray-900 px-1">새 브로셔 등록</h2>
+          <h2 className="text-lg font-bold text-gray-900 px-1">{isEditMode ? '브로셔 수정' : '새 브로셔 등록'}</h2>
           
           <nav className="flex flex-col gap-1">
              {sidebarItems.map(sec => {
@@ -348,12 +430,21 @@ export default function BrochureRegistrationPage() {
               <span className="text-xs font-medium text-gray-500 mb-1">진행률</span>
               <span className="text-base font-bold text-gray-900">{completedSections} / 5 섹션 완료</span>
             </div>
-            <button 
-              disabled={!allSectionsValid}
-              className="w-full py-3 bg-[#F5A623] text-white font-bold rounded-xl hover:bg-[#E08C10] disabled:bg-gray-200 disabled:text-gray-400 transition-colors"
-            >
-              등록 완료
-            </button>
+            <div className="flex flex-col gap-2">
+              <button 
+                disabled={!allSectionsValid}
+                onClick={handleSubmit}
+                className="w-full py-3 bg-[#F5A623] text-white font-bold rounded-xl hover:bg-[#E08C10] disabled:bg-gray-200 disabled:text-gray-400 transition-colors"
+              >
+                {isEditMode ? '수정 완료' : '브로셔 등록하기'}
+              </button>
+              <button 
+                onClick={() => navigate('/guide/brochures')}
+                className="w-full py-3 bg-white text-gray-700 border border-gray-300 font-bold rounded-xl hover:bg-gray-50 transition-colors"
+              >
+                취소
+              </button>
+            </div>
           </div>
         </div>
 
@@ -497,6 +588,7 @@ export default function BrochureRegistrationPage() {
                         isThumbnail={formData.thumbnailId === img.id}
                         onSetThumbnail={handleSetThumbnail}
                         onRemove={removeImage}
+                        disableRemove={formData.images.length <= 1}
                       />
                     ))}
                   </div>
@@ -669,17 +761,26 @@ export default function BrochureRegistrationPage() {
 
       {/* 모바일/태블릿용 Bottom Fixed Bar (lg 이상에선 사이드바로 이동) */}
       <div className="lg:hidden fixed bottom-[64px] inset-x-0 bg-white border-t border-gray-200 p-4 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-20">
-        <div className="flex items-center justify-between max-w-[1000px] mx-auto">
-          <div className="flex flex-col">
+        <div className="flex items-center justify-between max-w-[1000px] mx-auto gap-4">
+          <div className="flex flex-col shrink-0">
             <span className="text-sm font-medium text-gray-500">진행률</span>
-            <span className="text-lg font-bold text-gray-900">{completedSections} / 5 섹션 완료</span>
+            <span className="text-lg font-bold text-gray-900">{completedSections} / 5</span>
           </div>
-          <button 
-            disabled={!allSectionsValid}
-            className="px-8 py-3.5 bg-[#F5A623] text-white font-bold rounded-xl hover:bg-[#E08C10] disabled:bg-gray-200 disabled:text-gray-400 transition-colors"
-          >
-            등록 완료
-          </button>
+          <div className="flex items-center gap-2 flex-1 justify-end">
+            <button 
+              onClick={() => navigate('/guide/brochures')}
+              className="px-4 py-3.5 bg-white text-gray-700 border border-gray-300 font-bold rounded-xl hover:bg-gray-50 transition-colors"
+            >
+              취소
+            </button>
+            <button 
+              disabled={!allSectionsValid}
+              onClick={handleSubmit}
+              className="px-6 py-3.5 bg-[#F5A623] text-white font-bold rounded-xl hover:bg-[#E08C10] disabled:bg-gray-200 disabled:text-gray-400 transition-colors"
+            >
+              {isEditMode ? '수정 완료' : '등록'}
+            </button>
+          </div>
         </div>
       </div>
     </div>

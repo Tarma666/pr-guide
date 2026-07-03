@@ -4,6 +4,7 @@ import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useUiStore } from '../../../stores/uiStore';
 import { useAuthStore } from '../../../stores/authStore';
+import useScrollLock from '../../../hooks/useScrollLock';
 
 export default function AuthModal() {
   const { t } = useTranslation();
@@ -15,6 +16,7 @@ export default function AuthModal() {
   // 애니메이션 상태 관리
   const [shouldRender, setShouldRender] = useState(isOpen);
   const [isAnimating, setIsAnimating] = useState(false);
+  useScrollLock(isOpen);
 
   // 로컬 폼 상태
   const [mode, setMode] = useState('login'); // 'login' | 'register'

@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Heart, Grid, X, ChevronLeft, ChevronRight } from 'lucide-react';
+import useScrollLock from '../../../hooks/useScrollLock';
 
 export default function BrochureGallery({ 
   thumbnail, 
@@ -9,6 +10,9 @@ export default function BrochureGallery({
   onWishlistToggle 
 }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [shouldRender, setShouldRender] = useState(false);
+  const [isAnimating, setIsAnimating] = useState(false);
+  useScrollLock(isModalOpen);
   const [currentIndex, setCurrentIndex] = useState(0);
   const scrollRef = useRef(null);
 
@@ -23,6 +27,23 @@ export default function BrochureGallery({
   const openModal = (index = 0) => {
     setCurrentIndex(index);
     setIsModalOpen(true);
+  };
+
+  const closeModal = () => {
+    setIsModalOpen(false);
+  };
+
+  useEffect(() => {
+    if (isModalOpen) {
+      setShouldRender(true);
+      requestAnimationFrame(() => requestAnimationFrame(() => setIsAnimating(true)));
+    } else {
+      setIsAnimating(false);
+    }
+  }, [isModalOpen]);
+
+  const handleTransitionEnd = (e) => {
+    if (e.target === e.currentTarget && !isModalOpen) setShouldRender(false);
   };
 
   // 모바일 스크롤 위치 감지하여 인디케이터 업데이트
@@ -155,25 +176,38 @@ export default function BrochureGallery({
       {/* =========================================
           3. 풀스크린 갤러리 모달
       ========================================= */}
-      {isModalOpen && createPortal(
-        <div className="fixed inset-0 z-[200] bg-black flex flex-col pointer-events-auto">
-          {/* 모달 헤더 */}
-          <div className="flex items-center justify-between p-4 shrink-0 text-white">
-            <div className="text-sm font-medium">
-              {currentIndex + 1} / {allImages.length}
+      {shouldRender && createPortal(
+        <div 
+          className={`fixed inset-0 z-[200] flex flex-col pointer-events-auto transition-colors duration-300
+            ${isAnimating ? 'bg-black' : 'bg-transparent'}
+          `}
+          onClick={closeModal}
+          onTransitionEnd={handleTransitionEnd}
+        >
+          {/* 모달 콘텐츠 (페이드인) */}
+          <div 
+            className={`flex flex-col w-full h-full transition-opacity duration-300
+              ${isAnimating ? 'opacity-100' : 'opacity-0'}
+            `}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* 모달 헤더 */}
+            <div className="flex items-center justify-between p-4 shrink-0 text-white">
+              <div className="text-sm font-medium">
+                {currentIndex + 1} / {allImages.length}
+              </div>
+              <div className="flex items-center gap-4">
+                <button onClick={onWishlistToggle} className="p-2 hover:bg-white/10 rounded-full transition-colors">
+                  <Heart 
+                    className={`w-6 h-6 ${isWishlisted ? 'fill-[#FF3B30] text-[#FF3B30]' : 'text-white'}`} 
+                    strokeWidth={1.5}
+                  />
+                </button>
+                <button onClick={closeModal} className="p-2 hover:bg-white/10 rounded-full transition-colors">
+                  <X className="w-6 h-6" />
+                </button>
+              </div>
             </div>
-            <div className="flex items-center gap-4">
-              <button onClick={onWishlistToggle} className="p-2 hover:bg-white/10 rounded-full transition-colors">
-                <Heart 
-                  className={`w-6 h-6 ${isWishlisted ? 'fill-[#FF3B30] text-[#FF3B30]' : 'text-white'}`} 
-                  strokeWidth={1.5}
-                />
-              </button>
-              <button onClick={() => setIsModalOpen(false)} className="p-2 hover:bg-white/10 rounded-full transition-colors">
-                <X className="w-6 h-6" />
-              </button>
-            </div>
-          </div>
 
           {/* 모달 이미지 뷰어 */}
           <div className="flex-1 relative flex items-center justify-center p-4">
@@ -198,6 +232,7 @@ export default function BrochureGallery({
             >
               <ChevronRight className="w-6 h-6" />
             </button>
+          </div>
           </div>
         </div>,
         document.body

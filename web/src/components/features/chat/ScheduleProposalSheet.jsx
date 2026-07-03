@@ -3,6 +3,7 @@ import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { X, Plus, Minus } from 'lucide-react';
 import ItineraryEditor from '../../common/ItineraryEditor';
+import useScrollLock from '../../../hooks/useScrollLock';
 
 const dummyBrochureItinerary = {
   1: [
@@ -28,16 +29,29 @@ export default function ScheduleProposalSheet({
   const [partySize, setPartySize] = useState(1);
   const [itinerary, setItinerary] = useState({ 1: [{ time: '', title: '', note: '' }] });
 
+  const [shouldRender, setShouldRender] = useState(isOpen);
+  const [isAnimating, setIsAnimating] = useState(false);
+  useScrollLock(isOpen);
+
   useEffect(() => {
     if (isOpen) {
+      setShouldRender(true);
+      requestAnimationFrame(() => requestAnimationFrame(() => setIsAnimating(true)));
+
       setMode('online');
       setDateRange([null, null]);
       setPartySize(1);
       setItinerary({ 1: [{ time: '', title: '', note: '' }] });
+    } else {
+      setIsAnimating(false);
     }
   }, [isOpen]);
 
-  if (!isOpen) return null;
+  const handleTransitionEnd = (e) => {
+    if (e.target === e.currentTarget && !isOpen) setShouldRender(false);
+  };
+
+  if (!shouldRender) return null;
 
   const handleLoadOriginal = () => {
     // 깊은 복사로 상태 오염 방지
@@ -75,18 +89,23 @@ export default function ScheduleProposalSheet({
   return (
     <>
       <div 
-        className="fixed inset-0 z-[60] bg-black/40 lg:bg-black/50 transition-opacity" 
+        className={`fixed inset-0 z-[60] transition-colors duration-300 pointer-events-auto
+          ${isAnimating ? 'bg-black/40 lg:bg-black/50' : 'bg-transparent'}
+        `}
         onClick={onClose}
+        onTransitionEnd={handleTransitionEnd}
       />
       
       <div 
-        className="
+        className={`
           fixed z-[70] bg-white flex flex-col
           inset-x-0 bottom-0 rounded-t-2xl max-h-[90dvh]
-          transform transition-transform duration-300 ease-out animate-in slide-in-from-bottom lg:slide-in-from-bottom-0
-          lg:inset-auto lg:top-1/2 lg:left-1/2 lg:-translate-x-1/2 lg:-translate-y-1/2 lg:animate-in lg:fade-in lg:zoom-in-95
+          lg:inset-auto lg:top-1/2 lg:left-1/2
           lg:w-full lg:max-w-[500px] lg:rounded-2xl lg:max-h-[90vh]
-        "
+          transform transition-all duration-300 ease-out
+          ${isAnimating ? 'translate-y-0 lg:-translate-x-1/2 lg:-translate-y-1/2 lg:scale-100 opacity-100' : 'translate-y-full lg:-translate-x-1/2 lg:-translate-y-1/2 lg:scale-95 lg:opacity-0 opacity-0'}
+        `}
+        onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 shrink-0">

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { X, Plus, Minus } from 'lucide-react';
+import useScrollLock from '../../../hooks/useScrollLock';
 
 export default function BookingRequestSheet({
   isOpen,
@@ -12,6 +13,10 @@ export default function BookingRequestSheet({
   onlinePrice = 50000,
   offlinePrice = 120000,
 }) {
+  const [shouldRender, setShouldRender] = useState(isOpen);
+  const [isAnimating, setIsAnimating] = useState(false);
+  useScrollLock(isOpen);
+
   const [mode, setMode] = useState('online');
   const [dateRange, setDateRange] = useState([null, null]);
   const [startDate, endDate] = dateRange;
@@ -22,6 +27,9 @@ export default function BookingRequestSheet({
   // Initial mode setup
   useEffect(() => {
     if (isOpen) {
+      setShouldRender(true);
+      requestAnimationFrame(() => requestAnimationFrame(() => setIsAnimating(true)));
+
       if (onlineAvailable) {
         setMode('online');
       } else if (offlineAvailable) {
@@ -31,10 +39,16 @@ export default function BookingRequestSheet({
       setAdults(1);
       setChildrenCount(0);
       setRequestText('');
+    } else {
+      setIsAnimating(false);
     }
   }, [isOpen, onlineAvailable, offlineAvailable]);
 
-  if (!isOpen) return null;
+  const handleTransitionEnd = (e) => {
+    if (e.target === e.currentTarget && !isOpen) setShouldRender(false);
+  };
+
+  if (!shouldRender) return null;
 
   const currentPrice = mode === 'online' ? onlinePrice : offlinePrice;
   const formattedPrice = currentPrice 
@@ -73,19 +87,24 @@ export default function BookingRequestSheet({
     <>
       {/* Overlay */}
       <div 
-        className="fixed inset-0 z-[60] bg-black/40 lg:bg-black/50 transition-opacity" 
+        className={`fixed inset-0 z-[60] transition-colors duration-300 pointer-events-auto
+          ${isAnimating ? 'bg-black/40 lg:bg-black/50' : 'bg-transparent'}
+        `}
         onClick={onClose}
+        onTransitionEnd={handleTransitionEnd}
       />
       
       {/* Sheet / Modal Container */}
       <div 
-        className="
+        className={`
           fixed z-[70] bg-white flex flex-col
           inset-x-0 bottom-0 rounded-t-2xl max-h-[90dvh]
-          transform transition-transform duration-300 ease-out animate-in slide-in-from-bottom lg:slide-in-from-bottom-0
-          lg:inset-auto lg:top-1/2 lg:left-1/2 lg:-translate-x-1/2 lg:-translate-y-1/2 lg:animate-in lg:fade-in lg:zoom-in-95
+          lg:inset-auto lg:top-1/2 lg:left-1/2
           lg:w-full lg:max-w-[480px] lg:rounded-2xl lg:max-h-[90vh]
-        "
+          transform transition-all duration-300 ease-out
+          ${isAnimating ? 'translate-y-0 lg:-translate-x-1/2 lg:-translate-y-1/2 lg:scale-100 opacity-100' : 'translate-y-full lg:-translate-x-1/2 lg:-translate-y-1/2 lg:scale-95 lg:opacity-0 opacity-0'}
+        `}
+        onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 shrink-0">

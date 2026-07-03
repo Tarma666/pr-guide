@@ -2,8 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useBookingStore } from '../../stores/bookingStore';
+import { useAuthStore } from '../../stores/authStore';
 
-const DUMMY_BOOKINGS = [
+const DUMMY_BOOKINGS_TRAVELER = [
   {
     id: 1,
     brochureThumbnail: '/images/seoul.png',
@@ -24,15 +25,30 @@ const DUMMY_BOOKINGS = [
     mode: 'offline',
     status: 'pending',
   },
+];
+
+const DUMMY_BOOKINGS_GUIDE = [
   {
-    id: 3,
-    brochureThumbnail: 'https://images.unsplash.com/photo-1596700673412-2c0f20d6f2fb?auto=format&fit=crop&q=80&w=800',
-    brochureTitle: '제주 올레길 트레킹',
-    guideName: 'Leo',
-    startDate: '2025-07-01',
-    endDate: '2025-07-02',
+    id: 101,
+    brochureThumbnail: 'https://via.placeholder.com/64',
+    brochureTitle: '서울 강남 현지인 투어',
+    travelerName: '김여행',
+    startDate: '2025-08-01',
+    endDate: '2025-08-03',
+    mode: 'online',
+    status: 'confirmed',
+    price: 45000,
+  },
+  {
+    id: 102,
+    brochureThumbnail: 'https://via.placeholder.com/64',
+    brochureTitle: '서울 강남 현지인 투어',
+    travelerName: '이나라',
+    startDate: '2025-08-10',
+    endDate: '2025-08-11',
     mode: 'offline',
-    status: 'completed',
+    status: 'pending',
+    price: 60000,
   },
 ];
 
@@ -53,12 +69,17 @@ export default function BookingsPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { bookingList, setBookingList } = useBookingStore();
+  const { role } = useAuthStore();
   const [activeTab, setActiveTab] = useState('all');
 
   useEffect(() => {
     // 실제로는 API 호출해서 가져옴
-    setBookingList(DUMMY_BOOKINGS);
-  }, [setBookingList]);
+    if (role === 'guide') {
+      setBookingList(DUMMY_BOOKINGS_GUIDE);
+    } else {
+      setBookingList(DUMMY_BOOKINGS_TRAVELER);
+    }
+  }, [setBookingList, role]);
 
   const filteredBookings = bookingList.filter(
     (booking) => activeTab === 'all' || booking.status === activeTab
@@ -131,12 +152,20 @@ export default function BookingsPage() {
                     <span className="text-[10px] font-bold px-1.5 py-0.5 bg-gray-100 text-gray-600 rounded">
                       {MODE_CONFIG[booking.mode]}
                     </span>
-                    <span className="text-xs text-gray-500 truncate">{booking.guideName} 가이드</span>
+                    <span className="text-xs text-gray-500 truncate">
+                      {role === 'guide' ? `${booking.travelerName} 여행자` : `${booking.guideName} 가이드`}
+                    </span>
                   </div>
                   
                   <h3 className="text-base font-semibold text-gray-900 truncate mb-1 lg:mb-3">
                     {booking.brochureTitle}
                   </h3>
+                  
+                  {role === 'guide' && booking.price && (
+                    <p className="text-sm font-bold text-gray-900 mb-1 lg:mb-2">
+                      ₩{booking.price.toLocaleString()}
+                    </p>
+                  )}
                   
                   <div className="flex items-center justify-between mt-auto">
                     <p className="text-xs lg:text-sm text-gray-500">
@@ -157,7 +186,9 @@ export default function BookingsPage() {
             ))
           ) : (
             <div className="col-span-full flex flex-col items-center justify-center py-20 text-center">
-              <p className="text-sm text-gray-500">아직 브로셔가 없어요.</p>
+              <p className="text-sm text-gray-500">
+                {role === 'guide' ? '아직 받은 예약이 없어요.' : '아직 브로셔가 없어요.'}
+              </p>
             </div>
           )}
         </div>

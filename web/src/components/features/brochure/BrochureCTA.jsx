@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MessageCircle, Plus, Minus, X, Calendar as CalendarIcon, Users } from 'lucide-react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { useAuthStore } from '../../../stores/authStore';
 import { useUiStore } from '../../../stores/uiStore';
+import useScrollLock from '../../../hooks/useScrollLock';
 
 export default function BrochureCTA({
   onlineAvailable,
@@ -21,6 +22,22 @@ export default function BrochureCTA({
   const [endDate, setEndDate] = useState(null);
   const [guests, setGuests] = useState(1);
   const [isBottomSheetOpen, setIsBottomSheetOpen] = useState(false);
+  const [shouldRender, setShouldRender] = useState(false);
+  const [isAnimating, setIsAnimating] = useState(false);
+  useScrollLock(isBottomSheetOpen);
+
+  useEffect(() => {
+    if (isBottomSheetOpen) {
+      setShouldRender(true);
+      requestAnimationFrame(() => requestAnimationFrame(() => setIsAnimating(true)));
+    } else {
+      setIsAnimating(false);
+    }
+  }, [isBottomSheetOpen]);
+
+  const handleTransitionEnd = (e) => {
+    if (e.target === e.currentTarget && !isBottomSheetOpen) setShouldRender(false);
+  };
 
   const currentPrice = mode === 'online' ? onlinePrice : offlinePrice;
 
@@ -169,16 +186,21 @@ export default function BrochureCTA({
       {/* =========================================
           3. 모바일 바텀시트
       ========================================= */}
-      {isBottomSheetOpen && (
-        <div className="lg:hidden fixed inset-0 z-50 flex flex-col justify-end pointer-events-auto">
-          {/* 백드롭 */}
-          <div 
-            className="absolute inset-0 bg-black/50 transition-opacity" 
-            onClick={() => setIsBottomSheetOpen(false)}
-          />
-          
+      {shouldRender && (
+        <div 
+          className={`lg:hidden fixed inset-0 z-50 flex flex-col justify-end pointer-events-auto transition-colors duration-300
+            ${isAnimating ? 'bg-black/50' : 'bg-transparent'}
+          `}
+          onClick={() => setIsBottomSheetOpen(false)}
+          onTransitionEnd={handleTransitionEnd}
+        >
           {/* 바텀시트 컨텐츠 */}
-          <div className="relative bg-white rounded-t-2xl w-full p-6 animate-slide-up pb-safe">
+          <div 
+            className={`relative bg-white rounded-t-2xl w-full p-6 pb-safe transition-transform duration-300 ease-out
+              ${isAnimating ? 'translate-y-0' : 'translate-y-full'}
+            `}
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex justify-between items-center mb-6">
               <h2 className="text-lg font-bold">일정 및 인원 선택</h2>
               <button onClick={() => setIsBottomSheetOpen(false)} className="p-2 -mr-2 text-gray-500 hover:bg-gray-100 rounded-full">

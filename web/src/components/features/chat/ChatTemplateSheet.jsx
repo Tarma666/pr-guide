@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { ChevronLeft, Calendar, Users, DollarSign, Edit3, X, Plus, Minus } from 'lucide-react';
+import useScrollLock from '../../../hooks/useScrollLock';
 
 export default function ChatTemplateSheet({ isOpen, onClose, onSelect }) {
   const [view, setView] = useState('list'); // 'list' | 'date' | 'guests'
@@ -16,17 +17,30 @@ export default function ChatTemplateSheet({ isOpen, onClose, onSelect }) {
 
   const sheetRef = useRef(null);
 
+  const [shouldRender, setShouldRender] = useState(isOpen);
+  const [isAnimating, setIsAnimating] = useState(false);
+  useScrollLock(isOpen);
+
   // Reset view when opened
   useEffect(() => {
     if (isOpen) {
+      setShouldRender(true);
+      requestAnimationFrame(() => requestAnimationFrame(() => setIsAnimating(true)));
+
       setView('list');
       setDateRange([null, null]);
       setAdults(2);
       setChildrenCount(0);
+    } else {
+      setIsAnimating(false);
     }
   }, [isOpen]);
 
-  if (!isOpen) return null;
+  const handleTransitionEnd = (e) => {
+    if (e.target === e.currentTarget && !isOpen) setShouldRender(false);
+  };
+
+  if (!shouldRender) return null;
 
   const handleDateConfirm = () => {
     if (startDate && endDate) {
@@ -210,8 +224,11 @@ export default function ChatTemplateSheet({ isOpen, onClose, onSelect }) {
     <>
       {/* Overlay */}
       <div 
-        className="fixed inset-0 z-40 bg-black/40 lg:bg-transparent lg:inset-0" 
+        className={`fixed inset-0 z-40 transition-colors duration-300 pointer-events-auto
+          ${isAnimating ? 'bg-black/40 lg:bg-transparent' : 'bg-transparent lg:bg-transparent'}
+        `}
         onClick={onClose}
+        onTransitionEnd={handleTransitionEnd}
       />
       
       {/* Container */}
@@ -219,10 +236,12 @@ export default function ChatTemplateSheet({ isOpen, onClose, onSelect }) {
         ref={sheetRef}
         className={`
           fixed inset-x-0 bottom-0 z-50 bg-white rounded-t-2xl shadow-2xl
-          transform transition-transform duration-300 ease-out
           lg:absolute lg:inset-x-auto lg:bottom-[calc(100%+12px)] lg:left-0 lg:w-[320px] 
           lg:rounded-2xl lg:shadow-[0_4px_24px_rgba(0,0,0,0.12)] lg:border lg:border-gray-100
+          transform transition-all duration-300 ease-out
+          ${isAnimating ? 'translate-y-0 lg:scale-100 opacity-100' : 'translate-y-full lg:translate-y-0 lg:scale-95 lg:opacity-0 opacity-0'}
         `}
+        onClick={(e) => e.stopPropagation()}
       >
         {/* Mobile handle */}
         <div className="flex justify-center w-full pt-3 pb-1 lg:hidden">

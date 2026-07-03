@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
+import useScrollLock from '../../hooks/useScrollLock';
 
 export default function Modal({ 
   isOpen, 
@@ -12,6 +13,7 @@ export default function Modal({
 }) {
   const [shouldRender, setShouldRender] = useState(isOpen);
   const [isAnimating, setIsAnimating] = useState(false);
+  useScrollLock(isOpen);
 
   useEffect(() => {
     if (isOpen) {

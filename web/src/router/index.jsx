@@ -11,13 +11,13 @@ import ChatListPage from '@/pages/chat/ChatListPage';
 import ChatRoomPage from '@/pages/chat/ChatRoomPage';
 import BookingsPage from '@/pages/booking/BookingsPage';
 import BookingDetailPage from '@/pages/booking/BookingDetailPage';
-import MyBrochures from '@/pages/guide/MyBrochures';
+import GuideBrochuresPage from '@/pages/guide/GuideBrochuresPage';
 import BrochureRegistrationPage from '@/pages/guide/BrochureRegistrationPage';
-import EditBrochure from '@/pages/guide/EditBrochure';
 import BookingManagement from '@/pages/guide/BookingManagement';
 import Profile from '@/pages/profile/Profile';
-import ReviewManagement from '@/pages/reviews/ReviewManagement';
+import ReviewsPage from '@/pages/reviews/ReviewsPage';
 import Settings from '@/pages/settings/Settings';
+import UserProfilePage from '@/pages/users/UserProfilePage';
 
 export const router = createBrowserRouter([
   {
@@ -30,13 +30,14 @@ export const router = createBrowserRouter([
       { path: '/chats/:id', element: <ChatRoomPage /> },
       { path: '/bookings', element: <BookingsPage /> },
       { path: '/bookings/:id', element: <BookingDetailPage /> },
-      { path: '/guide/brochures', element: <MyBrochures /> },
+      { path: '/guide/brochures', element: <GuideBrochuresPage /> },
       { path: '/guide/brochures/new', element: <BrochureRegistrationPage /> },
-      { path: '/guide/brochures/:id/edit', element: <EditBrochure /> },
+      { path: '/guide/brochures/:id/edit', element: <BrochureRegistrationPage /> },
       { path: '/guide/bookings', element: <BookingManagement /> },
       { path: '/profile', element: <Profile /> },
-      { path: '/reviews', element: <ReviewManagement /> },
+      { path: '/reviews', element: <ReviewsPage /> },
       { path: '/settings', element: <Settings /> },
+      { path: '/users/:id', element: <UserProfilePage /> },
     ]
   },
   {

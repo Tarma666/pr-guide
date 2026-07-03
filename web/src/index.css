@@ -125,4 +125,20 @@
     from { transform: translate(-50%, -50%) scale(0.95); opacity: 0; }
     to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
   }
+
+  .animate-slide-up {
+    animation: customSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .animate-fade-in {
+    animation: customFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes customSlideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  @keyframes customFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
 }

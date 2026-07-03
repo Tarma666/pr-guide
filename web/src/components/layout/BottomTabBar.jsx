@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Search, MessageCircle, Calendar, User, Heart, LogIn } from 'lucide-react';
+import { Search, MessageCircle, Calendar, User, Heart, LogIn, FileText } from 'lucide-react';
 import { useAuthStore } from '../../stores/authStore';
 import { useUiStore } from '../../stores/uiStore';
 import { useTranslation } from 'react-i18next';
@@ -11,7 +11,7 @@ export default function BottomTabBar() {
   const { pathname } = location;
   const { t } = useTranslation();
 
-  const { isLoggedIn } = useAuthStore();
+  const { isLoggedIn, role } = useAuthStore();
   const { openModal } = useUiStore();
 
   // 활성화 조건
@@ -19,16 +19,25 @@ export default function BottomTabBar() {
   const isWishlists = pathname.startsWith('/wishlists');
   const isChats = pathname.startsWith('/chats');
   const isBookings = pathname.startsWith('/bookings') || pathname.startsWith('/guide/bookings');
+  const isBrochures = pathname.startsWith('/guide/brochures');
   const isProfile = pathname.startsWith('/profile') || pathname.startsWith('/settings');
 
   // 로그인 상태에 따른 탭 구성
-  const tabs = isLoggedIn ? [
-    { id: 'explore', label: t('common.explore') || '탐색', icon: Search, isActive: isExplore, path: '/explore' },
-    { id: 'wishlists', label: t('common.wishlists') || '위시리스트', icon: Heart, isActive: isWishlists, path: '/wishlists' },
-    { id: 'chats', label: t('common.chats') || '채팅', icon: MessageCircle, isActive: isChats, path: '/chats' },
-    { id: 'bookings', label: t('common.bookings') || '예약', icon: Calendar, isActive: isBookings, path: '/bookings' },
-    { id: 'profile', label: t('common.profile') || '프로필', icon: User, isActive: isProfile, path: '/profile' }
-  ] : [
+  const tabs = isLoggedIn ? (
+    role === 'guide' ? [
+      { id: 'explore', label: t('common.explore') || '탐색', icon: Search, isActive: isExplore, path: '/explore' },
+      { id: 'chats', label: t('common.chats') || '채팅', icon: MessageCircle, isActive: isChats, path: '/chats' },
+      { id: 'bookings', label: t('common.bookings') || '예약', icon: Calendar, isActive: isBookings, path: '/bookings' },
+      { id: 'brochures', label: '브로셔 관리', icon: FileText, isActive: isBrochures, path: '/guide/brochures' },
+      { id: 'profile', label: t('common.profile') || '프로필', icon: User, isActive: isProfile, path: '/profile' }
+    ] : [
+      { id: 'explore', label: t('common.explore') || '탐색', icon: Search, isActive: isExplore, path: '/explore' },
+      { id: 'wishlists', label: t('common.wishlists') || '위시리스트', icon: Heart, isActive: isWishlists, path: '/wishlists' },
+      { id: 'chats', label: t('common.chats') || '채팅', icon: MessageCircle, isActive: isChats, path: '/chats' },
+      { id: 'bookings', label: t('common.bookings') || '예약', icon: Calendar, isActive: isBookings, path: '/bookings' },
+      { id: 'profile', label: t('common.profile') || '프로필', icon: User, isActive: isProfile, path: '/profile' }
+    ]
+  ) : [
     { id: 'explore', label: t('common.explore') || '탐색', icon: Search, isActive: isExplore, path: '/explore' },
     { id: 'wishlists', label: t('common.wishlists') || '위시리스트', icon: Heart, isActive: isWishlists, action: () => openModal('auth', { mode: 'login' }) },
     { id: 'login', label: t('header.login') || '로그인', icon: LogIn, isActive: false, action: () => openModal('auth', { mode: 'login' }) }

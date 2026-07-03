@@ -6,6 +6,7 @@ import { Star, MapPin, MessageCircle, CalendarCheck, Share, Heart, ChevronLeft }
 import BrochureCard from '../../components/features/brochure/BrochureCard';
 import BrochureGallery from '../../components/features/brochure/BrochureGallery';
 import BrochureCTA from '../../components/features/brochure/BrochureCTA';
+import ReviewListOverlay from '../../components/features/review/ReviewListOverlay';
 
 // 더미 데이터
 const DUMMY_DATA = {
@@ -93,6 +94,9 @@ export default function BrochureDetailPage() {
   
   const [activeTab, setActiveTab] = useState('overview');
   const [isWishlisted, setIsWishlisted] = useState(false);
+  
+  const [isReviewOverlayOpen, setIsReviewOverlayOpen] = useState(false);
+  const [activeReviewTab, setActiveReviewTab] = useState('brochure');
   
   // 섹션 참조용 refs
   const overviewRef = useRef(null);
@@ -252,7 +256,13 @@ export default function BrochureDetailPage() {
                 </div>
               ))}
             </div>
-            <button className="px-6 py-3 border border-black rounded-xl font-bold hover:bg-gray-50 transition-colors w-full md:w-auto">
+            <button 
+              onClick={() => {
+                setActiveReviewTab('brochure');
+                setIsReviewOverlayOpen(true);
+              }}
+              className="px-6 py-3 border border-black rounded-xl font-bold hover:bg-gray-50 transition-colors w-full md:w-auto"
+            >
               후기 모두 보기
             </button>
           </div>
@@ -291,7 +301,10 @@ export default function BrochureDetailPage() {
                 <span className="text-sm text-gray-600">(리뷰 42개)</span>
               </div>
             </div>
-            <button className="px-6 py-3 border border-black rounded-xl font-bold hover:bg-gray-50 transition-colors w-full md:w-auto">
+            <button 
+              onClick={() => navigate(`/users/${DUMMY_DATA.guide.id}`)}
+              className="px-6 py-3 border border-black rounded-xl font-bold hover:bg-gray-50 transition-colors w-full md:w-auto"
+            >
               가이드 프로필 보기
             </button>
           </div>
@@ -331,6 +344,15 @@ export default function BrochureDetailPage() {
         </div>
       </div>
       
+      {/* 5. 후기 전체보기 오버레이 */}
+      <ReviewListOverlay 
+        isOpen={isReviewOverlayOpen}
+        onClose={() => setIsReviewOverlayOpen(false)}
+        initialTab={activeReviewTab}
+        brochureId={DUMMY_DATA.id}
+        subjectType="brochure"
+        subjectId={DUMMY_DATA.id}
+      />
     </div>
   );
 }
