@@ -14,9 +14,9 @@ import BookingDetailPage from '@/pages/booking/BookingDetailPage';
 import GuideBrochuresPage from '@/pages/guide/GuideBrochuresPage';
 import BrochureRegistrationPage from '@/pages/guide/BrochureRegistrationPage';
 import BookingManagement from '@/pages/guide/BookingManagement';
-import Profile from '@/pages/profile/Profile';
+import ProfilePage from '@/pages/profile/ProfilePage';
 import ReviewsPage from '@/pages/reviews/ReviewsPage';
-import Settings from '@/pages/settings/Settings';
+import SettingsPage from '@/pages/settings/SettingsPage';
 import UserProfilePage from '@/pages/users/UserProfilePage';
 
 export const router = createBrowserRouter([
@@ -34,9 +34,9 @@ export const router = createBrowserRouter([
       { path: '/guide/brochures/new', element: <BrochureRegistrationPage /> },
       { path: '/guide/brochures/:id/edit', element: <BrochureRegistrationPage /> },
       { path: '/guide/bookings', element: <BookingManagement /> },
-      { path: '/profile', element: <Profile /> },
+      { path: '/profile', element: <ProfilePage /> },
       { path: '/reviews', element: <ReviewsPage /> },
-      { path: '/settings', element: <Settings /> },
+      { path: '/settings', element: <SettingsPage /> },
       { path: '/users/:id', element: <UserProfilePage /> },
     ]
   },

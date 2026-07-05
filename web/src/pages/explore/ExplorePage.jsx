@@ -1,7 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useInView } from 'react-intersection-observer';
 import { useTranslation } from 'react-i18next';
+import { ChevronRight } from 'lucide-react';
 import BrochureCard from '../../components/features/brochure/BrochureCard';
+import { BROCHURE_THEMES } from '../../constants/themes';
+import { useThemeFilterStore } from '../../stores/useThemeFilterStore';
+
+const MIN_BROCHURES_FOR_THEME_SECTION = 2;
 
 const DUMMY_DATA = [
   {
@@ -16,6 +21,7 @@ const DUMMY_DATA = [
     languages: [{ name: '영어', level: 5 }, { name: '일본어', level: 2 }],
     onlinePrice: 20000,
     offlinePrice: null,
+    themes: ['맛집/로컬푸드', '야경/사진']
   },
   {
     id: 2,
@@ -29,6 +35,7 @@ const DUMMY_DATA = [
     languages: [{ name: '중국어', level: 3 }],
     onlinePrice: null,
     offlinePrice: 35000,
+    themes: ['맛집/로컬푸드', '골목길/동네산책']
   },
   {
     id: 3,
@@ -42,6 +49,7 @@ const DUMMY_DATA = [
     languages: [{ name: '영어', level: 4 }],
     onlinePrice: 25000,
     offlinePrice: 30000,
+    themes: ['자연/아웃도어', '카페/디저트']
   },
   {
     id: 4,
@@ -55,6 +63,7 @@ const DUMMY_DATA = [
     languages: [{ name: '일본어', level: 5 }],
     onlinePrice: 15000,
     offlinePrice: 20000,
+    themes: ['골목길/동네산책', '카페/디저트']
   },
   {
     id: 5,
@@ -68,6 +77,7 @@ const DUMMY_DATA = [
     languages: [{ name: '일본어', level: 5 }],
     onlinePrice: null,
     offlinePrice: 40000,
+    themes: ['전통시장', '쇼핑']
   },
   {
     id: 6,
@@ -81,6 +91,7 @@ const DUMMY_DATA = [
     languages: [{ name: '영어', level: 5 }, { name: '스페인어', level: 2 }],
     onlinePrice: 30000,
     offlinePrice: 50000,
+    themes: ['야경/사진', '역사/전통']
   },
   {
     id: 7,
@@ -94,6 +105,7 @@ const DUMMY_DATA = [
     languages: [{ name: '태국어', level: 4 }],
     onlinePrice: 18000,
     offlinePrice: null,
+    themes: ['전통시장', '자연/아웃도어']
   },
   {
     id: 8,
@@ -107,12 +119,114 @@ const DUMMY_DATA = [
     languages: [{ name: '프랑스어', level: 3 }, { name: '영어', level: 4 }],
     onlinePrice: null,
     offlinePrice: 45000,
+    themes: ['역사/전통', 'K-컬처']
+  },
+  {
+    id: 9,
+    thumbnail: 'https://images.unsplash.com/photo-1518791841217-8f162f1e1131?q=80&w=600&auto=format&fit=crop',
+    profileImage: 'https://i.pravatar.cc/150?u=9',
+    guideName: '홍길동',
+    rating: 4.8,
+    region: '서울 종로구',
+    onlineAvailable: true,
+    offlineAvailable: true,
+    languages: [{ name: '영어', level: 4 }],
+    onlinePrice: 20000,
+    offlinePrice: 30000,
+    themes: ['K-컬처', '쇼핑']
+  },
+  {
+    id: 10,
+    thumbnail: 'https://images.unsplash.com/photo-1444723121867-7a241cbca8a1?q=80&w=600&auto=format&fit=crop',
+    profileImage: 'https://i.pravatar.cc/150?u=10',
+    guideName: '강호동',
+    rating: 4.6,
+    region: '부산 중구',
+    onlineAvailable: false,
+    offlineAvailable: true,
+    languages: [{ name: '일본어', level: 4 }],
+    onlinePrice: null,
+    offlinePrice: 25000,
+    themes: ['야경/사진', '맛집/로컬푸드']
+  },
+  {
+    id: 11,
+    thumbnail: 'https://images.unsplash.com/photo-1549420078-7b9c9f6a7cfb?q=80&w=600&auto=format&fit=crop',
+    profileImage: 'https://i.pravatar.cc/150?u=11',
+    guideName: '유재석',
+    rating: 4.9,
+    region: '제주 제주시',
+    onlineAvailable: true,
+    offlineAvailable: false,
+    languages: [{ name: '영어', level: 5 }],
+    onlinePrice: 20000,
+    offlinePrice: null,
+    themes: ['자연/아웃도어', '전통시장']
+  },
+  {
+    id: 12,
+    thumbnail: 'https://images.unsplash.com/photo-1490604001847-b712b0c2f967?q=80&w=600&auto=format&fit=crop',
+    profileImage: 'https://i.pravatar.cc/150?u=12',
+    guideName: '신동엽',
+    rating: 4.5,
+    region: '인천 연수구',
+    onlineAvailable: true,
+    offlineAvailable: true,
+    languages: [{ name: '중국어', level: 3 }],
+    onlinePrice: 15000,
+    offlinePrice: 35000,
+    themes: ['카페/디저트', '골목길/동네산책']
+  },
+  {
+    id: 13,
+    thumbnail: 'https://images.unsplash.com/photo-1518005020951-eccb494ad742?q=80&w=600&auto=format&fit=crop',
+    profileImage: 'https://i.pravatar.cc/150?u=13',
+    guideName: '김수현',
+    rating: 4.7,
+    region: '대구 수성구',
+    onlineAvailable: false,
+    offlineAvailable: true,
+    languages: [{ name: '영어', level: 2 }],
+    onlinePrice: null,
+    offlinePrice: 40000,
+    themes: ['역사/전통', 'K-컬처']
+  },
+  {
+    id: 14,
+    thumbnail: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=600&auto=format&fit=crop',
+    profileImage: 'https://i.pravatar.cc/150?u=14',
+    guideName: '송중기',
+    rating: 4.9,
+    region: '서울 용산구',
+    onlineAvailable: true,
+    offlineAvailable: true,
+    languages: [{ name: '일본어', level: 5 }, { name: '영어', level: 3 }],
+    onlinePrice: 30000,
+    offlinePrice: 50000,
+    themes: ['쇼핑', '골목길/동네산책']
+  },
+  {
+    id: 15,
+    thumbnail: 'https://images.unsplash.com/photo-1513622470522-26c31154f3b7?q=80&w=600&auto=format&fit=crop',
+    profileImage: 'https://i.pravatar.cc/150?u=15',
+    guideName: '박보검',
+    rating: 4.8,
+    region: '광주 동구',
+    onlineAvailable: false,
+    offlineAvailable: true,
+    languages: [{ name: '프랑스어', level: 4 }],
+    onlinePrice: null,
+    offlinePrice: 30000,
+    themes: ['전통시장', '자연/아웃도어']
   }
 ];
 
 export default function ExplorePage() {
   const { t } = useTranslation();
   const [items, setItems] = useState(DUMMY_DATA);
+  const { appliedThemes, applyThemeImmediately } = useThemeFilterStore();
+  const gridRef = useRef(null);
+
   const { ref, inView } = useInView({
     threshold: 0,
   });
@@ -130,14 +244,68 @@ export default function ExplorePage() {
     }
   }, [inView]);
 
+  const handleSeeAll = (theme) => {
+    if (!appliedThemes.includes(theme)) {
+      applyThemeImmediately(theme);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const filteredItems = appliedThemes.length > 0
+    ? items.filter(item => item.themes.some(t => appliedThemes.includes(t)))
+    : items;
+
   return (
     <div className="flex flex-col min-h-screen bg-background pb-10">
 
+      {/* 1. 테마별 추천 섹션 */}
+      {appliedThemes.length === 0 && (
+        <div className="flex flex-col gap-10 mt-6">
+          {BROCHURE_THEMES.map(theme => {
+            const themeItems = items.filter(item => item.themes.includes(theme)).slice(0, 5);
+            if (themeItems.length < MIN_BROCHURES_FOR_THEME_SECTION) return null;
+            return (
+              <section key={theme} className="flex flex-col gap-4">
+                <div className="flex items-center justify-between px-4">
+                  <h2 className="text-xl font-bold text-gray-900">{theme}</h2>
+                  <button 
+                    onClick={() => handleSeeAll(theme)}
+                    className="flex items-center text-sm font-semibold text-gray-500 hover:text-gray-800"
+                  >
+                    전체보기 <ChevronRight size={16} />
+                  </button>
+                </div>
+                {/* 모든 브로셔 래퍼와 동일한 그리드 적용 */}
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 gap-y-8 px-4 pb-4">
+                  {themeItems.slice(0, 4).map(item => (
+                    <BrochureCard 
+                      key={item.id}
+                      thumbnail={item.thumbnail}
+                        profileImage={item.profileImage}
+                        guideName={item.guideName}
+                        rating={item.rating}
+                        region={item.region}
+                        onlineAvailable={item.onlineAvailable}
+                        offlineAvailable={item.offlineAvailable}
+                        languages={item.languages}
+                        onlinePrice={item.onlinePrice}
+                        offlinePrice={item.offlinePrice}
+                      />
+                  ))}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+      )}
 
-      {/* 4. 카드 그리드 (BrochureCard 컴포넌트) */}
-      <div className="px-4 mt-6">
+      {/* 2. 카드 그리드 (BrochureCard 컴포넌트) */}
+      <div className={`px-4 ${appliedThemes.length > 0 ? 'mt-6' : 'mt-10 border-t border-gray-100 pt-8'}`} ref={gridRef}>
+        {appliedThemes.length === 0 && (
+          <h2 className="text-xl font-bold text-gray-900 mb-6">모든 브로셔</h2>
+        )}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 gap-y-8">
-          {items.map((item) => (
+          {filteredItems.map((item) => (
             <BrochureCard 
               key={item.id}
               thumbnail={item.thumbnail}
@@ -157,7 +325,11 @@ export default function ExplorePage() {
 
       {/* Infinite Scroll Trigger */}
       <div ref={ref} className="h-20 flex items-center justify-center mt-6">
-        <span className="text-gray-400 text-sm">추가 목록 불러오는 중...</span>
+        {filteredItems.length > 0 ? (
+          <span className="text-gray-400 text-sm">추가 목록 불러오는 중...</span>
+        ) : (
+          <span className="text-gray-400 text-sm">조건에 맞는 브로셔가 없습니다.</span>
+        )}
       </div>
 
     </div>

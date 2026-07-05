@@ -1,5 +1,5 @@
 import React from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, ScrollRestoration } from 'react-router-dom';
 
 export default function AuthLayout() {
   return (
@@ -8,6 +8,7 @@ export default function AuthLayout() {
       <main className="flex-1 w-full">
         <Outlet />
       </main>
+      <ScrollRestoration />
     </div>
   );
 }

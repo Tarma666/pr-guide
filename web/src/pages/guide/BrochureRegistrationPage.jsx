@@ -3,10 +3,11 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useAuthStore } from '../../stores/authStore';
 import AccordionSection from '../../components/common/AccordionSection';
 import ItineraryEditor from '../../components/common/ItineraryEditor';
-import { Plus, Trash2, Image as ImageIcon, Star, GripVertical, Check, Info } from 'lucide-react';
+import { Plus, Trash2, Image as ImageIcon, Star, GripVertical, Check, Info, X } from 'lucide-react';
 import { DndContext, closestCenter } from '@dnd-kit/core';
 import { arrayMove, SortableContext, rectSortingStrategy, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { BROCHURE_THEMES } from '../../constants/themes';
 
 const REGIONS = [
   { name: '서울', sub: '서울특별시' },
@@ -28,6 +29,7 @@ const DUMMY_BROCHURES = {
     title: '서울 강남 현지인 투어',
     region: '서울',
     content: '강남의 숨겨진 로컬 스팟을 안내합니다...',
+    themes: ['맛집/로컬푸드', '야경/사진'],
     languages: [{ name: '일본어', level: 5 }, { name: '영어', level: 3 }],
     images: ['https://via.placeholder.com/300x200?text=1', 'https://via.placeholder.com/300x200?text=2'],
     thumbnailIndex: 0,
@@ -116,6 +118,7 @@ export default function BrochureRegistrationPage() {
     title: '',
     region: '',
     content: '',
+    themes: [],
     languages: [],
     images: [],
     thumbnailId: null,
@@ -140,6 +143,7 @@ export default function BrochureRegistrationPage() {
         title: data.title,
         region: data.region,
         content: data.content,
+        themes: data.themes || [],
         languages: data.languages.map(l => ({ language: l.name, level: String(l.level) })),
         images: mappedImages,
         thumbnailId: mappedImages[data.thumbnailIndex]?.id || null,
@@ -154,6 +158,7 @@ export default function BrochureRegistrationPage() {
   }, [id, isEditMode]);
 
   const [activeSection, setActiveSection] = useState(1);
+  const [themeInput, setThemeInput] = useState('');
   const fileInputRef = useRef(null);
   
   const sectionRefs = {
@@ -164,7 +169,7 @@ export default function BrochureRegistrationPage() {
     5: useRef(null),
   };
 
-  const isSection1Valid = formData.title.trim() !== '' && formData.region !== '' && formData.content.trim() !== '' && formData.languages.length > 0 && formData.languages.every(l => l.language);
+  const isSection1Valid = formData.title.trim() !== '' && formData.region !== '' && formData.content.trim() !== '' && formData.languages.length > 0 && formData.languages.every(l => l.language) && formData.themes.length > 0;
   const isSection2Valid = formData.images.length > 0;
   const isSection3Valid = (formData.onlineAvailable && formData.onlinePrice !== '') || (formData.offlineAvailable && formData.offlinePrice !== '');
   const isSection4Valid = (() => {
@@ -226,6 +231,29 @@ export default function BrochureRegistrationPage() {
   const handleSidebarClick = (sectionNum) => {
     setActiveSection(sectionNum);
     sectionRefs[sectionNum].current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const toggleTheme = (themeStr) => {
+    setFormData(prev => {
+      const isSelected = prev.themes.includes(themeStr);
+      if (isSelected) {
+        return { ...prev, themes: prev.themes.filter(t => t !== themeStr) };
+      }
+      if (prev.themes.length >= 3) return prev;
+      return { ...prev, themes: [...prev.themes, themeStr] };
+    });
+  };
+
+  const handleAddCustomTheme = () => {
+    const val = themeInput.trim();
+    if (!val) return;
+    if (formData.themes.includes(val)) {
+      setThemeInput('');
+      return;
+    }
+    if (formData.themes.length >= 3) return;
+    setFormData(prev => ({ ...prev, themes: [...prev.themes, val] }));
+    setThemeInput('');
   };
 
   const addLanguage = () => {
@@ -541,6 +569,74 @@ export default function BrochureRegistrationPage() {
                 >
                   <Plus className="w-4 h-4 mr-1" /> 언어 추가
                 </button>
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <label className="block text-sm font-semibold text-gray-700">테마 <span className="text-red-500">*</span></label>
+                  <span className="text-xs text-gray-500 font-medium">최대 3개까지 선택 가능</span>
+                </div>
+                
+                {formData.themes.length > 0 && (
+                  <div className="flex flex-wrap gap-2 mb-4 p-3 bg-gray-50 rounded-lg border border-gray-100">
+                    {formData.themes.map(t => {
+                      const isCurated = BROCHURE_THEMES.includes(t);
+                      return (
+                        <div key={t} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium ${isCurated ? 'bg-[#F5A623] text-white' : 'bg-[#FFF4E0] text-[#F5A623]'}`}>
+                          <span>{t}</span>
+                          <button onClick={() => toggleTheme(t)} className="hover:opacity-70"><X size={14} /></button>
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
+
+                <div className="flex flex-wrap gap-2 mb-4">
+                  {BROCHURE_THEMES.map(t => {
+                    const isSelected = formData.themes.includes(t);
+                    const disabled = !isSelected && formData.themes.length >= 3;
+                    return (
+                      <button
+                        key={t}
+                        type="button"
+                        disabled={disabled}
+                        onClick={() => toggleTheme(t)}
+                        className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors border ${
+                          isSelected ? 'bg-[#F5A623] text-white border-[#F5A623]' : 
+                          disabled ? 'bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed' : 
+                          'bg-white text-gray-600 border-gray-300 hover:border-[#F5A623] hover:text-[#F5A623]'
+                        }`}
+                      >
+                        {t}
+                      </button>
+                    )
+                  })}
+                </div>
+
+                <div className="flex gap-2">
+                  <input 
+                    type="text" 
+                    value={themeInput}
+                    onChange={e => setThemeInput(e.target.value)}
+                    disabled={formData.themes.length >= 3}
+                    placeholder="직접 입력 (예: 힐링)"
+                    className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#F5A623] focus:ring-1 focus:ring-[#F5A623] disabled:bg-gray-100 disabled:text-gray-400"
+                    onKeyDown={e => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleAddCustomTheme();
+                      }
+                    }}
+                  />
+                  <button 
+                    type="button"
+                    disabled={formData.themes.length >= 3 || !themeInput.trim()}
+                    onClick={handleAddCustomTheme}
+                    className="px-4 py-2 bg-gray-900 text-white font-medium rounded-lg hover:bg-gray-800 disabled:bg-gray-300 transition-colors"
+                  >
+                    추가
+                  </button>
+                </div>
               </div>
             </div>
           </AccordionSection>

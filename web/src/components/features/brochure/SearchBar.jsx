@@ -4,6 +4,10 @@ import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import Modal from '../../common/Modal';
 import { useTranslation } from 'react-i18next';
+import { BROCHURE_THEMES } from '../../../constants/themes';
+import { useThemeFilterStore } from '../../../stores/useThemeFilterStore';
+
+import { createPortal } from 'react-dom';
 
 // ⚠️ 추후 외부 API로 교체 예정
 const REGIONS = [
@@ -21,7 +25,7 @@ const REGIONS = [
 
 const LANGUAGES = ['한국어', '일본어', '영어', '중국어', '태국어', '베트남어', '필리핀어'];
 
-export default function SearchBar({ isScrolled }) {
+export default function SearchBar({ isScrolled, onExpandedChange }) {
   const { t } = useTranslation();
 
   // 데스크탑 상태
@@ -30,7 +34,7 @@ export default function SearchBar({ isScrolled }) {
 
   // 모바일 상태
   const [isMobileModalOpen, setIsMobileModalOpen] = useState(false);
-  const [activeMobileStep, setActiveMobileStep] = useState('region'); // 'region', 'date', 'guest', 'language'
+  const [activeMobileStep, setActiveMobileStep] = useState('region'); // 'region', 'date', 'guest', 'language', 'theme'
 
   // Form States
   const [regionKeyword, setRegionKeyword] = useState('');
@@ -39,6 +43,8 @@ export default function SearchBar({ isScrolled }) {
   const [startDate, endDate] = dateRange;
   const [guests, setGuests] = useState({ adult: 0, child: 0 });
   const [selectedLanguage, setSelectedLanguage] = useState('');
+  
+  const { draftThemes, toggleDraftTheme, clearThemes, applyThemes } = useThemeFilterStore();
 
   const containerRef = useRef(null);
 
@@ -51,6 +57,12 @@ export default function SearchBar({ isScrolled }) {
       setIsExpanded(true);
     }
   }, [isScrolled]);
+
+  useEffect(() => {
+    if (onExpandedChange) {
+      onExpandedChange(isExpanded);
+    }
+  }, [isExpanded, onExpandedChange]);
 
   // Click Outside to close dropdowns (Desktop)
   useEffect(() => {
@@ -65,12 +77,14 @@ export default function SearchBar({ isScrolled }) {
 
   // Format Summary Text
   const totalGuests = guests.adult + guests.child;
+  const summaryTextThemes = draftThemes.length > 0 ? `테마 ${draftThemes.length}개` : null;
   const summaryText = [
     selectedRegion || '어느 지역',
     startDate ? `${startDate.getMonth() + 1}월 ${startDate.getDate()}일` : '언제',
     totalGuests > 0 ? `게스트 ${totalGuests}명` : '누구와',
-    selectedLanguage || '어떤 언어'
-  ].join(' · ');
+    selectedLanguage || '어떤 언어',
+    summaryTextThemes
+  ].filter(Boolean).join(' · ');
 
   // Handlers
   const handleFieldClick = (field) => {
@@ -100,6 +114,7 @@ export default function SearchBar({ isScrolled }) {
     setDateRange([null, null]);
     setGuests({ adult: 0, child: 0 });
     setSelectedLanguage('');
+    clearThemes();
     setActiveMobileStep('region');
   };
 
@@ -107,6 +122,18 @@ export default function SearchBar({ isScrolled }) {
 
   return (
     <>
+      {/* 딤 오버레이 (데스크탑/태블릿에서 필드가 활성화된 경우) */}
+      {isExpanded && activeField && createPortal(
+        <div 
+          className="hidden lg:block fixed inset-0 bg-black/40 z-40" 
+          onClick={(e) => {
+            e.stopPropagation();
+            setActiveField(null);
+          }}
+        />,
+        document.body
+      )}
+
       {/* =========================================
           모바일 (~1024px) Compact View
       ========================================= */}
@@ -137,7 +164,7 @@ export default function SearchBar({ isScrolled }) {
         {/* 2. 확장 상태 (Expanded) */}
         <div 
           className={`transition-all duration-300 ease-in-out w-full rounded-full flex items-center relative h-[64px]
-            ${isExpanded ? 'opacity-100 scale-100 z-10' : 'opacity-0 scale-95 pointer-events-none absolute'}
+            ${isExpanded ? 'opacity-100 scale-100 z-50' : 'opacity-0 scale-95 pointer-events-none absolute'}
             ${activeField ? 'bg-gray-100 border-transparent' : 'bg-white border border-gray-200 shadow-sm'}`}
         >
           {/* [1] 지역 필드 */}
@@ -166,8 +193,8 @@ export default function SearchBar({ isScrolled }) {
 
             {/* 드롭다운: 지역 리스트 */}
             {activeField === 'region' && (
-              <div className="absolute top-[calc(100%+16px)] left-0 w-80 bg-white rounded-3xl shadow-xl border border-gray-100 p-4 max-h-80 overflow-y-auto z-50 cursor-default" onClick={e => e.stopPropagation()}>
-                <h4 className="text-xs font-bold text-gray-500 mb-2 px-2">{t('search.recommendedRegions')}</h4>
+              <div className="absolute top-[calc(100%+16px)] left-0 w-[360px] bg-white rounded-2xl shadow-xl p-6 max-h-80 overflow-y-auto z-50 cursor-default" onClick={e => e.stopPropagation()}>
+                <h4 className="text-xs font-bold text-gray-500 mb-2">{t('search.recommendedRegions')}</h4>
                 {filteredRegions.length > 0 ? (
                   filteredRegions.map((r, i) => (
                     <div 
@@ -210,7 +237,7 @@ export default function SearchBar({ isScrolled }) {
 
             {/* 드롭다운: 날짜 선택 */}
             {activeField === 'date' && (
-              <div className="absolute top-[calc(100%+16px)] left-1/2 -translate-x-1/2 bg-white rounded-3xl shadow-xl border border-gray-100 p-4 z-50 cursor-default" onClick={e => e.stopPropagation()}>
+              <div className="absolute top-[calc(100%+16px)] left-0 bg-white rounded-2xl shadow-xl p-6 z-50 cursor-default" onClick={e => e.stopPropagation()}>
                 <DatePicker
                   selectsRange={true}
                   startDate={startDate}
@@ -243,7 +270,7 @@ export default function SearchBar({ isScrolled }) {
 
             {/* 드롭다운: 인원 선택기 */}
             {activeField === 'guest' && (
-              <div className="absolute top-[calc(100%+16px)] right-0 w-80 bg-white rounded-3xl shadow-xl border border-gray-100 p-6 z-50 cursor-default" onClick={e => e.stopPropagation()}>
+              <div className="absolute top-[calc(100%+16px)] left-0 w-[360px] bg-white rounded-2xl shadow-xl p-6 z-50 cursor-default" onClick={e => e.stopPropagation()}>
                 <div className="flex items-center justify-between py-4 border-b border-gray-100">
                   <div>
                     <div className="font-medium text-gray-800">{t('search.adult')}</div>
@@ -293,46 +320,34 @@ export default function SearchBar({ isScrolled }) {
             )}
           </div>
 
-          {/* [4] 언어 필드 & 검색 버튼 */}
+          {/* [4] 언어 필드 */}
           <div 
             onClick={() => handleFieldClick('language')}
-            className={`group relative flex-[1.2] h-full flex items-center pl-8 pr-2 cursor-pointer
+            className={`group relative flex-1 h-full flex flex-col justify-center px-8 cursor-pointer
               ${activeField === 'language' ? 'z-20' : 'z-10'}`}
           >
-            <div className={`absolute inset-y-0 -left-4 right-0 rounded-full transition-colors
+            <div className={`absolute inset-y-0 -left-4 -right-4 rounded-full transition-colors
               ${activeField === 'language' ? 'bg-white shadow-lg' : 'group-hover:bg-gray-200'}`}>
             </div>
             
-            <div className="relative z-30 flex flex-col justify-center flex-1">
+            <div className="relative z-30">
               <div className="text-xs font-bold text-gray-800">{t('search.language')}</div>
               <div className="text-sm text-gray-600 mt-0.5 truncate">
                 {selectedLanguage || t('search.languagePlaceholder')}
               </div>
             </div>
-            
-            <button 
-              className="relative z-30 bg-[#F5A623] hover:bg-[#E08C10] transition-colors text-white rounded-full p-3.5 flex items-center justify-center gap-2 shrink-0"
-              onClick={(e) => {
-                e.stopPropagation();
-                setIsExpanded(false);
-                setActiveField(null);
-              }}
-            >
-              <Search className="w-5 h-5" />
-              <span className="font-bold pr-1 hidden lg:block">{t('common.search')}</span>
-            </button>
 
             {/* 드롭다운: 언어 리스트 */}
             {activeField === 'language' && (
-              <div className="absolute top-[calc(100%+16px)] right-0 w-64 bg-white rounded-3xl shadow-xl border border-gray-100 p-4 max-h-80 overflow-y-auto z-50 cursor-default" onClick={e => e.stopPropagation()}>
-                <h4 className="text-xs font-bold text-gray-500 mb-2 px-2">가이드 사용 언어</h4>
+              <div className="absolute top-[calc(100%+16px)] left-0 w-[360px] bg-white rounded-2xl shadow-xl p-6 max-h-80 overflow-y-auto z-50 cursor-default" onClick={e => e.stopPropagation()}>
+                <h4 className="text-xs font-bold text-gray-500 mb-2">가이드 사용 언어</h4>
                 {LANGUAGES.map((lang, i) => (
                   <div 
                     key={i} 
                     onClick={(e) => {
                       e.stopPropagation();
                       setSelectedLanguage(lang);
-                      setActiveField(null);
+                      setActiveField('theme');
                     }}
                     className={`flex items-center gap-3 p-3 hover:bg-gray-50 rounded-xl cursor-pointer ${selectedLanguage === lang ? 'bg-orange-50 font-bold' : ''}`}
                   >
@@ -342,6 +357,65 @@ export default function SearchBar({ isScrolled }) {
                     <div className="text-sm text-gray-800">{lang}</div>
                   </div>
                 ))}
+              </div>
+            )}
+          </div>
+
+          {/* [5] 테마 필드 & 검색 버튼 */}
+          <div 
+            onClick={() => handleFieldClick('theme')}
+            className={`group relative flex-[0.8] h-full flex items-center pl-6 pr-2 cursor-pointer
+              ${activeField === 'theme' ? 'z-20' : 'z-10'}`}
+          >
+            <div className={`absolute inset-y-0 -left-4 right-0 rounded-full transition-colors
+              ${activeField === 'theme' ? 'bg-white shadow-lg' : 'group-hover:bg-gray-200'}`}>
+            </div>
+            
+            <div className="relative z-30 flex flex-col justify-center flex-1 min-w-0 pr-2">
+              <div className="text-xs font-bold text-gray-800">테마</div>
+              <div className="text-sm text-gray-600 mt-0.5 truncate">
+                {draftThemes.length > 0 ? `테마 ${draftThemes.length}개` : '테마 선택'}
+              </div>
+            </div>
+            
+            <button 
+              className="relative z-30 bg-[#F5A623] hover:bg-[#E08C10] transition-colors text-white rounded-full p-3.5 flex items-center justify-center gap-2 shrink-0"
+              onClick={(e) => {
+                e.stopPropagation();
+                applyThemes();
+                setIsExpanded(false);
+                setActiveField(null);
+              }}
+            >
+              <Search className="w-5 h-5" />
+              <span className="font-bold pr-1 hidden lg:block">{t('common.search')}</span>
+            </button>
+
+            {/* 드롭다운: 테마 칩 그리드 */}
+            {activeField === 'theme' && (
+              <div className="absolute top-[calc(100%+16px)] right-0 w-[400px] bg-white rounded-2xl shadow-xl p-6 z-50 cursor-default" onClick={e => e.stopPropagation()}>
+                <h4 className="text-xs font-bold text-gray-500 mb-3">추천 테마</h4>
+                <div className="flex flex-wrap gap-2">
+                  {BROCHURE_THEMES.map(theme => {
+                    const isActive = draftThemes.includes(theme);
+                    return (
+                      <button
+                        key={theme}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleDraftTheme(theme);
+                        }}
+                        className={`px-4 py-2 rounded-full text-sm font-semibold transition-colors border ${
+                          isActive 
+                            ? 'bg-[#F5A623] text-white border-[#F5A623]' 
+                            : 'bg-white text-gray-600 border-gray-200 hover:border-[#F5A623] hover:text-[#F5A623]'
+                        }`}
+                      >
+                        {theme}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             )}
           </div>
@@ -365,7 +439,10 @@ export default function SearchBar({ isScrolled }) {
               {t('search.clearAll')}
             </button>
             <button 
-              onClick={() => setIsMobileModalOpen(false)} 
+              onClick={() => {
+                applyThemes();
+                setIsMobileModalOpen(false);
+              }} 
               className="bg-[#F5A623] hover:bg-[#E08C10] transition-colors text-white px-8 py-3.5 rounded-xl font-bold flex items-center gap-2 shadow-sm"
             >
               <Search className="w-5 h-5" strokeWidth={2.5}/> {t('common.search')}
@@ -529,7 +606,10 @@ export default function SearchBar({ isScrolled }) {
                 {LANGUAGES.map(lang => (
                   <button
                     key={lang}
-                    onClick={() => setSelectedLanguage(lang)}
+                    onClick={() => {
+                      setSelectedLanguage(lang);
+                      setActiveMobileStep('theme');
+                    }}
                     className={`px-5 py-2.5 rounded-full border text-sm font-medium transition-colors
                       ${selectedLanguage === lang 
                         ? 'border-gray-800 bg-gray-50 text-gray-800 ring-1 ring-gray-800' 
@@ -544,6 +624,39 @@ export default function SearchBar({ isScrolled }) {
             <div className="p-5 flex justify-between items-center cursor-pointer hover:bg-gray-50" onClick={() => setActiveMobileStep('language')}>
               <span className="text-gray-500 text-sm font-medium">{t('search.language')}</span>
               <span className="font-bold text-gray-800">{selectedLanguage || '어떤 언어'}</span>
+            </div>
+          )}
+        </div>
+
+        {/* 5. 테마 섹션 */}
+        <div className="bg-white rounded-3xl shadow-sm overflow-hidden border border-gray-100">
+          {activeMobileStep === 'theme' ? (
+            <div className="p-6">
+              <h3 className="font-bold text-xl mb-5 text-gray-800">관심있는 테마가 있나요?</h3>
+              <div className="flex flex-wrap gap-3">
+                {BROCHURE_THEMES.map(theme => {
+                  const isActive = draftThemes.includes(theme);
+                  return (
+                    <button
+                      key={theme}
+                      onClick={() => toggleDraftTheme(theme)}
+                      className={`px-5 py-2.5 rounded-full border text-sm font-medium transition-colors
+                        ${isActive 
+                          ? 'border-[#F5A623] bg-[#FFF4E0] text-[#B86E0A] ring-1 ring-[#F5A623]' 
+                          : 'border-gray-200 text-gray-600 hover:border-gray-400'}`}
+                    >
+                      {theme}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ) : (
+            <div className="p-5 flex justify-between items-center cursor-pointer hover:bg-gray-50" onClick={() => setActiveMobileStep('theme')}>
+              <span className="text-gray-500 text-sm font-medium">테마</span>
+              <span className="font-bold text-gray-800">
+                {draftThemes.length > 0 ? `테마 ${draftThemes.length}개` : '테마 선택'}
+              </span>
             </div>
           )}
         </div>

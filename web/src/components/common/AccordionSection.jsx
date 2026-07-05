@@ -21,7 +21,7 @@ const AccordionSection = forwardRef(({
   };
 
   return (
-    <div 
+    <div
       ref={ref}
       onClickCapture={handleInteract}
       onFocusCapture={handleInteract}
@@ -30,7 +30,7 @@ const AccordionSection = forwardRef(({
         isActive ? "border-[#F5A623] shadow-md" : "border-gray-200"
       )}
     >
-      <div 
+      <div
         className={clsx(
           "flex items-center justify-between p-5 cursor-pointer hover:bg-gray-50"
         )}
@@ -43,8 +43,8 @@ const AccordionSection = forwardRef(({
         <div className="flex items-center gap-3">
           <div className={clsx(
             "flex items-center justify-center w-8 h-8 rounded-full font-bold text-sm shrink-0",
-            isCompleted ? "bg-[#F5A623] text-white" : 
-            isActive ? "bg-[#FFF4E0] text-[#F5A623]" : "bg-gray-100 text-gray-500"
+            isCompleted ? "bg-[#F5A623] text-white" :
+              isActive ? "bg-[#FFF4E0] text-[#F5A623]" : "bg-gray-100 text-gray-500"
           )}>
             {isCompleted ? <Check className="w-5 h-5" /> : sectionNumber}
           </div>

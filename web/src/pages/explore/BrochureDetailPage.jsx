@@ -209,7 +209,10 @@ export default function BrochureDetailPage() {
           <hr className="my-8 border-gray-100" />
 
           {/* 가이드 요약 영역 */}
-          <div className="flex items-center gap-4 mb-8 cursor-pointer hover:bg-gray-50 p-2 -ml-2 rounded-xl transition-colors w-fit">
+          <div 
+            className="flex items-center gap-4 mb-8 cursor-pointer hover:bg-gray-50 p-2 -ml-2 rounded-xl transition-colors w-fit"
+            onClick={() => navigate(`/users/${DUMMY_DATA.guide.id}`)}
+          >
             <img src={DUMMY_DATA.guide.profileImage} alt={DUMMY_DATA.guide.name} className="w-14 h-14 rounded-full object-cover bg-gray-100" />
             <div>
               <h3 className="font-bold text-lg text-gray-900">{DUMMY_DATA.guide.name} 가이드</h3>

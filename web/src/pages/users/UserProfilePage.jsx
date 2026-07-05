@@ -3,12 +3,19 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { ChevronLeft, Star } from 'lucide-react';
 import BrochureCard from '../../components/features/brochure/BrochureCard';
 import ReviewListOverlay, { ReviewCard, DUMMY_GUIDE_REVIEWS } from '../../components/features/review/ReviewListOverlay';
+import ImageWithFallback from '../../components/common/ImageWithFallback';
+import countries from 'i18n-iso-countries';
+import koLocale from 'i18n-iso-countries/langs/ko.json';
+
+countries.registerLocale(koLocale);
 
 const DUMMY_USER_DATA = {
   id: 1,
   name: 'Tarma',
   profileImage: 'https://i.pravatar.cc/150?u=guide1',
   bio: '서울 토박이 가이드입니다. 숨겨진 로컬 맛집과 골목길을 안내해드려요.',
+  gender: 'male',
+  nationality: 'KR',
   createdAt: '2024-03-01',
   guideRating: 4.5,
   reviewCount: 32,
@@ -40,6 +47,25 @@ export default function UserProfilePage() {
   const user = DUMMY_USER_DATA;
   const joinYear = new Date(user.createdAt).getFullYear();
   
+  const getGenderLabel = (gender) => {
+    if (gender === 'male') return '남성';
+    if (gender === 'female') return '여성';
+    if (gender === 'other') return '기타';
+    return null;
+  };
+  
+  const getFlagEmoji = (countryCode) => {
+    if (!countryCode) return '';
+    return countryCode
+      .toUpperCase()
+      .replace(/./g, char => String.fromCodePoint(char.charCodeAt(0) + 127397));
+  };
+  
+  const nationalityName = user.nationality 
+    ? `${getFlagEmoji(user.nationality)} ${countries.getName(user.nationality, 'ko')}`
+    : null;
+  const genderLabel = getGenderLabel(user.gender);
+  
   const getLanguageColor = (level) => {
     if (level <= 2) return 'bg-[#f97316]'; // orange-500
     if (level === 3) return 'bg-[#eab308]'; // yellow-500
@@ -58,12 +84,18 @@ export default function UserProfilePage() {
         <span className="font-bold text-lg ml-2">프로필</span>
       </div>
 
-      <div className="max-w-3xl mx-auto px-4 lg:px-8 py-8">
+      <div className="max-w-3xl lg:max-w-5xl mx-auto px-4 lg:px-8 py-8">
         
-        {/* 1. 프로필 헤더 */}
-        <div className="flex flex-col items-center text-center mb-8">
-          <img src={user.profileImage} alt={user.name} className="w-24 h-24 rounded-full object-cover bg-gray-100 mb-4" />
-          <h1 className="font-bold text-2xl text-gray-900 mb-2">{user.name}</h1>
+        <div className="flex flex-col lg:flex-row lg:items-start lg:gap-12 lg:mb-4">
+          {/* 1. 프로필 헤더 */}
+          <div className="flex flex-col items-center text-center mb-8 lg:mb-0 lg:w-[340px] shrink-0">
+          <ImageWithFallback src={user.profileImage} alt={user.name} fallbackType="avatar" className="w-24 h-24 rounded-full object-cover bg-gray-100 mb-4" />
+          <h1 className="font-bold text-2xl text-gray-900 mb-1">{user.name}</h1>
+          {(nationalityName || genderLabel) && (
+            <p className="text-gray-700 text-sm mb-1 font-medium">
+              {[nationalityName, genderLabel].filter(Boolean).join(' · ')}
+            </p>
+          )}
           <p className="text-gray-500 text-sm mb-3">{joinYear}년부터 활동</p>
           <div className="flex items-center gap-1.5 text-sm">
             <Star className="w-4 h-4 text-[#F5A623] fill-[#F5A623]" />
@@ -75,9 +107,10 @@ export default function UserProfilePage() {
           </div>
         </div>
 
-        <hr className="border-gray-100 mb-8" />
+        <hr className="border-gray-100 mb-8 lg:hidden" />
 
-        {/* 2. 소개 섹션 */}
+        <div className="flex-1 w-full flex flex-col">
+          {/* 2. 소개 섹션 */}
         <section className="mb-10">
           <h2 className="text-lg font-bold text-gray-900 mb-4">소개</h2>
           {user.bio ? (
@@ -89,7 +122,7 @@ export default function UserProfilePage() {
 
         {/* 3. 사용 언어 섹션 */}
         {user.languages && user.languages.length > 0 && (
-          <section className="mb-10">
+          <section className="mb-10 lg:mb-0">
             <h2 className="text-lg font-bold text-gray-900 mb-4">사용 언어</h2>
             <div className="flex flex-wrap gap-2">
               {user.languages.map((lang, idx) => (
@@ -101,6 +134,8 @@ export default function UserProfilePage() {
             </div>
           </section>
         )}
+        </div>
+        </div>
 
         <hr className="border-gray-100 mb-10" />
 

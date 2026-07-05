@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useUiStore } from '../../../stores/uiStore';
 import { useAuthStore } from '../../../stores/authStore';
+import ImageWithFallback from '../../common/ImageWithFallback';
 
 export default function BrochureCard({
   id = 1,
@@ -18,6 +19,7 @@ export default function BrochureCard({
     { name: '영어', level: 5 },
     { name: '일본어', level: 2 },
   ],
+  themes = ['맛집/로컬푸드', '나만의골목투어'],
   onlinePrice = 20000,
   offlinePrice = null,
   isWishlisted = false,
@@ -53,9 +55,9 @@ export default function BrochureCard({
     <div onClick={() => navigate(`/explore/${id}`)} className="flex flex-col gap-2 cursor-pointer group">
       {/* 1. 썸네일 & 지역 배지 */}
       <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-gray-100">
-        <img
+        <ImageWithFallback
           src={thumbnail}
-          alt="Brochure Thumbnail"
+          fallbackType="thumbnail"
           className="object-cover w-full h-full transition-transform duration-300 group-hover:scale-105"
         />
         <div className="absolute bottom-2 left-2 bg-black/60 text-white text-xs px-2 py-1 rounded-md backdrop-blur-sm">
@@ -81,9 +83,10 @@ export default function BrochureCard({
       {/* 2. 프로필 & 이름 & 별점 */}
       <div className="flex items-center justify-between mt-1">
         <div className="flex items-center gap-2 min-w-0">
-          <img
+          <ImageWithFallback
             src={profileImage}
             alt={guideName}
+            fallbackType="avatar"
             className="w-6 h-6 rounded-full object-cover bg-gray-200 shrink-0"
           />
           <span className="font-medium text-sm truncate">{guideName}</span>
@@ -120,7 +123,21 @@ export default function BrochureCard({
         </div>
       )}
 
-      {/* 5. 가격 */}
+      {/* 5. 테마 태그 */}
+      {themes && themes.length > 0 && (
+        <div className="flex flex-wrap gap-1 mt-1">
+          {themes.slice(0, 3).map((theme, idx) => (
+            <span 
+              key={idx} 
+              className="bg-[#F7EDD8] text-[#2C2010] text-[12px] px-2 py-1 rounded-full"
+            >
+              {theme}
+            </span>
+          ))}
+        </div>
+      )}
+
+      {/* 6. 가격 */}
       <div className="mt-1">
         <span className="font-bold text-lg">
           ₩{displayPrice?.toLocaleString() || 0}

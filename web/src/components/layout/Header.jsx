@@ -47,7 +47,7 @@ export default function Header({ showSearch = true, title = '나란이' }) {
   const isMainPage = location.pathname === '/' || location.pathname === '/explore';
 
   return (
-    <header className={`relative z-30 pointer-events-none ${showSearch ? 'hidden lg:block' : ''} ${isMainPage ? '' : 'bg-white border-b border-gray-200'}`}>
+    <header className={`relative z-50 pointer-events-none ${showSearch ? 'hidden lg:block' : ''} ${isMainPage ? '' : 'bg-white border-b border-gray-200'}`}>
       <div className="max-w-[1440px] mx-auto px-4 lg:px-8">
         
         {/* 데스크탑 레이아웃 (lg: 1024px 이상) */}
@@ -114,7 +114,22 @@ export default function Header({ showSearch = true, title = '나란이' }) {
                       <div className="px-5 py-3 hover:bg-gray-50 cursor-pointer text-sm text-gray-600">{t('header.registerGuide')}</div>
                     )}
                     <div className="h-px bg-gray-200 my-1.5"></div>
-                    <div onClick={() => { logout(); setIsMenuOpen(false); navigate('/'); }} className="px-5 py-3 hover:bg-gray-50 cursor-pointer text-sm font-medium text-red-500">{t('header.logout')}</div>
+                    <div 
+                      onClick={() => { 
+                        setIsMenuOpen(false);
+                        openModal('confirm', {
+                          title: '정말 로그아웃 하시겠습니까?',
+                          confirmLabel: '로그아웃',
+                          onConfirm: () => {
+                            logout();
+                            navigate('/');
+                          }
+                        });
+                      }} 
+                      className="px-5 py-3 hover:bg-gray-50 cursor-pointer text-sm font-medium text-red-500"
+                    >
+                      {t('header.logout')}
+                    </div>
                   </>
                 ) : (
                   <>

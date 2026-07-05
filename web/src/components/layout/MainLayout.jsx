@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
+import { Outlet, useLocation, ScrollRestoration } from 'react-router-dom';
 import Header from './Header';
 import SearchBar from '../features/brochure/SearchBar';
 import BottomTabBar from './BottomTabBar';
@@ -30,12 +30,14 @@ export default function MainLayout() {
   const isBrochureDetail = location.pathname.match(/^\/explore\/\d+/);
 
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isSearchExpanded, setIsSearchExpanded] = useState(true);
   const lastScrollY = useRef(0);
   const isSnapping = useRef(false);
 
   useEffect(() => {
     if (!showSearch) {
       setIsScrolled(false);
+      setIsSearchExpanded(false);
       return;
     }
 
@@ -84,9 +86,9 @@ export default function MainLayout() {
         {/* SearchBar 영역: z-20 (Header 뒤로 들어감) */}
         {showSearch && (
           <div className={`w-full flex justify-center px-4 transition-all duration-300 ease-in-out relative z-20 ${
-            isScrolled ? 'py-0 max-h-0 overflow-visible' : 'py-4 lg:py-6 max-h-[150px]'
+            !isSearchExpanded ? 'py-0 max-h-0 overflow-visible' : 'py-4 lg:py-6 max-h-[150px]'
           }`}>
-            <SearchBar isScrolled={isScrolled} />
+            <SearchBar isScrolled={isScrolled} onExpandedChange={setIsSearchExpanded} />
           </div>
         )}
       </div>
@@ -98,6 +100,7 @@ export default function MainLayout() {
 
       {/* 모바일 하단 탭바 */}
       {showTabbar && <BottomTabBar />}
+      <ScrollRestoration />
     </div>
   );
 }
