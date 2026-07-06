@@ -3,54 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useBookingStore } from '../../stores/bookingStore';
 import { useAuthStore } from '../../stores/authStore';
-
-const DUMMY_BOOKINGS_TRAVELER = [
-  {
-    id: 1,
-    brochureThumbnail: '/images/seoul.png',
-    brochureTitle: '서울 강남 현지인 투어',
-    guideName: 'Tarma',
-    startDate: '2025-08-01',
-    endDate: '2025-08-03',
-    mode: 'online',
-    status: 'confirmed',
-  },
-  {
-    id: 2,
-    brochureThumbnail: '/images/busan.png',
-    brochureTitle: '부산 해운대 맛집 투어',
-    guideName: 'Mia',
-    startDate: '2025-09-10',
-    endDate: '2025-09-12',
-    mode: 'offline',
-    status: 'pending',
-  },
-];
-
-const DUMMY_BOOKINGS_GUIDE = [
-  {
-    id: 101,
-    brochureThumbnail: 'https://via.placeholder.com/64',
-    brochureTitle: '서울 강남 현지인 투어',
-    travelerName: '김여행',
-    startDate: '2025-08-01',
-    endDate: '2025-08-03',
-    mode: 'online',
-    status: 'confirmed',
-    price: 45000,
-  },
-  {
-    id: 102,
-    brochureThumbnail: 'https://via.placeholder.com/64',
-    brochureTitle: '서울 강남 현지인 투어',
-    travelerName: '이나라',
-    startDate: '2025-08-10',
-    endDate: '2025-08-11',
-    mode: 'offline',
-    status: 'pending',
-    price: 60000,
-  },
-];
+import { getTripProgress } from '../../utils/tripProgress';
+import { getBookingsList } from '../../mocks/bookingsData';
 
 const TABS = [
   { id: 'all', label: '전체' },
@@ -73,12 +27,8 @@ export default function BookingsPage() {
   const [activeTab, setActiveTab] = useState('all');
 
   useEffect(() => {
-    // 실제로는 API 호출해서 가져옴
-    if (role === 'guide') {
-      setBookingList(DUMMY_BOOKINGS_GUIDE);
-    } else {
-      setBookingList(DUMMY_BOOKINGS_TRAVELER);
-    }
+    // 실제로는 API 호출해서 가져옴 (목록 엔드포인트)
+    setBookingList(getBookingsList());
   }, [setBookingList, role]);
 
   const filteredBookings = bookingList.filter(
@@ -133,7 +83,7 @@ export default function BookingsPage() {
 
       {/* List */}
       <div className="flex-1 overflow-y-auto">
-        <div className="p-4 lg:p-8 grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6 max-w-[1440px] mx-auto w-full">
+        <div className="p-4 lg:p-8 grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6 max-w-[1440px] mx-auto w-full">
           {filteredBookings.length > 0 ? (
             filteredBookings.map((booking) => (
               <div 
@@ -161,7 +111,7 @@ export default function BookingsPage() {
                     {booking.brochureTitle}
                   </h3>
                   
-                  {role === 'guide' && booking.price && (
+                  {booking.price && (
                     <p className="text-sm font-bold text-gray-900 mb-1 lg:mb-2">
                       ₩{booking.price.toLocaleString()}
                     </p>
@@ -172,14 +122,24 @@ export default function BookingsPage() {
                       {booking.startDate.replace(/-/g, '.')} ~ {booking.endDate.replace(/-/g, '.')}
                     </p>
                     {/* PC에서만 하단에 위치하는 뱃지 */}
-                    <div className="hidden lg:block shrink-0 ml-2">
+                    <div className="hidden lg:flex shrink-0 ml-2 gap-1">
+                      {booking.status === 'confirmed' && getTripProgress(booking.startDate, booking.endDate).status === 'ongoing' && (
+                        <span className="px-2 py-1 text-xs font-medium text-white bg-blue-500 rounded-full">
+                          Day {getTripProgress(booking.startDate, booking.endDate).dayNumber}/{getTripProgress(booking.startDate, booking.endDate).totalDays} 진행중
+                        </span>
+                      )}
                       {getStatusBadge(booking.status)}
                     </div>
                   </div>
                 </div>
                 
                 {/* 모바일에서만 우측 중앙에 위치하는 뱃지 */}
-                <div className="flex lg:hidden flex-col items-end shrink-0 justify-center">
+                <div className="flex lg:hidden flex-col items-end shrink-0 justify-center gap-1">
+                  {booking.status === 'confirmed' && getTripProgress(booking.startDate, booking.endDate).status === 'ongoing' && (
+                    <span className="px-2 py-1 text-xs font-medium text-white bg-blue-500 rounded-full">
+                      Day {getTripProgress(booking.startDate, booking.endDate).dayNumber}/{getTripProgress(booking.startDate, booking.endDate).totalDays} 진행중
+                    </span>
+                  )}
                   {getStatusBadge(booking.status)}
                 </div>
               </div>

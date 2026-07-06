@@ -290,7 +290,7 @@ export default function ChatRoomPage(props) {
       {/* 채팅방 헤더 고정 */}
       <div className="flex-shrink-0 flex flex-col bg-white border-b border-gray-200 z-10 shadow-sm">
         <div className="flex items-center justify-between px-4 lg:px-8 h-14 max-w-4xl mx-auto w-full">
-          <button onClick={() => navigate('/chats')} className="p-2 -ml-2 text-gray-900 lg:hidden">
+          <button onClick={() => navigate(-1)} className="p-2 -ml-2 text-gray-900 lg:hidden">
             <ChevronLeft className="w-6 h-6" />
           </button>
 

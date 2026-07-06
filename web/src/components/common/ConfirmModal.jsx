@@ -15,7 +15,7 @@ export default function ConfirmModal() {
   };
 
   return (
-    <Modal isOpen={true} onClose={closeModal} title={title}>
+    <Modal isOpen={true} onClose={closeModal} title={title} variant="dialog">
       <div className="flex flex-col gap-6 py-2">
         {message && (
           <p className="text-gray-700">{message}</p>

@@ -6,128 +6,9 @@ import TripDayStrip from '../../components/features/booking/TripDayStrip';
 import DayTimeline from '../../components/features/booking/DayTimeline';
 import { useAuthStore } from '../../stores/authStore';
 import ReviewWriteSheet from '../../components/features/review/ReviewWriteSheet';
-
-const todayObj = new Date();
-const yesterdayObj = new Date(todayObj);
-yesterdayObj.setDate(yesterdayObj.getDate() - 1);
-const tomorrowObj = new Date(todayObj);
-tomorrowObj.setDate(tomorrowObj.getDate() + 1);
-
-const formatDate = (d) => {
-  const yyyy = d.getFullYear();
-  const mm = String(d.getMonth() + 1).padStart(2, '0');
-  const dd = String(d.getDate()).padStart(2, '0');
-  return `${yyyy}-${mm}-${dd}`;
-};
-
-const formatTime = (d) => {
-  const hh = String(d.getHours()).padStart(2, '0');
-  const mm = String(d.getMinutes()).padStart(2, '0');
-  return `${hh}:${mm}`;
-};
-
-const minus2h = new Date(todayObj);
-minus2h.setHours(minus2h.getHours() - 2);
-
-const plus2h = new Date(todayObj);
-plus2h.setHours(plus2h.getHours() + 2);
-
-const dummyBookings = {
-  1: {
-    id: 1,
-    chatId: 10,
-    brochureThumbnail: 'https://via.placeholder.com/48',
-    brochureTitle: '서울 강남 현지인 투어',
-    guideName: 'Tarma',
-    travelerName: '김여행',
-    mode: 'online',
-    status: 'confirmed',
-    startDate: '2025-08-01',
-    endDate: '2025-08-03',
-    price: 45000,
-  },
-  999: {
-    id: 999,
-    chatId: 9990,
-    brochureThumbnail: 'https://via.placeholder.com/48',
-    brochureTitle: '검증용 투어',
-    guideName: 'Tarma',
-    travelerName: '김여행',
-    mode: 'offline',
-    status: 'confirmed',
-    startDate: formatDate(yesterdayObj),
-    endDate: formatDate(tomorrowObj),
-    price: 45000,
-    brochureReviewStatus: 'none',
-    guideReviewStatus: 'none',
-  },
-  101: {
-    id: 101,
-    chatId: 1010,
-    brochureThumbnail: 'https://via.placeholder.com/48',
-    brochureTitle: '과거 완료된 투어',
-    guideName: 'Tarma',
-    travelerName: '김여행',
-    mode: 'offline',
-    status: 'completed',
-    startDate: '2024-05-01',
-    endDate: '2024-05-03',
-    price: 45000,
-    brochureReviewStatus: 'none',
-    guideReviewStatus: 'none',
-  },
-  998: {
-    id: 998,
-    chatId: 9980,
-    brochureThumbnail: 'https://images.unsplash.com/photo-1596700673412-2c0f20d6f2fb?auto=format&fit=crop&q=80&w=800',
-    brochureTitle: '부산 해운대 맛집 투어',
-    guideName: 'Mia',
-    travelerName: '김여행',
-    mode: 'offline',
-    status: 'completed',
-    startDate: '2025-06-01',
-    endDate: '2025-06-02',
-    price: 40000,
-    brochureReviewStatus: 'expired',
-    guideReviewStatus: 'none',
-  }
-};
-
-const dummyItineraries = {
-  1: {
-    1: [
-      { time: '09:00', title: '압구정 갤러리아 오픈런 대기' },
-      { time: '11:00', title: '가로수길' },
-      { time: '13:00', title: '점심 식사 — OO식당' },
-    ],
-    2: [
-      { time: '10:00', title: '북촌 한옥마을' },
-      { time: '14:00', title: '인사동 거리 투어' },
-    ],
-    3: [
-      { time: '09:30', title: '남산타워' },
-      { time: '12:00', title: '명동 쇼핑' },
-    ],
-  },
-  999: {
-    1: [{ time: '10:00', title: '어제 일정' }],
-    2: [
-      { time: formatTime(minus2h), title: '완료 확인용 항목' },
-      { time: formatTime(todayObj), title: '진행중 확인용 항목' },
-      { time: formatTime(plus2h), title: '예정 확인용 항목' },
-    ],
-    3: [{ time: '10:00', title: '내일 일정' }]
-  },
-  101: {
-    1: [{ time: '10:00', title: '완료된 일정' }],
-    2: [{ time: '10:00', title: '완료된 일정' }],
-    3: [{ time: '10:00', title: '완료된 일정' }]
-  },
-  998: {
-    1: [{ time: '10:00', title: '부산 일정 1' }],
-    2: [{ time: '10:00', title: '부산 일정 2' }]
-  }
-};
+import CompleteBookingModal from '../../components/features/booking/CompleteBookingModal';
+import { getTripProgress } from '../../utils/tripProgress';
+import { getBookingDetail } from '../../mocks/bookingsData';
 
 export default function BookingDetailPage() {
   const { t } = useTranslation();
@@ -136,33 +17,31 @@ export default function BookingDetailPage() {
   const { role } = useAuthStore();
   const [selectedDay, setSelectedDay] = useState(1);
   const [isReviewSheetOpen, setIsReviewSheetOpen] = useState(false);
+  const [isCompleteModalOpen, setIsCompleteModalOpen] = useState(false);
+  const [, setForceRender] = useState(false);
 
-  const booking = dummyBookings[id] || dummyBookings[1];
-  const itinerary = dummyItineraries[id] || dummyItineraries[1];
+  const booking = getBookingDetail(id);
+  const itinerary = booking.itinerary || {};
 
   // Calculate if the currently selected day is "today"
   // For dummy data, if we want to show 'in_progress', we normally need real dates,
   // but to adhere to the requested logic:
-  const startDate = new Date(booking.startDate);
-  const currentDateOfTrip = new Date(startDate);
-  currentDateOfTrip.setDate(currentDateOfTrip.getDate() + (selectedDay - 1));
-
-  const today = new Date();
-  const isToday = 
-    currentDateOfTrip.getFullYear() === today.getFullYear() &&
-    currentDateOfTrip.getMonth() === today.getMonth() &&
-    currentDateOfTrip.getDate() === today.getDate();
+  const progress = getTripProgress(booking.startDate, booking.endDate);
+  const isToday = progress.status === 'ongoing' && progress.dayNumber === selectedDay;
 
   const handleSelectDay = (day) => {
     setSelectedDay(day);
   };
 
   const handleGoToChat = () => {
-    console.log('navigate to chat:', booking.chatId);
+    if (booking.chatId) {
+      navigate(`/chats/${booking.chatId}`);
+    }
   };
 
   const currentItems = itinerary[selectedDay] || [];
 
+  const startDate = new Date(booking.startDate);
   const selectedDateObj = new Date(startDate);
   selectedDateObj.setDate(selectedDateObj.getDate() + (selectedDay - 1));
   const selectedDateLabel = String(selectedDateObj.getMonth() + 1).padStart(2, '0') + '/' + String(selectedDateObj.getDate()).padStart(2, '0');
@@ -231,6 +110,17 @@ export default function BookingDetailPage() {
             {t('booking.goToChat', '채팅방 바로가기')}
           </button>
 
+          {role === 'guide' && booking.status === 'confirmed' && progress.status === 'past' && (
+            <div className="mt-3">
+              <button 
+                onClick={() => setIsCompleteModalOpen(true)}
+                className="w-full py-2.5 rounded-lg text-sm font-semibold text-blue-600 bg-blue-50 border border-blue-200 hover:bg-blue-100 transition-colors"
+              >
+                예약 완료 처리
+              </button>
+            </div>
+          )}
+
           {role === 'traveler' && booking.status === 'completed' && (
             <div className="mt-3">
               {(booking.brochureReviewStatus === 'done' && booking.guideReviewStatus === 'done') ? (
@@ -286,6 +176,24 @@ export default function BookingDetailPage() {
         guideReviewStatus={booking.guideReviewStatus || 'none'}
         onSubmit={(data) => console.log('Sheet Submit:', data)}
         initialTab={booking.brochureReviewStatus === 'none' ? 'brochure' : (booking.guideReviewStatus === 'none' ? 'guide' : 'brochure')}
+      />
+
+      <CompleteBookingModal 
+        isOpen={isCompleteModalOpen} 
+        onClose={() => setIsCompleteModalOpen(false)}
+        onComplete={() => {
+          // 1) MOCK_BOOKINGS 상태 변경 (로컬 객체 갱신)
+          booking.status = 'completed';
+          setForceRender(prev => !prev); // UI 갱신
+
+          // 2) 리뷰 작성 알림 로그
+          console.log('리뷰 작성 알림 발송', { bookingId: booking.id, travelerId: booking.travelerName });
+
+          // 3) 시스템 메시지 추가 (더미 상태 표시용)
+          console.log(`채팅방(${booking.chatId}) messages 배열에 추가:`, { contentType: 'system', content: '여행이 종료되었습니다.' });
+          
+          // chats.status는 변경하지 않음
+        }} 
       />
     </div>
   );

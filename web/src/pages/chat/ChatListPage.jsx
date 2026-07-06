@@ -6,7 +6,7 @@ import ChatRoomPage from './ChatRoomPage';
 
 const DUMMY_CHATS = [
   {
-    id: 1,
+    id: 2010,
     brochureThumbnail: 'https://via.placeholder.com/48',
     brochureTitle: '서울 강남 현지인 투어',
     guideName: 'Tarma',
@@ -16,7 +16,7 @@ const DUMMY_CHATS = [
     status: 'inquiring',
   },
   {
-    id: 2,
+    id: 1010,
     brochureThumbnail: 'https://via.placeholder.com/48',
     brochureTitle: '부산 해운대 맛집 투어',
     guideName: 'Mia',
@@ -38,7 +38,7 @@ const DUMMY_CHATS = [
   },
   { id: 4, brochureThumbnail: 'https://via.placeholder.com/48', brochureTitle: '제주도 오름 트레킹', guideName: 'Alex', lastMessage: '내일 아침 8시에 뵙겠습니다.', lastMessageAt: '2025-07-27T20:15:00', unreadCount: 1, status: 'booked' },
   { id: 5, brochureThumbnail: 'https://via.placeholder.com/48', brochureTitle: '전주 한옥마을 스냅 투어', guideName: 'Sarah', lastMessage: '사진 샘플 보내드렸습니다!', lastMessageAt: '2025-07-27T10:05:00', unreadCount: 0, status: 'inquiring' },
-  { id: 6, brochureThumbnail: 'https://via.placeholder.com/48', brochureTitle: '경주 야경 워킹 투어', guideName: 'Hoon', lastMessage: '네, 가족 단위도 너무 좋습니다.', lastMessageAt: '2025-07-26T22:30:00', unreadCount: 0, status: 'inquiring' },
+  { id: 5010, brochureThumbnail: 'https://via.placeholder.com/48', brochureTitle: '경주 야경 워킹 투어', guideName: 'Hoon', lastMessage: '네, 가족 단위도 너무 좋습니다.', lastMessageAt: '2025-07-26T22:30:00', unreadCount: 0, status: 'booked' },
   { id: 7, brochureThumbnail: 'https://via.placeholder.com/48', brochureTitle: '속초 바다낚시 체험', guideName: 'Captain Lee', lastMessage: '예약금 입금 확인되었습니다.', lastMessageAt: '2025-07-25T15:40:00', unreadCount: 0, status: 'booked', isSystem: true },
   { id: 8, brochureThumbnail: 'https://via.placeholder.com/48', brochureTitle: '서울 성수동 팝업스토어 정복', guideName: 'Jenny', lastMessage: '현재 웨이팅 상황이 어떤가요?', lastMessageAt: '2025-07-24T11:20:00', unreadCount: 3, status: 'inquiring' },
   { id: 9, brochureThumbnail: 'https://via.placeholder.com/48', brochureTitle: '제주 애월 해안도로 자전거 투어', guideName: 'Roy', lastMessage: '자전거 대여비 포함인가요?', lastMessageAt: '2025-07-23T09:10:00', unreadCount: 0, status: 'inquiring' },
@@ -56,6 +56,28 @@ const DUMMY_CHATS = [
   { id: 21, brochureThumbnail: 'https://via.placeholder.com/48', brochureTitle: '군산 근대문화역사 투어', guideName: 'History', lastMessage: '코스 요약본 보내드립니다.', lastMessageAt: '2025-07-11T12:00:00', unreadCount: 0, status: 'booked' },
   { id: 22, brochureThumbnail: 'https://via.placeholder.com/48', brochureTitle: '울릉도 독도 탐방', guideName: 'Island', lastMessage: '배편 결항으로 취소되었습니다.', lastMessageAt: '2025-07-10T09:00:00', unreadCount: 0, status: 'booked', isSystem: true },
   { id: 23, brochureThumbnail: 'https://via.placeholder.com/48', brochureTitle: '제주 우도 스쿠터 투어', guideName: 'Rider', lastMessage: '면허증 꼭 챙겨오세요!', lastMessageAt: '2025-07-09T17:20:00', unreadCount: 1, status: 'booked' },
+  {
+    id: 3010,
+    brochureThumbnail: 'https://images.unsplash.com/photo-1596700673412-2c0f20d6f2fb?auto=format&fit=crop&q=80&w=800',
+    brochureTitle: '제주도 푸른 밤 투어 (완료)',
+    guideName: 'Kim',
+    lastMessage: '투어가 완료되었습니다.',
+    lastMessageAt: '2024-05-03T18:00:00',
+    unreadCount: 0,
+    status: 'booked',
+    isSystem: true,
+  },
+  {
+    id: 4010,
+    brochureThumbnail: 'https://via.placeholder.com/64',
+    brochureTitle: '강릉 바다 드라이브 (취소)',
+    guideName: 'Lee',
+    lastMessage: '취소된 예약입니다.',
+    lastMessageAt: '2025-10-01T10:00:00',
+    unreadCount: 0,
+    status: 'booked',
+    isSystem: true,
+  }
 ];
 
 export default function ChatListPage() {

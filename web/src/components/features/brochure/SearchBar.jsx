@@ -137,7 +137,7 @@ export default function SearchBar({ isScrolled, onExpandedChange }) {
       {/* =========================================
           모바일 (~1024px) Compact View
       ========================================= */}
-      <div className="lg:hidden w-full cursor-pointer" onClick={() => setIsMobileModalOpen(true)}>
+      <div className={`lg:hidden w-full cursor-pointer ${isScrolled ? 'mt-4' : ''}`} onClick={() => setIsMobileModalOpen(true)}>
         <div className="bg-white rounded-full shadow-sm hover:shadow-md transition-shadow border border-gray-300 px-5 py-3.5 flex items-center gap-3">
           <Search className="w-4 h-4 text-gray-800 font-bold" strokeWidth={3} />
           <span className="text-sm font-medium text-gray-800">{t('search.placeholder')}</span>
