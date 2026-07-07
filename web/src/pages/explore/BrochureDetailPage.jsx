@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useInView } from 'react-intersection-observer';
 import { Star, MapPin, MessageCircle, CalendarCheck, Share, Heart, ChevronLeft } from 'lucide-react';
+import ImageWithFallback from '../../components/common/ImageWithFallback';
 import BrochureCard from '../../components/features/brochure/BrochureCard';
 import BrochureGallery from '../../components/features/brochure/BrochureGallery';
 import BrochureCTA from '../../components/features/brochure/BrochureCTA';
@@ -31,7 +32,7 @@ const DUMMY_DATA = {
   guide: {
     id: 1,
     name: 'Tarma',
-    profileImage: 'https://i.pravatar.cc/150?u=1',
+    profileImage: 'invalid-url',
     languages: [
       { name: '일본어', level: 5 },
       { name: '영어', level: 3 },
@@ -213,7 +214,7 @@ export default function BrochureDetailPage() {
             className="flex items-center gap-4 mb-8 cursor-pointer hover:bg-gray-50 p-2 -ml-2 rounded-xl transition-colors w-fit"
             onClick={() => navigate(`/users/${DUMMY_DATA.guide.id}`)}
           >
-            <img src={DUMMY_DATA.guide.profileImage} alt={DUMMY_DATA.guide.name} className="w-14 h-14 rounded-full object-cover bg-gray-100" />
+            <ImageWithFallback src={DUMMY_DATA.guide.profileImage} alt={DUMMY_DATA.guide.name} fallbackType="avatar" initial={DUMMY_DATA.guide.name} className="w-14 h-14 rounded-full object-cover bg-gray-100" />
             <div>
               <h3 className="font-bold text-lg text-gray-900">{DUMMY_DATA.guide.name} 가이드</h3>
               <div className="text-sm text-gray-500 mt-0.5">
@@ -247,7 +248,7 @@ export default function BrochureDetailPage() {
               {DUMMY_DATA.reviews.map(review => (
                 <div key={review.id} className="flex flex-col">
                   <div className="flex items-center gap-3 mb-3">
-                    <img src={review.reviewerImage} alt={review.reviewerName} className="w-10 h-10 rounded-full" />
+                    <ImageWithFallback src={review.reviewerImage} alt={review.reviewerName} fallbackType="avatar" initial={review.reviewerName} className="w-10 h-10 rounded-full" />
                     <div>
                       <div className="font-bold text-gray-900">{review.reviewerName}</div>
                       <div className="text-xs text-gray-500">{review.date}</div>
@@ -286,9 +287,9 @@ export default function BrochureDetailPage() {
 
           {/* 가이드 섹션 */}
           <div className="mb-12" ref={guideRef}>
-            <h2 className="text-xl font-bold text-gray-900 mb-6">호스트 소개</h2>
+            <h2 className="text-xl font-bold text-gray-900 mb-6">가이드 소개</h2>
             <div className="flex items-center gap-4 mb-6">
-              <img src={DUMMY_DATA.guide.profileImage} alt={DUMMY_DATA.guide.name} className="w-16 h-16 rounded-full object-cover bg-gray-100" />
+              <ImageWithFallback src={DUMMY_DATA.guide.profileImage} alt={DUMMY_DATA.guide.name} fallbackType="avatar" initial={DUMMY_DATA.guide.name} className="w-16 h-16 rounded-full object-cover bg-gray-100" />
               <div>
                 <h2 className="text-xl font-bold text-gray-900">{DUMMY_DATA.guide.name}</h2>
                 <div className="text-gray-500 text-sm mt-1">

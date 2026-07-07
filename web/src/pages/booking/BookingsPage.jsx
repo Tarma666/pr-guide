@@ -5,6 +5,7 @@ import { useBookingStore } from '../../stores/bookingStore';
 import { useAuthStore } from '../../stores/authStore';
 import { getTripProgress } from '../../utils/tripProgress';
 import { getBookingsList } from '../../mocks/bookingsData';
+import ImageWithFallback from '../../components/common/ImageWithFallback';
 
 const TABS = [
   { id: 'all', label: '전체' },
@@ -91,7 +92,7 @@ export default function BookingsPage() {
                 onClick={() => navigate(`/bookings/${booking.id}`)}
                 className="bg-white border border-gray-100 rounded-2xl lg:rounded-xl shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer flex flex-row lg:flex-col p-4 lg:p-0 gap-4 lg:gap-0"
               >
-                <img 
+                <ImageWithFallback 
                   src={booking.brochureThumbnail} 
                   alt={booking.brochureTitle}
                   className="w-16 h-16 rounded-xl object-cover shrink-0 lg:w-full lg:h-auto lg:aspect-[4/3] lg:rounded-none lg:rounded-t-xl"

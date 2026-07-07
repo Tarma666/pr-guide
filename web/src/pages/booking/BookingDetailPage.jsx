@@ -9,6 +9,7 @@ import ReviewWriteSheet from '../../components/features/review/ReviewWriteSheet'
 import CompleteBookingModal from '../../components/features/booking/CompleteBookingModal';
 import { getTripProgress } from '../../utils/tripProgress';
 import { getBookingDetail } from '../../mocks/bookingsData';
+import ImageWithFallback from '../../components/common/ImageWithFallback';
 
 export default function BookingDetailPage() {
   const { t } = useTranslation();
@@ -69,7 +70,7 @@ export default function BookingDetailPage() {
         <div className="p-4 bg-white lg:border-b-0 border-b border-gray-100">
           <div className="flex justify-between items-start mb-4">
             <div className="flex flex-1">
-              <img 
+              <ImageWithFallback 
                 src={booking.brochureThumbnail} 
                 alt="brochure thumbnail" 
                 className="w-12 h-12 rounded-full mr-3 object-cover" 

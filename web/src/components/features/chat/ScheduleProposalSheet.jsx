@@ -22,12 +22,17 @@ export default function ScheduleProposalSheet({
   onClose,
   onSubmit,
   initialRequest = '',
+  onlineAvailable,
+  offlineAvailable,
+  onlinePrice,
+  offlinePrice,
 }) {
   const [mode, setMode] = useState('online');
   const [dateRange, setDateRange] = useState([null, null]);
   const [startDate, endDate] = dateRange;
   const [partySize, setPartySize] = useState(1);
   const [itinerary, setItinerary] = useState({ 1: [{ time: '', title: '', note: '' }] });
+  const [guideComment, setGuideComment] = useState('');
 
   const [shouldRender, setShouldRender] = useState(isOpen);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -42,6 +47,7 @@ export default function ScheduleProposalSheet({
       setDateRange([null, null]);
       setPartySize(1);
       setItinerary({ 1: [{ time: '', title: '', note: '' }] });
+      setGuideComment('');
     } else {
       setIsAnimating(false);
     }
@@ -74,9 +80,9 @@ export default function ScheduleProposalSheet({
       startDate: formatDate(startDate),
       endDate: endDate ? formatDate(endDate) : formatDate(startDate),
       partySize,
-      request: initialRequest,
+      request: guideComment.trim() || null,
       itinerary,
-      price: 150000, // 임의값
+      price: mode === 'online' ? (onlinePrice || 0) : (offlinePrice || 0),
       status: 'proposed',
     };
 
@@ -189,6 +195,19 @@ export default function ScheduleProposalSheet({
                 </div>
               </div>
             )}
+
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">
+                가이드 코멘트 <span className="text-xs text-gray-400 font-normal">(선택)</span>
+              </label>
+              <textarea
+                value={guideComment}
+                onChange={(e) => setGuideComment(e.target.value)}
+                placeholder="예: Day2 XXX식당이 휴무라 YYY로 변경했습니다."
+                className="w-full p-3 text-sm bg-gray-50 border border-gray-200 rounded-xl resize-none focus:outline-none focus:ring-1 focus:ring-[#F5A623]"
+                rows={3}
+              />
+            </div>
           </section>
 
           <hr className="border-gray-100" />

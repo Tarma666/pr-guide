@@ -1,10 +1,31 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { useChatStore } from '../../stores/chatStore';
 import { Search, Settings, MessageSquare } from 'lucide-react';
 import ChatRoomPage from './ChatRoomPage';
+import ImageWithFallback from '../../components/common/ImageWithFallback';
 
 const DUMMY_CHATS = [
+  {
+    id: 1,
+    brochureThumbnail: 'https://via.placeholder.com/48',
+    brochureTitle: '서울 강남 현지인 투어',
+    guideName: 'Tarma',
+    lastMessage: '길이 복잡하니 조심해서 오세요.',
+    lastMessageAt: '2025-08-08T13:54:00',
+    unreadCount: 2,
+    status: 'inquiring',
+  },
+  {
+    id: 2,
+    brochureThumbnail: 'https://via.placeholder.com/48',
+    brochureTitle: '성수동 카페 핫플 투어',
+    guideName: 'Mina',
+    lastMessage: '네, 내일 뵙겠습니다!',
+    lastMessageAt: '2025-08-05T10:00:00',
+    unreadCount: 0,
+    status: 'booked',
+  },
   {
     id: 2010,
     brochureThumbnail: 'https://via.placeholder.com/48',
@@ -82,9 +103,11 @@ const DUMMY_CHATS = [
 
 export default function ChatListPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const { id } = useParams();
+  const selectedChatId = id ? Number(id) : null;
   const { chatList, setChatList } = useChatStore();
   const [activeTab, setActiveTab] = useState('all');
-  const [selectedChatId, setSelectedChatId] = useState(null);
 
   useEffect(() => {
     if (chatList.length === 0) {
@@ -122,11 +145,8 @@ export default function ChatListPage() {
   };
 
   const handleChatClick = (chatId) => {
-    if (window.innerWidth >= 1024) {
-      setSelectedChatId(chatId);
-    } else {
-      navigate(`/chats/${chatId}`);
-    }
+    const isAlreadyInChatRoom = location.pathname !== '/chats';
+    navigate(`/chats/${chatId}`, { replace: isAlreadyInChatRoom });
   };
 
   const renderEmptyState = () => {
@@ -162,7 +182,7 @@ export default function ChatListPage() {
   return (
     <div className="flex h-full flex-1 overflow-hidden bg-white w-full max-w-[1440px] mx-auto">
       {/* Left Panel */}
-      <div className="flex flex-col w-full lg:w-[360px] flex-shrink-0 lg:border-r lg:border-gray-200 h-full">
+      <div className={`flex flex-col w-full lg:w-[360px] flex-shrink-0 lg:border-r lg:border-gray-200 h-full ${selectedChatId ? 'hidden lg:flex' : ''}`}>
         
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-4 shrink-0">
@@ -214,7 +234,7 @@ export default function ChatListPage() {
                     }`}
                   >
                     {/* Thumbnail */}
-                    <img
+                    <ImageWithFallback
                       src={chat.brochureThumbnail}
                       alt={chat.brochureTitle}
                       className="w-12 h-12 rounded-lg object-cover flex-shrink-0"
@@ -266,7 +286,7 @@ export default function ChatListPage() {
       </div>
 
       {/* Right Panel (Desktop only) */}
-      <div className="hidden lg:block flex-1 bg-white overflow-hidden h-full">
+      <div className={`flex-1 bg-white overflow-hidden h-full ${selectedChatId ? 'block' : 'hidden lg:block'}`}>
         {selectedChatId ? (
           <div className="w-full h-full relative">
             <ChatRoomPage chatId={selectedChatId} />

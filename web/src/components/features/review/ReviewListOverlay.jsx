@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useInView } from 'react-intersection-observer';
 import { ChevronLeft, X, Star } from 'lucide-react';
 import useScrollLock from '../../../hooks/useScrollLock';
+import ImageWithFallback from '../../common/ImageWithFallback';
 
 // --- 더미 데이터 생성기 ---
 export const generateDummyReviews = (type, count) => {
@@ -46,7 +47,7 @@ export const generateDummyReviews = (type, count) => {
     return {
       id: `${type}-${i}`,
       reviewerName: names[Math.floor(Math.random() * names.length)],
-      reviewerImage: `https://i.pravatar.cc/150?u=${type}${i}`,
+      reviewerImage: i % 2 === 0 ? 'invalid-url' : `https://i.pravatar.cc/150?u=${type}${i}`,
       date: `2025.0${Math.floor(Math.random() * 5) + 1}.${Math.floor(Math.random() * 28) + 1}`,
       overallRating: Number(overall),
       categoryRatings: categories,
@@ -63,7 +64,7 @@ export const ReviewCard = ({ review }) => {
   return (
     <div className="flex flex-col border-b border-gray-100 py-6 last:border-0">
       <div className="flex items-center gap-3 mb-3">
-        <img src={review.reviewerImage} alt={review.reviewerName} className="w-10 h-10 rounded-full object-cover bg-gray-100" />
+        <ImageWithFallback src={review.reviewerImage} alt={review.reviewerName} fallbackType="avatar" initial={review.reviewerName} className="w-10 h-10 rounded-full object-cover bg-gray-100" />
         <div className="flex-1">
           <div className="font-bold text-gray-900 text-sm">{review.reviewerName}</div>
           <div className="text-xs text-gray-500">{review.date}</div>

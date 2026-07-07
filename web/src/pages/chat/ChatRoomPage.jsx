@@ -2,7 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuthStore } from '../../stores/authStore';
 import { useChatStore } from '../../stores/chatStore';
-import { ChevronLeft, Send, Plus, Image as ImageIcon, ClipboardList } from 'lucide-react';
+import { ChevronLeft, Send, Plus, Image as ImageIcon, ClipboardList, MessageSquare } from 'lucide-react';
+import ImageWithFallback from '../../components/common/ImageWithFallback';
 
 import BookingRequestSheet from '../../components/features/chat/BookingRequestSheet';
 import BookingAgreementCard from '../../components/features/chat/BookingAgreementCard';
@@ -21,8 +22,9 @@ const dummyBrochureItinerary = {
   ],
 };
 
-const DUMMY_ROOM = {
-  id: 1,
+const DUMMY_ROOMS = {
+  1: {
+    id: 1,
   brochureId: 1,
   brochureThumbnail: 'https://via.placeholder.com/32',
   brochureTitle: '서울 강남 현지인 투어',
@@ -114,7 +116,7 @@ const DUMMY_ROOM = {
         endDate: '2025-08-03',
         partySize: 2,
         price: 150000,
-        request: '갤러리아 일정은 빼고 싶어요',
+        request: '말씀하신 대로 첫날 갤러리아 일정은 빼고 다른 코스로 조정했습니다.',
         status: 'proposed',
         itinerary: {
           1: [
@@ -122,14 +124,205 @@ const DUMMY_ROOM = {
             { time: '11:00', title: '가로수길' },
             { time: '13:00', title: '점심 식사 — OO식당' },
           ],
-          2: [
-            { time: '10:00', title: '북촌 한옥마을' },
-            { time: '14:00', title: '인사동 거리 투어' },
-          ],
         },
       }
     }
   ],
+  },
+  2010: {
+    id: 2010,
+    brochureId: 2,
+    brochureThumbnail: 'https://via.placeholder.com/48',
+    brochureTitle: '서울 강남 현지인 투어',
+    guideName: 'Tarma',
+    guideProfileImage: 'https://via.placeholder.com/32',
+    status: 'inquiring',
+    messages: [
+      {
+        id: 1,
+        senderId: 99,
+        content: '채팅이 시작되었습니다.',
+        contentType: 'system',
+        createdAt: '2025-08-01T14:00:00',
+        isRead: true,
+      },
+      {
+        id: 2,
+        senderId: 1,
+        content: '안녕하세요, 이 날짜에 가능한가요?',
+        contentType: 'text',
+        createdAt: '2025-08-01T14:10:00',
+        isRead: true,
+      },
+      {
+        id: 3,
+        senderId: 2,
+        content: '네, 해당 날짜 가능합니다!',
+        contentType: 'text',
+        createdAt: '2025-08-01T14:30:00',
+        isRead: true,
+      }
+    ]
+  },
+  5010: {
+    id: 5010,
+    brochureId: 5,
+    brochureThumbnail: 'https://via.placeholder.com/48',
+    brochureTitle: '경주 야경 워킹 투어',
+    guideName: 'Hoon',
+    guideProfileImage: 'https://via.placeholder.com/32',
+    status: 'booked',
+    messages: [
+      {
+        id: 1,
+        senderId: 99,
+        content: '예약이 확정되었습니다.',
+        contentType: 'system',
+        createdAt: '2025-07-26T20:00:00',
+        isRead: true,
+      },
+      {
+        id: 2,
+        senderId: 1,
+        content: '가족 단위로 가려고 하는데 괜찮을까요?',
+        contentType: 'text',
+        createdAt: '2025-07-26T21:00:00',
+        isRead: true,
+      },
+      {
+        id: 3,
+        senderId: 2,
+        content: '네, 가족 단위도 너무 좋습니다.',
+        contentType: 'text',
+        createdAt: '2025-07-26T22:30:00',
+        isRead: true,
+      }
+    ]
+  },
+  3: {
+    id: 3,
+    brochureId: 3,
+    brochureThumbnail: 'https://via.placeholder.com/48',
+    brochureTitle: '강릉 로컬 카페 투어',
+    guideName: 'June',
+    guideProfileImage: 'https://via.placeholder.com/32',
+    status: 'inquiring',
+    messages: [
+      {
+        id: 1,
+        senderId: 99,
+        content: '채팅이 시작되었습니다.',
+        contentType: 'system',
+        createdAt: '2025-07-28T17:00:00',
+        isRead: true,
+      },
+      {
+        id: 2,
+        senderId: 1,
+        content: '안녕하세요, 2명 견적 부탁드립니다.',
+        contentType: 'text',
+        createdAt: '2025-07-28T17:15:00',
+        isRead: true,
+      },
+      {
+        id: 3,
+        senderId: 2,
+        content: '가격 견적 부탁드립니다.',
+        contentType: 'text',
+        createdAt: '2025-07-28T18:00:00',
+        isRead: true,
+      }
+    ]
+  },
+  4: {
+    id: 4,
+    brochureId: 4,
+    brochureThumbnail: 'https://via.placeholder.com/48',
+    brochureTitle: '제주도 오름 트레킹',
+    guideName: 'Alex',
+    guideProfileImage: 'https://via.placeholder.com/32',
+    status: 'booked',
+    messages: [
+      {
+        id: 1,
+        senderId: 99,
+        content: '예약이 확정되었습니다.',
+        contentType: 'system',
+        createdAt: '2025-07-27T19:00:00',
+        isRead: true,
+      },
+      {
+        id: 2,
+        senderId: 1,
+        content: '집합 장소가 어디인가요?',
+        contentType: 'text',
+        createdAt: '2025-07-27T19:30:00',
+        isRead: true,
+      },
+      {
+        id: 3,
+        senderId: 2,
+        content: '내일 아침 8시에 뵙겠습니다.',
+        contentType: 'text',
+        createdAt: '2025-07-27T20:15:00',
+        isRead: true,
+      }
+    ]
+  },
+  3010: {
+    id: 3010,
+    brochureId: 301,
+    brochureThumbnail: 'https://images.unsplash.com/photo-1596700673412-2c0f20d6f2fb?auto=format&fit=crop&q=80&w=800',
+    brochureTitle: '제주도 푸른 밤 투어 (완료)',
+    guideName: 'Kim',
+    guideProfileImage: 'https://via.placeholder.com/32',
+    status: 'booked',
+    messages: [
+      {
+        id: 1,
+        senderId: 99,
+        content: '투어가 완료되었습니다.',
+        contentType: 'system',
+        createdAt: '2024-05-03T18:00:00',
+        isRead: true,
+      },
+      {
+        id: 2,
+        senderId: 1,
+        content: '가이드님 너무 즐거웠어요!',
+        contentType: 'text',
+        createdAt: '2024-05-03T18:10:00',
+        isRead: true,
+      },
+      {
+        id: 3,
+        senderId: 2,
+        content: '저도 감사합니다. 조심히 들어가세요~',
+        contentType: 'text',
+        createdAt: '2024-05-03T18:15:00',
+        isRead: true,
+      }
+    ]
+  },
+  4010: {
+    id: 4010,
+    brochureId: 401,
+    brochureThumbnail: 'https://via.placeholder.com/64',
+    brochureTitle: '강릉 바다 드라이브 (취소)',
+    guideName: 'Lee',
+    guideProfileImage: 'https://via.placeholder.com/32',
+    status: 'booked',
+    messages: [
+      {
+        id: 1,
+        senderId: 99,
+        content: '예약이 취소되었습니다.',
+        contentType: 'system',
+        createdAt: '2025-10-01T10:00:00',
+        isRead: true,
+      }
+    ]
+  }
 };
 
 export default function ChatRoomPage(props) {
@@ -137,14 +330,16 @@ export default function ChatRoomPage(props) {
   const chatId = props.chatId || paramId;
   const navigate = useNavigate();
 
+  const room = DUMMY_ROOMS[Number(chatId)];
+
   // Stores
   const { user, role } = useAuthStore();
   const currentUserId = user?.id || 1; // dummy current user
   const isTraveler = role === 'traveler';
 
   // State
-  const [roomInfo, setRoomInfo] = useState(DUMMY_ROOM);
-  const [messages, setMessages] = useState(DUMMY_ROOM.messages);
+  const [roomInfo, setRoomInfo] = useState(room);
+  const [messages, setMessages] = useState(room?.messages || []);
   const [inputValue, setInputValue] = useState('');
   const [isReconnecting, setIsReconnecting] = useState(false);
   const [showScrollButton, setShowScrollButton] = useState(false);
@@ -166,6 +361,17 @@ export default function ChatRoomPage(props) {
     messagesEndRef.current?.scrollIntoView({ behavior: 'auto' });
     setShowScrollButton(false);
   };
+
+  useEffect(() => {
+    if (room) {
+      setRoomInfo(room);
+      setMessages(room.messages);
+      setTimeout(() => scrollToBottom(), 50);
+    } else {
+      setRoomInfo(undefined);
+      setMessages([]);
+    }
+  }, [chatId]);
 
   useEffect(() => {
     scrollToBottom();
@@ -260,6 +466,21 @@ export default function ChatRoomPage(props) {
     setMessages(prev => [...prev, newMessage]);
   };
 
+  const handleBookingRequestSubmit = (data) => {
+    const newMessage = {
+      id: `msg-agreement-${Date.now()}`,
+      senderId: currentUserId,
+      contentType: 'booking_agreement',
+      createdAt: new Date().toISOString(),
+      bookingData: {
+        ...data,
+        status: 'proposed'
+      }
+    };
+    setMessages(prev => [...prev, newMessage]);
+    setIsBookingSheetOpen(false);
+  };
+
   const handleImageUpload = (e) => {
     const file = e.target.files[0];
     if (file) {
@@ -290,42 +511,54 @@ export default function ChatRoomPage(props) {
       {/* 채팅방 헤더 고정 */}
       <div className="flex-shrink-0 flex flex-col bg-white border-b border-gray-200 z-10 shadow-sm">
         <div className="flex items-center justify-between px-4 lg:px-8 h-14 max-w-4xl mx-auto w-full">
-          <button onClick={() => navigate(-1)} className="p-2 -ml-2 text-gray-900 lg:hidden">
+          <button onClick={() => navigate('/chats')} className="p-2 -ml-2 text-gray-900 lg:hidden">
             <ChevronLeft className="w-6 h-6" />
           </button>
 
           <div className="flex flex-col items-center lg:items-start flex-1 mx-4 lg:mx-0 lg:mr-4">
-            <div 
-              className="flex items-center cursor-pointer"
-              onClick={() => navigate(`/explore/${roomInfo.brochureId}`)}
-            >
-              <img 
-                src={roomInfo.brochureThumbnail} 
-                alt="thumbnail" 
-                className="w-6 h-6 mr-1.5 lg:mr-2 rounded-full object-cover"
-              />
-              <span className="text-[15px] font-semibold text-gray-900 truncate max-w-[120px] lg:max-w-[300px]">
-                {roomInfo.brochureTitle}
+            {roomInfo ? (
+              <>
+                <div 
+                  className="flex items-center cursor-pointer"
+                  onClick={() => navigate(`/explore/${roomInfo.brochureId}`)}
+                >
+                  {/* <ImageWithFallback 
+                    src={roomInfo.brochureThumbnail} 
+                    alt="thumbnail" 
+                    className="w-6 h-6 mr-1.5 lg:mr-2 rounded-full object-cover"
+                  /> */}
+                  <span className="text-[15px] font-semibold text-gray-900 truncate max-w-[120px] lg:max-w-[300px]">
+                    {roomInfo.brochureTitle}
+                  </span>
+                </div>
+                <span className="text-xs text-gray-500 mt-0.5 lg:ml-8">{roomInfo.guideName}</span>
+              </>
+            ) : (
+              <span className="text-[15px] font-semibold text-gray-900">
+                채팅방 없음
               </span>
-            </div>
-            <span className="text-xs text-gray-500 mt-0.5 lg:ml-8">{roomInfo.guideName}</span>
+            )}
           </div>
 
           <div className="shrink-0 flex items-center space-x-2">
-            <button
-              onClick={() => setIsHeaderItineraryOpen(true)}
-              className="p-1 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-full transition-colors"
-            >
-              <ClipboardList className="w-5 h-5" />
-            </button>
-            {roomInfo.status === 'inquiring' ? (
-              <span className="px-2 py-1 text-xs font-medium text-gray-600 bg-gray-100 rounded-full">
-                문의중
-              </span>
-            ) : (
-              <span className="px-2 py-1 text-xs font-medium text-[#B86E0A] bg-[#FFF4E0] rounded-full">
-                확정
-              </span>
+            {roomInfo && (
+              <>
+                <button
+                  onClick={() => setIsHeaderItineraryOpen(true)}
+                  className="p-1 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-full transition-colors"
+                >
+                  <ClipboardList className="w-5 h-5" />
+                </button>
+                {roomInfo.status === 'inquiring' ? (
+                  <span className="px-2 py-1 text-xs font-medium text-gray-600 bg-gray-100 rounded-full">
+                    문의중
+                  </span>
+                ) : (
+                  <span className="px-2 py-1 text-xs font-medium text-[#B86E0A] bg-[#FFF4E0] rounded-full">
+                    확정
+                  </span>
+                )}
+              </>
             )}
           </div>
         </div>
@@ -336,7 +569,9 @@ export default function ChatRoomPage(props) {
         )}
       </div>
 
-      {/* 메시지 목록만 스크롤 */}
+      {roomInfo ? (
+        <>
+          {/* 메시지 목록만 스크롤 */}
       <div 
         ref={scrollContainerRef}
         onScroll={handleScroll}
@@ -379,9 +614,11 @@ export default function ChatRoomPage(props) {
                 ) : msg.contentType === 'booking_agreement' ? (
                   <div className="flex items-start mb-2 space-x-2.5">
                     {isLastInGroup ? (
-                      <img 
+                      <ImageWithFallback 
                         src={roomInfo.guideProfileImage} 
                         alt="profile" 
+                        fallbackType="avatar"
+                        initial={roomInfo.guideName}
                         className="w-8 h-8 rounded-full shrink-0 object-cover mt-0.5"
                       />
                     ) : (
@@ -398,7 +635,7 @@ export default function ChatRoomPage(props) {
                         status={msg.bookingData.status}
                         itinerary={msg.bookingData.itinerary}
                         brochureTitle={roomInfo.brochureTitle}
-                        isGuide={!isTraveler}
+                        isSender={msg.senderId === currentUserId}
                         onAccept={() => handleAcceptAgreement(msg.id)}
                         onReject={() => handleRejectAgreement(msg.id)}
                       />
@@ -434,9 +671,11 @@ export default function ChatRoomPage(props) {
                 ) : (
                   <div className="flex items-start mb-2 space-x-2.5">
                     {isLastInGroup ? (
-                      <img 
+                      <ImageWithFallback 
                         src={roomInfo.guideProfileImage} 
                         alt="profile" 
+                        fallbackType="avatar"
+                        initial={roomInfo.guideName}
                         className="w-8 h-8 rounded-full shrink-0 object-cover mt-0.5"
                       />
                     ) : (
@@ -565,10 +804,7 @@ export default function ChatRoomPage(props) {
       <BookingRequestSheet
         isOpen={isBookingSheetOpen}
         onClose={() => setIsBookingSheetOpen(false)}
-        onSubmit={(data) => {
-          console.log('Booking submitted:', data);
-          setIsBookingSheetOpen(false);
-        }}
+        onSubmit={handleBookingRequestSubmit}
         onlineAvailable={true}
         offlineAvailable={true}
         onlinePrice={50000}
@@ -580,6 +816,10 @@ export default function ChatRoomPage(props) {
         onClose={() => setIsScheduleProposalOpen(false)}
         onSubmit={handleScheduleSubmit}
         initialRequest="저녁 맛집 위주로 부탁드려요"
+        onlineAvailable={true}
+        offlineAvailable={true}
+        onlinePrice={50000}
+        offlinePrice={120000}
       />
 
       <ItinerarySummarySheet
@@ -588,6 +828,20 @@ export default function ChatRoomPage(props) {
         title={roomInfo.brochureTitle}
         itinerary={dummyBrochureItinerary}
       />
+        </>
+      ) : (
+        <div className="h-full flex flex-col items-center justify-center gap-3 px-6 pb-14 text-center">
+          <MessageSquare className="text-gray-300" size={40} strokeWidth={1.5} />
+          <div className="text-gray-700 font-medium">채팅방을 찾을 수 없습니다</div>
+          <div className="text-sm text-gray-400">삭제되었거나 접근할 수 없는 채팅방입니다.</div>
+          <button 
+            onClick={() => navigate('/chats')}
+            className="mt-2 px-4 py-2 text-sm font-medium text-white bg-[#F5A623] rounded-lg hover:bg-[#E09315] transition-colors lg:hidden"
+          >
+            메시지 목록으로 돌아가기
+          </button>
+        </div>
+      )}
     </div>
   );
 }

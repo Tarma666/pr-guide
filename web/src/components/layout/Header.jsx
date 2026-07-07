@@ -19,7 +19,7 @@ export default function Header({ showSearch = true, title = '나란이' }) {
   const navigate = useNavigate();
   const location = useLocation();
   // Auth state
-  const { isLoggedIn, logout, role } = useAuthStore();
+  const { isLoggedIn, logout, role, setRole, setUser } = useAuthStore();
   const { openModal } = useUiStore();
   const { t, i18n } = useTranslation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -65,6 +65,34 @@ export default function Header({ showSearch = true, title = '나란이' }) {
 
           {/* 우측: 버튼 그룹 */}
           <div className="flex items-center gap-2 shrink-0 relative pointer-events-auto" ref={menuRef}>
+            {/* 테스트용 역할 전환 버튼 */}
+            {isLoggedIn && (
+              <div className="flex items-center bg-gray-100 p-1 rounded-full mr-2">
+                <button
+                  onClick={() => {
+                    setRole('traveler');
+                    setUser({ id: 1, name: '여행자', email: 'test@narani.com', profileImage: 'https://via.placeholder.com/32' });
+                  }}
+                  className={`px-3 py-1.5 text-xs font-bold rounded-full transition-colors ${
+                    role !== 'guide' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'
+                  }`}
+                >
+                  여행자
+                </button>
+                <button
+                  onClick={() => {
+                    setRole('guide');
+                    setUser({ id: 2, name: 'Tarma', email: 'guide@narani.com', profileImage: 'https://via.placeholder.com/32' });
+                  }}
+                  className={`px-3 py-1.5 text-xs font-bold rounded-full transition-colors ${
+                    role === 'guide' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'
+                  }`}
+                >
+                  가이드
+                </button>
+              </div>
+            )}
+
             {/* 가이드 등록하기 버튼 */}
             {role !== 'guide' && (
               <button className="text-sm font-medium text-gray-800 hover:bg-gray-50 px-4 py-2.5 rounded-full transition-colors mr-1">
