@@ -86,7 +86,7 @@ export default function MainLayout() {
         {/* SearchBar 영역: z-20 (Header 뒤로 들어감) */}
         {showSearch && (
           <div className={`w-full flex justify-center px-4 transition-all duration-300 ease-in-out relative z-20 ${
-            !isSearchExpanded ? 'py-0 max-h-0 overflow-visible' : 'py-4 lg:py-6 max-h-[150px]'
+            !isSearchExpanded ? 'py-0 max-h-0 overflow-visible' : 'py-4 lg:pt-0 lg:pb-[30px] max-h-[150px]'
           }`}>
             <SearchBar isScrolled={isScrolled} onExpandedChange={setIsSearchExpanded} />
           </div>

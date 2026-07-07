@@ -595,6 +595,7 @@ export default function ChatRoomPage(props) {
               !nextMsg || 
               nextMsg.senderId !== msg.senderId || 
               nextMsg.contentType === 'system' ||
+              nextMsg.contentType === 'booking_agreement' ||
               isNextDateChanged;
 
             return (
@@ -612,19 +613,8 @@ export default function ChatRoomPage(props) {
                     </div>
                   </div>
                 ) : msg.contentType === 'booking_agreement' ? (
-                  <div className="flex items-start mb-2 space-x-2.5">
-                    {isLastInGroup ? (
-                      <ImageWithFallback 
-                        src={roomInfo.guideProfileImage} 
-                        alt="profile" 
-                        fallbackType="avatar"
-                        initial={roomInfo.guideName}
-                        className="w-8 h-8 rounded-full shrink-0 object-cover mt-0.5"
-                      />
-                    ) : (
-                      <div className="w-8 h-8 shrink-0" />
-                    )}
-                    <div className="flex items-end space-x-1.5 max-w-[75%] lg:max-w-[500px]">
+                  <div className="flex justify-center my-3 w-full">
+                    <div className="flex flex-col items-center max-w-[90%] lg:max-w-[500px]">
                       <BookingAgreementCard 
                         mode={msg.bookingData.mode}
                         startDate={msg.bookingData.startDate}
@@ -639,7 +629,7 @@ export default function ChatRoomPage(props) {
                         onAccept={() => handleAcceptAgreement(msg.id)}
                         onReject={() => handleRejectAgreement(msg.id)}
                       />
-                      <span className="text-xs text-gray-400 pb-0.5 shrink-0">
+                      <span className="text-[11px] text-gray-400 mt-2">
                         {formatTime(msg.createdAt)}
                       </span>
                     </div>

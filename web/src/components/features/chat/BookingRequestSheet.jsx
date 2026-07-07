@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import DatePicker from 'react-datepicker';
-import 'react-datepicker/dist/react-datepicker.css';
+import CalendarRangePicker from '../../common/CalendarRangePicker';
 import { X, Plus, Minus } from 'lucide-react';
 import useScrollLock from '../../../hooks/useScrollLock';
 
@@ -23,6 +22,20 @@ export default function BookingRequestSheet({
   const [adults, setAdults] = useState(1);
   const [childrenCount, setChildrenCount] = useState(0);
   const [requestText, setRequestText] = useState('');
+
+  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+  const [calendarPosition, setCalendarPosition] = useState('bottom');
+  const calendarRef = React.useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (calendarRef.current && !calendarRef.current.contains(e.target)) {
+        setIsCalendarOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   // Initial mode setup
   useEffect(() => {
@@ -54,6 +67,33 @@ export default function BookingRequestSheet({
   const formattedPrice = currentPrice 
     ? new Intl.NumberFormat('ko-KR').format(currentPrice) 
     : '0';
+
+  const handleDateChange = ({ startDate: start, endDate: end }) => {
+    setDateRange([start, end]);
+    if (start && end) {
+      setIsCalendarOpen(false);
+    }
+  };
+
+  const formatDisplayDate = (date) => {
+    if (!date) return '';
+    const d = new Date(date);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}.${m}.${day}`;
+  };
+
+  const handleCalendarToggle = (e) => {
+    if (!isCalendarOpen) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const spaceBelow = window.innerHeight - rect.bottom;
+      setCalendarPosition(spaceBelow < 380 ? 'top' : 'bottom');
+      setIsCalendarOpen(true);
+    } else {
+      setIsCalendarOpen(false);
+    }
+  };
 
   const handleSubmit = () => {
     if (!startDate) return;
@@ -151,16 +191,30 @@ export default function BookingRequestSheet({
           {/* 2. 날짜 선택 */}
           <section>
             <h3 className="text-sm font-semibold text-gray-900 mb-3">일정 선택</h3>
-            <div className="flex justify-center bg-gray-50 p-4 rounded-xl">
-              <DatePicker
-                selectsRange={true}
-                startDate={startDate}
-                endDate={endDate}
-                onChange={(update) => setDateRange(update)}
-                inline
-                minDate={new Date()}
-                calendarClassName="border-0 bg-transparent !w-full !font-sans shadow-none"
-              />
+            <div className="relative" ref={calendarRef}>
+              <div 
+                onClick={handleCalendarToggle}
+                className="border border-gray-200 rounded-xl overflow-hidden cursor-pointer bg-white w-full p-3 text-sm text-center"
+              >
+                {startDate ? (
+                  <span className="text-gray-900">
+                    {formatDisplayDate(startDate)} - {endDate ? formatDisplayDate(endDate) : ''}
+                  </span>
+                ) : (
+                  <span className="text-gray-400">시작일 - 종료일</span>
+                )}
+              </div>
+              
+              {isCalendarOpen && (
+                <div className={`absolute left-0 w-full z-50 ${calendarPosition === 'top' ? 'bottom-[calc(100%+8px)]' : 'top-[calc(100%+8px)]'}`}>
+                  <CalendarRangePicker 
+                    startDate={startDate}
+                    endDate={endDate}
+                    onChange={handleDateChange}
+                    minDate={new Date()}
+                  />
+                </div>
+              )}
             </div>
           </section>
 

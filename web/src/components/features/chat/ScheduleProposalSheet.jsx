@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import DatePicker from 'react-datepicker';
-import 'react-datepicker/dist/react-datepicker.css';
+import CalendarRangePicker from '../../common/CalendarRangePicker';
 import { X, Plus, Minus } from 'lucide-react';
 import ItineraryEditor from '../../common/ItineraryEditor';
 import useScrollLock from '../../../hooks/useScrollLock';
@@ -155,14 +154,11 @@ export default function ScheduleProposalSheet({
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-2">날짜 범위</label>
               <div className="flex justify-center bg-gray-50 p-4 rounded-xl">
-                <DatePicker
-                  selectsRange={true}
+                <CalendarRangePicker 
                   startDate={startDate}
                   endDate={endDate}
-                  onChange={(update) => setDateRange(update)}
-                  inline
+                  onChange={(update) => setDateRange([update.startDate, update.endDate])}
                   minDate={new Date()}
-                  calendarClassName="border-0 bg-transparent !w-full !font-sans shadow-none"
                 />
               </div>
             </div>

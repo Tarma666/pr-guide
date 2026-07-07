@@ -1,7 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Search, Minus, Plus, MapPin, Globe, X } from 'lucide-react';
-import DatePicker from 'react-datepicker';
-import 'react-datepicker/dist/react-datepicker.css';
+import { Search, MapPin, Globe } from 'lucide-react';
 import Modal from '../../common/Modal';
 import { useTranslation } from 'react-i18next';
 import { BROCHURE_THEMES } from '../../../constants/themes';
@@ -9,7 +7,6 @@ import { useThemeFilterStore } from '../../../stores/useThemeFilterStore';
 
 import { createPortal } from 'react-dom';
 
-// ⚠️ 추후 외부 API로 교체 예정
 const REGIONS = [
   { name: '서울', sub: '서울특별시' },
   { name: '강남구', sub: '서울 · 강남구' },
@@ -25,26 +22,32 @@ const REGIONS = [
 
 const LANGUAGES = ['한국어', '일본어', '영어', '중국어', '태국어', '베트남어', '필리핀어'];
 
+const DURATIONS = [
+  { label: '당일치기', value: 1 },
+  { label: '1박2일', value: 2 },
+  { label: '2박3일', value: 3 },
+  { label: '3박4일 이상', value: '4plus' },
+];
+
 export default function SearchBar({ isScrolled, onExpandedChange }) {
   const { t } = useTranslation();
 
   // 데스크탑 상태
   const [isExpanded, setIsExpanded] = useState(true);
-  const [activeField, setActiveField] = useState(null); // 'region', 'date', 'guest', 'language'
+  const [activeField, setActiveField] = useState(null); // 'region', 'duration', 'mode', 'language', 'theme'
 
   // 모바일 상태
   const [isMobileModalOpen, setIsMobileModalOpen] = useState(false);
-  const [activeMobileStep, setActiveMobileStep] = useState('region'); // 'region', 'date', 'guest', 'language', 'theme'
+  const [activeMobileStep, setActiveMobileStep] = useState('region'); // 'region', 'duration', 'mode', 'language', 'theme'
 
   // Form States
   const [regionKeyword, setRegionKeyword] = useState('');
   const [selectedRegion, setSelectedRegion] = useState('');
-  const [dateRange, setDateRange] = useState([null, null]);
-  const [startDate, endDate] = dateRange;
-  const [guests, setGuests] = useState({ adult: 0, child: 0 });
+  const [selectedDuration, setSelectedDuration] = useState(null);
+  const [selectedMode, setSelectedMode] = useState({ online: false, offline: false });
   const [selectedLanguage, setSelectedLanguage] = useState('');
   
-  const { draftThemes, toggleDraftTheme, clearThemes, applyThemes } = useThemeFilterStore();
+  const { draftThemes, toggleDraftTheme, clearThemes, applyFilters } = useThemeFilterStore();
 
   const containerRef = useRef(null);
 
@@ -76,12 +79,23 @@ export default function SearchBar({ isScrolled, onExpandedChange }) {
   }, []);
 
   // Format Summary Text
-  const totalGuests = guests.adult + guests.child;
+  const getDurationText = () => {
+    const found = DURATIONS.find(d => d.value === selectedDuration);
+    return found ? found.label : null;
+  };
+  
+  const getModeText = () => {
+    if (selectedMode.online && !selectedMode.offline) return '온라인';
+    if (!selectedMode.online && selectedMode.offline) return '오프라인';
+    return null;
+  };
+
   const summaryTextThemes = draftThemes.length > 0 ? `테마 ${draftThemes.length}개` : null;
+  
   const summaryText = [
     selectedRegion || '어느 지역',
-    startDate ? `${startDate.getMonth() + 1}월 ${startDate.getDate()}일` : '언제',
-    totalGuests > 0 ? `게스트 ${totalGuests}명` : '누구와',
+    getDurationText() || '며칠 일정',
+    getModeText() || '진행 방식',
     selectedLanguage || '어떤 언어',
     summaryTextThemes
   ].filter(Boolean).join(' · ');
@@ -95,24 +109,34 @@ export default function SearchBar({ isScrolled, onExpandedChange }) {
   const handleRegionSelect = (name) => {
     setSelectedRegion(name);
     setRegionKeyword(name);
-    // 데스크탑은 date로, 모바일 모달도 date로 자동 이동
-    setActiveField('date');
-    if (isMobileModalOpen) setActiveMobileStep('date');
+    setActiveField('duration');
+    if (isMobileModalOpen) setActiveMobileStep('duration');
   };
 
-  const handleDateChange = (update) => {
-    setDateRange(update);
-    // 두 날짜가 모두 선택되면 다음 단계로 이동
-    if (update[0] && update[1]) {
-      setActiveField('guest');
+  const handleDurationSelect = (val) => {
+    if (selectedDuration === val) {
+      setSelectedDuration(null); // 재클릭 해제
+    } else {
+      setSelectedDuration(val);
+      setActiveField('mode');
+      if (isMobileModalOpen) setActiveMobileStep('mode');
     }
+  };
+
+  const toggleMode = (modeType) => {
+    setSelectedMode(prev => ({ ...prev, [modeType]: !prev[modeType] }));
+  };
+
+  const confirmModeSelection = () => {
+    setActiveField('language');
+    if (isMobileModalOpen) setActiveMobileStep('language');
   };
 
   const handleClearAll = () => {
     setRegionKeyword('');
     setSelectedRegion('');
-    setDateRange([null, null]);
-    setGuests({ adult: 0, child: 0 });
+    setSelectedDuration(null);
+    setSelectedMode({ online: false, offline: false });
     setSelectedLanguage('');
     clearThemes();
     setActiveMobileStep('region');
@@ -170,7 +194,7 @@ export default function SearchBar({ isScrolled, onExpandedChange }) {
           {/* [1] 지역 필드 */}
           <div 
             onClick={() => handleFieldClick('region')}
-            className={`group relative flex-[1.2] h-full flex flex-col justify-center px-8 cursor-pointer
+            className={`group relative flex-[0.9] h-full flex flex-col justify-center px-6 cursor-pointer
               ${activeField === 'region' ? 'z-20' : 'z-10'}`}
           >
             <div className={`absolute inset-y-0 left-0 -right-4 rounded-full transition-colors
@@ -178,7 +202,7 @@ export default function SearchBar({ isScrolled, onExpandedChange }) {
             </div>
             
             <div className="relative z-30 w-full">
-              <div className="text-xs font-bold text-gray-800">{t('search.region')}</div>
+              <div className="text-xs font-bold text-gray-800">지역</div>
               <input 
                 type="text" 
                 placeholder={t('search.regionPlaceholder')}
@@ -191,7 +215,6 @@ export default function SearchBar({ isScrolled, onExpandedChange }) {
               />
             </div>
 
-            {/* 드롭다운: 지역 리스트 */}
             {activeField === 'region' && (
               <div className="absolute top-[calc(100%+16px)] left-0 w-[360px] bg-white rounded-2xl shadow-xl p-6 max-h-80 overflow-y-auto z-50 cursor-default" onClick={e => e.stopPropagation()}>
                 <h4 className="text-xs font-bold text-gray-500 mb-2">{t('search.recommendedRegions')}</h4>
@@ -218,104 +241,95 @@ export default function SearchBar({ isScrolled, onExpandedChange }) {
             )}
           </div>
 
-          {/* [2] 날짜 필드 */}
+          {/* [2] 며칠 일정 필드 */}
           <div 
-            onClick={() => handleFieldClick('date')}
-            className={`group relative flex-1 h-full flex flex-col justify-center px-8 cursor-pointer
-              ${activeField === 'date' ? 'z-20' : 'z-10'}`}
+            onClick={() => handleFieldClick('duration')}
+            className={`group relative flex-[0.9] h-full flex flex-col justify-center px-6 cursor-pointer
+              ${activeField === 'duration' ? 'z-20' : 'z-10'}`}
           >
             <div className={`absolute inset-y-0 -left-4 -right-4 rounded-full transition-colors
-              ${activeField === 'date' ? 'bg-white shadow-lg' : 'group-hover:bg-gray-200'}`}>
+              ${activeField === 'duration' ? 'bg-white shadow-lg' : 'group-hover:bg-gray-200'}`}>
             </div>
             
             <div className="relative z-30">
-              <div className="text-xs font-bold text-gray-800">{t('search.date')}</div>
+              <div className="text-xs font-bold text-gray-800">며칠 일정</div>
               <div className="text-sm text-gray-600 mt-0.5 truncate">
-                {startDate && endDate ? `${startDate.getMonth()+1}월 ${startDate.getDate()}일 - ${endDate.getMonth()+1}월 ${endDate.getDate()}일` : t('search.datePlaceholder')}
+                {getDurationText() || '일정 선택'}
               </div>
             </div>
 
-            {/* 드롭다운: 날짜 선택 */}
-            {activeField === 'date' && (
-              <div className="absolute top-[calc(100%+16px)] left-0 bg-white rounded-2xl shadow-xl p-6 z-50 cursor-default" onClick={e => e.stopPropagation()}>
-                <DatePicker
-                  selectsRange={true}
-                  startDate={startDate}
-                  endDate={endDate}
-                  onChange={handleDateChange}
-                  inline
-                  monthsShown={2}
-                  minDate={new Date()}
-                />
+            {activeField === 'duration' && (
+              <div className="absolute top-[calc(100%+16px)] left-0 w-[240px] bg-white rounded-2xl shadow-xl p-4 z-50 cursor-default" onClick={e => e.stopPropagation()}>
+                <div className="flex flex-col gap-2">
+                  {DURATIONS.map(d => (
+                    <label key={d.value} className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-xl cursor-pointer">
+                      <input 
+                        type="radio" 
+                        name="duration" 
+                        checked={selectedDuration === d.value}
+                        onChange={() => handleDurationSelect(d.value)}
+                        className="w-4 h-4 text-[#F5A623] focus:ring-[#F5A623] cursor-pointer"
+                        onClick={(e) => {
+                          // Allow unchecking by clicking already selected radio
+                          if (selectedDuration === d.value) {
+                            e.preventDefault();
+                            handleDurationSelect(d.value);
+                          }
+                        }}
+                      />
+                      <span className="text-sm text-gray-800 font-medium">{d.label}</span>
+                    </label>
+                  ))}
+                </div>
               </div>
             )}
           </div>
 
-          {/* [3] 인원 필드 */}
+          {/* [3] 진행 방식 필드 */}
           <div 
-            onClick={() => handleFieldClick('guest')}
-            className={`group relative flex-1 h-full flex flex-col justify-center px-8 cursor-pointer
-              ${activeField === 'guest' ? 'z-20' : 'z-10'}`}
+            onClick={() => handleFieldClick('mode')}
+            className={`group relative flex-[0.9] h-full flex flex-col justify-center px-6 cursor-pointer
+              ${activeField === 'mode' ? 'z-20' : 'z-10'}`}
           >
             <div className={`absolute inset-y-0 -left-4 -right-4 rounded-full transition-colors
-              ${activeField === 'guest' ? 'bg-white shadow-lg' : 'group-hover:bg-gray-200'}`}>
+              ${activeField === 'mode' ? 'bg-white shadow-lg' : 'group-hover:bg-gray-200'}`}>
             </div>
             
             <div className="relative z-30">
-              <div className="text-xs font-bold text-gray-800">{t('search.people')}</div>
+              <div className="text-xs font-bold text-gray-800">진행 방식</div>
               <div className="text-sm text-gray-600 mt-0.5 truncate">
-                {totalGuests > 0 ? `게스트 ${totalGuests}명` : t('search.peoplePlaceholder')}
+                {getModeText() || '방식 선택'}
               </div>
             </div>
 
-            {/* 드롭다운: 인원 선택기 */}
-            {activeField === 'guest' && (
-              <div className="absolute top-[calc(100%+16px)] left-0 w-[360px] bg-white rounded-2xl shadow-xl p-6 z-50 cursor-default" onClick={e => e.stopPropagation()}>
-                <div className="flex items-center justify-between py-4 border-b border-gray-100">
-                  <div>
-                    <div className="font-medium text-gray-800">{t('search.adult')}</div>
-                    <div className="text-xs text-gray-500">13세 이상</div>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <button 
-                      onClick={() => setGuests(prev => ({...prev, adult: Math.max(0, prev.adult - 1)}))}
-                      className="w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center text-gray-500 hover:border-gray-800 hover:text-gray-800 disabled:opacity-30"
-                      disabled={guests.adult <= 0}
-                    >
-                      <Minus className="w-4 h-4" />
-                    </button>
-                    <span className="w-4 text-center font-medium">{guests.adult}</span>
-                    <button 
-                      onClick={() => setGuests(prev => ({...prev, adult: prev.adult + 1}))}
-                      className="w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center text-gray-500 hover:border-gray-800 hover:text-gray-800"
-                    >
-                      <Plus className="w-4 h-4" />
-                    </button>
-                  </div>
+            {activeField === 'mode' && (
+              <div className="absolute top-[calc(100%+16px)] left-0 w-[240px] bg-white rounded-2xl shadow-xl p-4 z-50 cursor-default" onClick={e => e.stopPropagation()}>
+                <div className="flex flex-col gap-2">
+                  <label className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-xl cursor-pointer">
+                    <input 
+                      type="checkbox" 
+                      checked={selectedMode.online}
+                      onChange={() => toggleMode('online')}
+                      className="w-4 h-4 text-[#F5A623] rounded focus:ring-[#F5A623] cursor-pointer"
+                    />
+                    <span className="text-sm text-gray-800 font-medium">온라인</span>
+                  </label>
+                  <label className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-xl cursor-pointer">
+                    <input 
+                      type="checkbox" 
+                      checked={selectedMode.offline}
+                      onChange={() => toggleMode('offline')}
+                      className="w-4 h-4 text-[#F5A623] rounded focus:ring-[#F5A623] cursor-pointer"
+                    />
+                    <span className="text-sm text-gray-800 font-medium">오프라인</span>
+                  </label>
                 </div>
-                
-                <div className="flex items-center justify-between py-4">
-                  <div>
-                    <div className="font-medium text-gray-800">{t('search.child')}</div>
-                    <div className="text-xs text-gray-500">2~12세</div>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <button 
-                      onClick={() => setGuests(prev => ({...prev, child: Math.max(0, prev.child - 1)}))}
-                      className="w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center text-gray-500 hover:border-gray-800 hover:text-gray-800 disabled:opacity-30"
-                      disabled={guests.child <= 0}
-                    >
-                      <Minus className="w-4 h-4" />
-                    </button>
-                    <span className="w-4 text-center font-medium">{guests.child}</span>
-                    <button 
-                      onClick={() => setGuests(prev => ({...prev, child: prev.child + 1}))}
-                      className="w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center text-gray-500 hover:border-gray-800 hover:text-gray-800"
-                    >
-                      <Plus className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
+                <button 
+                  onClick={confirmModeSelection}
+                  className="mt-2 w-full bg-[#F5A623] hover:bg-[#E08C10] text-white rounded-xl py-2.5 font-bold text-sm transition-colors"
+                >
+                  선택 완료
+                </button>
               </div>
             )}
           </div>
@@ -323,7 +337,7 @@ export default function SearchBar({ isScrolled, onExpandedChange }) {
           {/* [4] 언어 필드 */}
           <div 
             onClick={() => handleFieldClick('language')}
-            className={`group relative flex-1 h-full flex flex-col justify-center px-8 cursor-pointer
+            className={`group relative flex-1 h-full flex flex-col justify-center px-6 cursor-pointer
               ${activeField === 'language' ? 'z-20' : 'z-10'}`}
           >
             <div className={`absolute inset-y-0 -left-4 -right-4 rounded-full transition-colors
@@ -331,13 +345,12 @@ export default function SearchBar({ isScrolled, onExpandedChange }) {
             </div>
             
             <div className="relative z-30">
-              <div className="text-xs font-bold text-gray-800">{t('search.language')}</div>
+              <div className="text-xs font-bold text-gray-800">언어</div>
               <div className="text-sm text-gray-600 mt-0.5 truncate">
-                {selectedLanguage || t('search.languagePlaceholder')}
+                {selectedLanguage || '언어 선택'}
               </div>
             </div>
 
-            {/* 드롭다운: 언어 리스트 */}
             {activeField === 'language' && (
               <div className="absolute top-[calc(100%+16px)] left-0 w-[360px] bg-white rounded-2xl shadow-xl p-6 max-h-80 overflow-y-auto z-50 cursor-default" onClick={e => e.stopPropagation()}>
                 <h4 className="text-xs font-bold text-gray-500 mb-2">가이드 사용 언어</h4>
@@ -364,7 +377,7 @@ export default function SearchBar({ isScrolled, onExpandedChange }) {
           {/* [5] 테마 필드 & 검색 버튼 */}
           <div 
             onClick={() => handleFieldClick('theme')}
-            className={`group relative flex-[0.8] h-full flex items-center pl-6 pr-2 cursor-pointer
+            className={`group relative flex-[1.2] h-full flex items-center pl-6 pr-2 cursor-pointer
               ${activeField === 'theme' ? 'z-20' : 'z-10'}`}
           >
             <div className={`absolute inset-y-0 -left-4 right-0 rounded-full transition-colors
@@ -382,7 +395,7 @@ export default function SearchBar({ isScrolled, onExpandedChange }) {
               className="relative z-30 bg-[#F5A623] hover:bg-[#E08C10] transition-colors text-white rounded-full p-3.5 flex items-center justify-center gap-2 shrink-0"
               onClick={(e) => {
                 e.stopPropagation();
-                applyThemes();
+                applyFilters(selectedRegion, selectedDuration, selectedMode, selectedLanguage);
                 setIsExpanded(false);
                 setActiveField(null);
               }}
@@ -391,7 +404,6 @@ export default function SearchBar({ isScrolled, onExpandedChange }) {
               <span className="font-bold pr-1 hidden lg:block">{t('common.search')}</span>
             </button>
 
-            {/* 드롭다운: 테마 칩 그리드 */}
             {activeField === 'theme' && (
               <div className="absolute top-[calc(100%+16px)] right-0 w-[400px] bg-white rounded-2xl shadow-xl p-6 z-50 cursor-default" onClick={e => e.stopPropagation()}>
                 <h4 className="text-xs font-bold text-gray-500 mb-3">추천 테마</h4>
@@ -428,7 +440,7 @@ export default function SearchBar({ isScrolled, onExpandedChange }) {
       <Modal 
         isOpen={isMobileModalOpen} 
         onClose={() => setIsMobileModalOpen(false)} 
-        title="숙소 검색"
+        title="가이드 검색"
         mobileOnly={true}
         bottomAction={
           <>
@@ -436,11 +448,11 @@ export default function SearchBar({ isScrolled, onExpandedChange }) {
               onClick={handleClearAll} 
               className="px-4 py-2 text-sm font-medium text-gray-800 underline underline-offset-2 active:opacity-70"
             >
-              {t('search.clearAll')}
+              초기화
             </button>
             <button 
               onClick={() => {
-                applyThemes();
+                applyFilters(selectedRegion, selectedDuration, selectedMode, selectedLanguage);
                 setIsMobileModalOpen(false);
               }} 
               className="bg-[#F5A623] hover:bg-[#E08C10] transition-colors text-white px-8 py-3.5 rounded-xl font-bold flex items-center gap-2 shadow-sm"
@@ -451,7 +463,7 @@ export default function SearchBar({ isScrolled, onExpandedChange }) {
         }
       >
         {/* 1. 지역 섹션 */}
-        <div className="bg-white rounded-3xl shadow-sm overflow-hidden border border-gray-100">
+        <div className="bg-white rounded-3xl shadow-sm overflow-hidden border border-gray-100 mb-4">
           {activeMobileStep === 'region' ? (
             <div className="p-6">
               <h3 className="font-bold text-xl mb-5 text-gray-800">어디로 여행가시나요?</h3>
@@ -465,7 +477,6 @@ export default function SearchBar({ isScrolled, onExpandedChange }) {
                   className="bg-transparent border-none outline-none w-full text-base"
                 />
               </div>
-              {/* 지역 리스트 */}
               <div className="max-h-64 overflow-y-auto">
                 {filteredRegions.map((r, i) => (
                   <div 
@@ -489,116 +500,90 @@ export default function SearchBar({ isScrolled, onExpandedChange }) {
             </div>
           ) : (
             <div className="p-5 flex justify-between items-center cursor-pointer hover:bg-gray-50" onClick={() => setActiveMobileStep('region')}>
-              <span className="text-gray-500 text-sm font-medium">{t('search.region')}</span>
+              <span className="text-gray-500 text-sm font-medium">지역</span>
               <span className="font-bold text-gray-800">{selectedRegion || '어느 지역'}</span>
             </div>
           )}
         </div>
 
-        {/* 2. 날짜 섹션 */}
-        <div className="bg-white rounded-3xl shadow-sm overflow-hidden border border-gray-100">
-          {activeMobileStep === 'date' ? (
+        {/* 2. 며칠 일정 섹션 */}
+        <div className="bg-white rounded-3xl shadow-sm overflow-hidden border border-gray-100 mb-4">
+          {activeMobileStep === 'duration' ? (
             <div className="p-6">
-              <h3 className="font-bold text-xl mb-5 text-gray-800">언제 떠나시나요?</h3>
-              <div className="flex justify-center -mx-4 overflow-x-auto pb-4">
-                <DatePicker
-                  selectsRange={true}
-                  startDate={startDate}
-                  endDate={endDate}
-                  onChange={handleDateChange}
-                  inline
-                  monthsShown={1}
-                  minDate={new Date()}
-                />
+              <h3 className="font-bold text-xl mb-5 text-gray-800">며칠 일정으로 가시나요?</h3>
+              <div className="flex flex-col gap-3">
+                {DURATIONS.map(d => (
+                  <label key={d.value} className="flex items-center gap-3 p-4 border rounded-xl cursor-pointer hover:bg-gray-50 transition-colors">
+                    <input 
+                      type="radio" 
+                      name="mobile_duration" 
+                      checked={selectedDuration === d.value}
+                      onChange={() => handleDurationSelect(d.value)}
+                      className="w-5 h-5 text-[#F5A623] focus:ring-[#F5A623]"
+                      onClick={(e) => {
+                        if (selectedDuration === d.value) {
+                          e.preventDefault();
+                          handleDurationSelect(d.value);
+                        }
+                      }}
+                    />
+                    <span className="text-base text-gray-800 font-medium">{d.label}</span>
+                  </label>
+                ))}
               </div>
-              {startDate && endDate && (
-                <button 
-                  onClick={() => setActiveMobileStep('guest')} 
-                  className="mt-2 w-full bg-black text-white rounded-xl py-3.5 font-bold text-base transition-transform active:scale-[0.98]"
-                >
-                  다음
-                </button>
-              )}
             </div>
           ) : (
-            <div className="p-5 flex justify-between items-center cursor-pointer hover:bg-gray-50" onClick={() => setActiveMobileStep('date')}>
-              <span className="text-gray-500 text-sm font-medium">{t('search.date')}</span>
+            <div className="p-5 flex justify-between items-center cursor-pointer hover:bg-gray-50" onClick={() => setActiveMobileStep('duration')}>
+              <span className="text-gray-500 text-sm font-medium">며칠 일정</span>
               <span className="font-bold text-gray-800">
-                {startDate && endDate ? `${startDate.getMonth()+1}월 ${startDate.getDate()}일 - ${endDate.getMonth()+1}월 ${endDate.getDate()}일` : '언제'}
+                {getDurationText() || '일정 선택'}
               </span>
             </div>
           )}
         </div>
 
-        {/* 3. 인원 섹션 */}
-        <div className="bg-white rounded-3xl shadow-sm overflow-hidden border border-gray-100">
-          {activeMobileStep === 'guest' ? (
+        {/* 3. 진행 방식 섹션 */}
+        <div className="bg-white rounded-3xl shadow-sm overflow-hidden border border-gray-100 mb-4">
+          {activeMobileStep === 'mode' ? (
             <div className="p-6">
-              <h3 className="font-bold text-xl mb-5 text-gray-800">누구와 함께 하시나요?</h3>
-              
-              <div className="flex items-center justify-between py-4 border-b border-gray-100">
-                <div>
-                  <div className="font-medium text-gray-800 text-base">{t('search.adult')}</div>
-                  <div className="text-sm text-gray-500">13세 이상</div>
-                </div>
-                <div className="flex items-center gap-4">
-                  <button 
-                    onClick={() => setGuests(prev => ({...prev, adult: Math.max(0, prev.adult - 1)}))}
-                    className="w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center text-gray-600 disabled:opacity-30 active:bg-gray-50"
-                    disabled={guests.adult <= 0}
-                  >
-                    <Minus className="w-5 h-5" />
-                  </button>
-                  <span className="w-4 text-center font-medium text-lg">{guests.adult}</span>
-                  <button 
-                    onClick={() => setGuests(prev => ({...prev, adult: prev.adult + 1}))}
-                    className="w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center text-gray-600 active:bg-gray-50"
-                  >
-                    <Plus className="w-5 h-5" />
-                  </button>
-                </div>
+              <h3 className="font-bold text-xl mb-5 text-gray-800">어떤 방식으로 진행할까요?</h3>
+              <div className="flex flex-col gap-3">
+                <label className="flex items-center gap-3 p-4 border rounded-xl cursor-pointer hover:bg-gray-50 transition-colors">
+                  <input 
+                    type="checkbox" 
+                    checked={selectedMode.online}
+                    onChange={() => toggleMode('online')}
+                    className="w-5 h-5 text-[#F5A623] rounded focus:ring-[#F5A623]"
+                  />
+                  <span className="text-base text-gray-800 font-medium">온라인</span>
+                </label>
+                <label className="flex items-center gap-3 p-4 border rounded-xl cursor-pointer hover:bg-gray-50 transition-colors">
+                  <input 
+                    type="checkbox" 
+                    checked={selectedMode.offline}
+                    onChange={() => toggleMode('offline')}
+                    className="w-5 h-5 text-[#F5A623] rounded focus:ring-[#F5A623]"
+                  />
+                  <span className="text-base text-gray-800 font-medium">오프라인</span>
+                </label>
               </div>
-              
-              <div className="flex items-center justify-between py-4">
-                <div>
-                  <div className="font-medium text-gray-800 text-base">{t('search.child')}</div>
-                  <div className="text-sm text-gray-500">2~12세</div>
-                </div>
-                <div className="flex items-center gap-4">
-                  <button 
-                    onClick={() => setGuests(prev => ({...prev, child: Math.max(0, prev.child - 1)}))}
-                    className="w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center text-gray-600 disabled:opacity-30 active:bg-gray-50"
-                    disabled={guests.child <= 0}
-                  >
-                    <Minus className="w-5 h-5" />
-                  </button>
-                  <span className="w-4 text-center font-medium text-lg">{guests.child}</span>
-                  <button 
-                    onClick={() => setGuests(prev => ({...prev, child: prev.child + 1}))}
-                    className="w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center text-gray-600 active:bg-gray-50"
-                  >
-                    <Plus className="w-5 h-5" />
-                  </button>
-                </div>
-              </div>
-
               <button 
-                onClick={() => setActiveMobileStep('language')} 
+                onClick={confirmModeSelection} 
                 className="mt-6 w-full bg-black text-white rounded-xl py-3.5 font-bold text-base transition-transform active:scale-[0.98]"
               >
                 다음
               </button>
             </div>
           ) : (
-            <div className="p-5 flex justify-between items-center cursor-pointer hover:bg-gray-50" onClick={() => setActiveMobileStep('guest')}>
-              <span className="text-gray-500 text-sm font-medium">{t('search.people')}</span>
-              <span className="font-bold text-gray-800">{totalGuests > 0 ? `게스트 ${totalGuests}명` : '누구와'}</span>
+            <div className="p-5 flex justify-between items-center cursor-pointer hover:bg-gray-50" onClick={() => setActiveMobileStep('mode')}>
+              <span className="text-gray-500 text-sm font-medium">진행 방식</span>
+              <span className="font-bold text-gray-800">{getModeText() || '방식 선택'}</span>
             </div>
           )}
         </div>
 
         {/* 4. 언어 섹션 */}
-        <div className="bg-white rounded-3xl shadow-sm overflow-hidden border border-gray-100">
+        <div className="bg-white rounded-3xl shadow-sm overflow-hidden border border-gray-100 mb-4">
           {activeMobileStep === 'language' ? (
             <div className="p-6">
               <h3 className="font-bold text-xl mb-5 text-gray-800">어떤 언어를 원하시나요?</h3>
@@ -622,7 +607,7 @@ export default function SearchBar({ isScrolled, onExpandedChange }) {
             </div>
           ) : (
             <div className="p-5 flex justify-between items-center cursor-pointer hover:bg-gray-50" onClick={() => setActiveMobileStep('language')}>
-              <span className="text-gray-500 text-sm font-medium">{t('search.language')}</span>
+              <span className="text-gray-500 text-sm font-medium">언어</span>
               <span className="font-bold text-gray-800">{selectedLanguage || '어떤 언어'}</span>
             </div>
           )}

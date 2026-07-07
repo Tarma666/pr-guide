@@ -21,7 +21,8 @@ const DUMMY_DATA = [
     languages: [{ name: '영어', level: 5 }, { name: '일본어', level: 2 }],
     onlinePrice: 20000,
     offlinePrice: null,
-    themes: ['맛집/로컬푸드', '야경/사진']
+    themes: ['맛집/로컬푸드', '야경/사진'],
+    itinerary: { 1: [] }
   },
   {
     id: 2,
@@ -35,7 +36,8 @@ const DUMMY_DATA = [
     languages: [{ name: '중국어', level: 3 }],
     onlinePrice: null,
     offlinePrice: 35000,
-    themes: ['맛집/로컬푸드', '골목길/동네산책']
+    themes: ['맛집/로컬푸드', '골목길/동네산책'],
+    itinerary: { 1: [], 2: [] }
   },
   {
     id: 3,
@@ -49,7 +51,8 @@ const DUMMY_DATA = [
     languages: [{ name: '영어', level: 4 }],
     onlinePrice: 25000,
     offlinePrice: 30000,
-    themes: ['자연/아웃도어', '카페/디저트']
+    themes: ['자연/아웃도어', '카페/디저트'],
+    itinerary: { 1: [], 2: [], 3: [] }
   },
   {
     id: 4,
@@ -63,7 +66,8 @@ const DUMMY_DATA = [
     languages: [{ name: '일본어', level: 5 }],
     onlinePrice: 15000,
     offlinePrice: 20000,
-    themes: ['골목길/동네산책', '카페/디저트']
+    themes: ['골목길/동네산책', '카페/디저트'],
+    itinerary: { 1: [], 2: [], 3: [], 4: [] }
   },
   {
     id: 5,
@@ -77,7 +81,8 @@ const DUMMY_DATA = [
     languages: [{ name: '일본어', level: 5 }],
     onlinePrice: null,
     offlinePrice: 40000,
-    themes: ['전통시장', '쇼핑']
+    themes: ['전통시장', '쇼핑'],
+    itinerary: { 1: [] }
   },
   {
     id: 6,
@@ -91,7 +96,8 @@ const DUMMY_DATA = [
     languages: [{ name: '영어', level: 5 }, { name: '스페인어', level: 2 }],
     onlinePrice: 30000,
     offlinePrice: 50000,
-    themes: ['야경/사진', '역사/전통']
+    themes: ['야경/사진', '역사/전통'],
+    itinerary: { 1: [], 2: [], 3: [] }
   },
   {
     id: 7,
@@ -105,7 +111,8 @@ const DUMMY_DATA = [
     languages: [{ name: '태국어', level: 4 }],
     onlinePrice: 18000,
     offlinePrice: null,
-    themes: ['전통시장', '자연/아웃도어']
+    themes: ['전통시장', '자연/아웃도어'],
+    itinerary: { 1: [], 2: [] }
   },
   {
     id: 8,
@@ -119,7 +126,8 @@ const DUMMY_DATA = [
     languages: [{ name: '프랑스어', level: 3 }, { name: '영어', level: 4 }],
     onlinePrice: null,
     offlinePrice: 45000,
-    themes: ['역사/전통', 'K-컬처']
+    themes: ['역사/전통', 'K-컬처'],
+    itinerary: { 1: [], 2: [], 3: [], 4: [], 5: [] }
   },
   {
     id: 9,
@@ -133,7 +141,8 @@ const DUMMY_DATA = [
     languages: [{ name: '영어', level: 4 }],
     onlinePrice: 20000,
     offlinePrice: 30000,
-    themes: ['K-컬처', '쇼핑']
+    themes: ['K-컬처', '쇼핑'],
+    itinerary: { 1: [] }
   },
   {
     id: 10,
@@ -147,7 +156,8 @@ const DUMMY_DATA = [
     languages: [{ name: '일본어', level: 4 }],
     onlinePrice: null,
     offlinePrice: 25000,
-    themes: ['야경/사진', '맛집/로컬푸드']
+    themes: ['야경/사진', '맛집/로컬푸드'],
+    itinerary: { 1: [], 2: [] }
   },
   {
     id: 11,
@@ -161,7 +171,8 @@ const DUMMY_DATA = [
     languages: [{ name: '영어', level: 5 }],
     onlinePrice: 20000,
     offlinePrice: null,
-    themes: ['자연/아웃도어', '전통시장']
+    themes: ['자연/아웃도어', '전통시장'],
+    itinerary: { 1: [], 2: [], 3: [] }
   },
   {
     id: 12,
@@ -175,7 +186,8 @@ const DUMMY_DATA = [
     languages: [{ name: '중국어', level: 3 }],
     onlinePrice: 15000,
     offlinePrice: 35000,
-    themes: ['카페/디저트', '골목길/동네산책']
+    themes: ['카페/디저트', '골목길/동네산책'],
+    itinerary: { 1: [], 2: [], 3: [], 4: [] }
   },
   {
     id: 13,
@@ -189,7 +201,8 @@ const DUMMY_DATA = [
     languages: [{ name: '영어', level: 2 }],
     onlinePrice: null,
     offlinePrice: 40000,
-    themes: ['역사/전통', 'K-컬처']
+    themes: ['역사/전통', 'K-컬처'],
+    itinerary: { 1: [] }
   },
   {
     id: 14,
@@ -203,7 +216,8 @@ const DUMMY_DATA = [
     languages: [{ name: '일본어', level: 5 }, { name: '영어', level: 3 }],
     onlinePrice: 30000,
     offlinePrice: 50000,
-    themes: ['쇼핑', '골목길/동네산책']
+    themes: ['쇼핑', '골목길/동네산책'],
+    itinerary: { 1: [], 2: [], 3: [] }
   },
   {
     id: 15,
@@ -217,14 +231,22 @@ const DUMMY_DATA = [
     languages: [{ name: '프랑스어', level: 4 }],
     onlinePrice: null,
     offlinePrice: 30000,
-    themes: ['전통시장', '자연/아웃도어']
+    themes: ['전통시장', '자연/아웃도어'],
+    itinerary: { 1: [], 2: [] }
   }
 ];
 
 export default function ExplorePage() {
   const { t } = useTranslation();
   const [items, setItems] = useState(DUMMY_DATA);
-  const { appliedThemes, applyThemeImmediately } = useThemeFilterStore();
+  const { 
+    appliedThemes, 
+    appliedRegion, 
+    appliedDays, 
+    appliedMode, 
+    appliedLanguage, 
+    applyThemeImmediately 
+  } = useThemeFilterStore();
   const gridRef = useRef(null);
 
   const { ref, inView } = useInView({
@@ -251,15 +273,52 @@ export default function ExplorePage() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const filteredItems = appliedThemes.length > 0
-    ? items.filter(item => item.themes.some(t => appliedThemes.includes(t)))
-    : items;
+  // Check if any filter criteria (including region, duration, mode, language, or themes) is applied
+  const isFilterActive = 
+    appliedThemes.length > 0 || 
+    appliedRegion || 
+    appliedDays || 
+    (appliedMode.online && !appliedMode.offline) || 
+    (!appliedMode.online && appliedMode.offline) || 
+    appliedLanguage;
+
+  const filteredItems = items.filter(item => {
+    // 1. Region filter
+    if (appliedRegion && !item.region.includes(appliedRegion)) return false;
+
+    // 2. Days filter
+    if (appliedDays) {
+      const dayCount = item.itinerary ? Object.keys(item.itinerary).length : 0;
+      if (appliedDays === '4plus' && dayCount < 4) return false;
+      if (appliedDays !== '4plus' && dayCount !== appliedDays) return false;
+    }
+
+    // 3. Mode filter
+    if (appliedMode.online && !appliedMode.offline) {
+      if (!item.onlineAvailable) return false;
+    }
+    if (!appliedMode.online && appliedMode.offline) {
+      if (!item.offlineAvailable) return false;
+    }
+
+    // 4. Language filter
+    if (appliedLanguage) {
+      if (!item.languages.some(lang => lang.name === appliedLanguage)) return false;
+    }
+
+    // 5. Themes filter
+    if (appliedThemes.length > 0) {
+      if (!appliedThemes.some(t => item.themes.includes(t))) return false;
+    }
+
+    return true;
+  });
 
   return (
     <div className="flex flex-col min-h-screen bg-background pb-10">
 
       {/* 1. 테마별 추천 섹션 */}
-      {appliedThemes.length === 0 && (
+      {!isFilterActive && (
         <div className="flex flex-col gap-10 mt-6">
           {BROCHURE_THEMES.map(theme => {
             const themeItems = items.filter(item => item.themes.includes(theme)).slice(0, 5);
@@ -281,16 +340,16 @@ export default function ExplorePage() {
                     <BrochureCard 
                       key={item.id}
                       thumbnail={item.thumbnail}
-                        profileImage={item.profileImage}
-                        guideName={item.guideName}
-                        rating={item.rating}
-                        region={item.region}
-                        onlineAvailable={item.onlineAvailable}
-                        offlineAvailable={item.offlineAvailable}
-                        languages={item.languages}
-                        onlinePrice={item.onlinePrice}
-                        offlinePrice={item.offlinePrice}
-                      />
+                      profileImage={item.profileImage}
+                      guideName={item.guideName}
+                      rating={item.rating}
+                      region={item.region}
+                      onlineAvailable={item.onlineAvailable}
+                      offlineAvailable={item.offlineAvailable}
+                      languages={item.languages}
+                      onlinePrice={item.onlinePrice}
+                      offlinePrice={item.offlinePrice}
+                    />
                   ))}
                 </div>
               </section>
@@ -300,8 +359,8 @@ export default function ExplorePage() {
       )}
 
       {/* 2. 카드 그리드 (BrochureCard 컴포넌트) */}
-      <div className={`px-4 ${appliedThemes.length > 0 ? 'mt-6' : 'mt-10 border-t border-gray-100 pt-8'}`} ref={gridRef}>
-        {appliedThemes.length === 0 && (
+      <div className={`px-4 ${isFilterActive ? 'mt-6' : 'mt-10 border-t border-gray-100 pt-8'}`} ref={gridRef}>
+        {!isFilterActive && (
           <h2 className="text-xl font-bold text-gray-900 mb-6">모든 브로셔</h2>
         )}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 gap-y-8">

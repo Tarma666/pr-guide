@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useInView } from 'react-intersection-observer';
 import { Star, MapPin, MessageCircle, CalendarCheck, Share, Heart, ChevronLeft } from 'lucide-react';
 import ImageWithFallback from '../../components/common/ImageWithFallback';
@@ -10,7 +10,7 @@ import BrochureCTA from '../../components/features/brochure/BrochureCTA';
 import ReviewListOverlay from '../../components/features/review/ReviewListOverlay';
 
 // 더미 데이터
-const DUMMY_DATA = {
+const DUMMY_DATA_1 = {
   id: 1,
   title: '서울 강남 현지인 투어',
   region: '서울 강남구',
@@ -25,7 +25,11 @@ const DUMMY_DATA = {
   offlineAvailable: true,
   onlinePrice: 50000,
   offlinePrice: 80000,
-  content: '안녕하세요! 서울 강남 현지인 가이드입니다.\\n10년 거주 경험을 바탕으로 맛집과 핫플을 소개해 드립니다.\\n\\n여행 스타일에 맞게 코스를 유동적으로 조율할 수 있습니다.\\n언제든 편하게 메시지 주세요!',
+  content: `안녕하세요! 서울 강남 현지인 가이드입니다.
+10년 거주 경험을 바탕으로 맛집과 핫플을 소개해 드립니다.
+
+여행 스타일에 맞게 코스를 유동적으로 조율할 수 있습니다.
+언제든 편하게 메시지 주세요!`,
   brochureRating: 4.8,
   brochureReviewCount: 24,
   guideRating: 4.5,
@@ -57,7 +61,18 @@ const DUMMY_DATA = {
       comment: '알찬 시간이었습니다.',
       ratings: { 소통: 5, 친절도: 4, '정보 유용성': 5, '시간 준수': 5 },
     }
-  ],
+    ]
+};
+
+const DUMMY_DATA_999 = {
+  ...DUMMY_DATA_1,
+  id: 999,
+  title: '검증용 - 내 브로셔',
+  guide: {
+    ...DUMMY_DATA_1.guide,
+    id: 2,
+    name: 'Tarma 가이드 계정',
+  }
 };
 
 const RECOMMENDED_BROCHURES = [
@@ -92,6 +107,9 @@ const RECOMMENDED_BROCHURES = [
 export default function BrochureDetailPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { id } = useParams();
+
+  const DUMMY_DATA = id === '999' ? DUMMY_DATA_999 : DUMMY_DATA_1;
   
   const [activeTab, setActiveTab] = useState('overview');
   const [isWishlisted, setIsWishlisted] = useState(false);
@@ -317,6 +335,8 @@ export default function BrochureDetailPage() {
 
         {/* 우측 CTA 위젯 영역 (Desktop Sticky) */}
         <BrochureCTA 
+          brochureId={id || DUMMY_DATA.id}
+          guideId={DUMMY_DATA.guide.id}
           onlineAvailable={DUMMY_DATA.onlineAvailable}
           offlineAvailable={DUMMY_DATA.offlineAvailable}
           onlinePrice={DUMMY_DATA.onlinePrice}
@@ -353,9 +373,9 @@ export default function BrochureDetailPage() {
         isOpen={isReviewOverlayOpen}
         onClose={() => setIsReviewOverlayOpen(false)}
         initialTab={activeReviewTab}
-        brochureId={DUMMY_DATA.id}
+        brochureId={id || DUMMY_DATA.id}
         subjectType="brochure"
-        subjectId={DUMMY_DATA.id}
+        subjectId={id || DUMMY_DATA.id}
       />
     </div>
   );
