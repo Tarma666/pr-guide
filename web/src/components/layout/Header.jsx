@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Globe, Menu, User, X } from 'lucide-react';
+import { Globe, Menu, User, X, Bookmark } from 'lucide-react';
 import { useAuthStore } from '../../stores/authStore';
 import Modal from '../common/Modal';
 import { useTranslation } from 'react-i18next';
@@ -15,7 +15,7 @@ const LANGS = [
   { code: 'th', label: 'ภาษาไทย' },
 ];
 
-export default function Header({ showSearch = true, title = '나란이' }) {
+export default function Header({ showSearch = true, title = '나란이', isScrolled = false }) {
   const navigate = useNavigate();
   const location = useLocation();
   // Auth state
@@ -99,6 +99,23 @@ export default function Header({ showSearch = true, title = '나란이' }) {
                 {t('header.registerGuide')}
               </button>
             )}
+
+            {/* 위시리스트 아이콘 */}
+            <div className={`transition-all duration-300 ease-in-out overflow-hidden flex items-center ${showSearch && !isScrolled ? 'w-0 opacity-0 pointer-events-none' : 'w-[40px] opacity-100'}`}>
+              <button 
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (isLoggedIn) {
+                    navigate('/profile');
+                  } else {
+                    openModal('auth', { mode: 'login' });
+                  }
+                }}
+                className="p-2.5 hover:bg-gray-50 rounded-full transition-colors shrink-0"
+              >
+                <Bookmark className="w-5 h-5 text-gray-800" />
+              </button>
+            </div>
             
             {/* 언어/국가 아이콘 */}
             <button 
@@ -126,6 +143,9 @@ export default function Header({ showSearch = true, title = '나란이' }) {
                   <>
                     <div onClick={() => { navigate('/chats'); setIsMenuOpen(false); }} className="px-5 py-3 hover:bg-gray-50 cursor-pointer text-sm font-medium text-gray-800">{t('nav.chat')}</div>
                     <div onClick={() => { navigate('/bookings'); setIsMenuOpen(false); }} className="px-5 py-3 hover:bg-gray-50 cursor-pointer text-sm font-medium text-gray-800">{t('nav.booking')}</div>
+                    {role === 'traveler' && (
+                      <div onClick={() => { navigate('/plans'); setIsMenuOpen(false); }} className="px-5 py-3 hover:bg-gray-50 cursor-pointer text-sm font-medium text-gray-800">플랜</div>
+                    )}
                     <div onClick={() => { navigate('/profile'); setIsMenuOpen(false); }} className="px-5 py-3 hover:bg-gray-50 cursor-pointer text-sm font-medium text-gray-800">{t('nav.profile')}</div>
                     <div className="h-px bg-gray-200 my-1.5"></div>
                     <div className="px-5 py-3 hover:bg-gray-50 cursor-pointer text-sm text-gray-600">{t('header.alarm')}</div>
@@ -175,8 +195,24 @@ export default function Header({ showSearch = true, title = '나란이' }) {
         </div>
 
         {/* 모바일 레이아웃 (~1024px 미만) */}
-        <div className="lg:hidden flex items-center justify-center py-4 w-full h-16 pointer-events-auto">
-          <span className="text-lg font-semibold text-[#F5A623]">{title}</span>
+        <div className="lg:hidden flex items-center py-4 px-4 w-full h-16 pointer-events-auto">
+          <div className="flex-1"></div>
+          <span className="text-lg font-semibold text-[#F5A623] shrink-0">{title}</span>
+          <div className="flex-1 flex justify-end">
+            <button 
+              onClick={(e) => {
+                e.stopPropagation();
+                if (isLoggedIn) {
+                  navigate('/profile');
+                } else {
+                  openModal('auth', { mode: 'login' });
+                }
+              }}
+              className="p-2 hover:bg-gray-50 rounded-full transition-colors -mr-2"
+            >
+              <Bookmark className="w-5 h-5 text-gray-800" />
+            </button>
+          </div>
         </div>
 
       </div>

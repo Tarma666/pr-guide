@@ -1,11 +1,16 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Search, MapPin, Globe } from 'lucide-react';
+import { Search, Minus, Plus, MapPin, Globe, X, Bookmark } from 'lucide-react';
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
 import Modal from '../../common/Modal';
 import { useTranslation } from 'react-i18next';
 import { BROCHURE_THEMES } from '../../../constants/themes';
 import { useThemeFilterStore } from '../../../stores/useThemeFilterStore';
 
 import { createPortal } from 'react-dom';
+import { useAuthStore } from '../../../stores/authStore';
+import { useUiStore } from '../../../stores/uiStore';
+import { useNavigate } from 'react-router-dom';
 
 const REGIONS = [
   { name: '서울', sub: '서울특별시' },
@@ -46,6 +51,19 @@ export default function SearchBar({ isScrolled, onExpandedChange }) {
   const [selectedDuration, setSelectedDuration] = useState(null);
   const [selectedMode, setSelectedMode] = useState({ online: false, offline: false });
   const [selectedLanguage, setSelectedLanguage] = useState('');
+  
+  const navigate = useNavigate();
+  const { isLoggedIn } = useAuthStore();
+  const { openModal } = useUiStore();
+  
+  const handleWishlistClick = (e) => {
+    e.stopPropagation();
+    if (isLoggedIn) {
+      navigate('/profile');
+    } else {
+      openModal('auth', { mode: 'login' });
+    }
+  };
   
   const { draftThemes, toggleDraftTheme, clearThemes, applyFilters } = useThemeFilterStore();
 
@@ -161,36 +179,43 @@ export default function SearchBar({ isScrolled, onExpandedChange }) {
       {/* =========================================
           모바일 (~1024px) Compact View
       ========================================= */}
-      <div className={`lg:hidden w-full cursor-pointer ${isScrolled ? 'mt-4' : ''}`} onClick={() => setIsMobileModalOpen(true)}>
-        <div className="bg-white rounded-full shadow-sm hover:shadow-md transition-shadow border border-gray-300 px-5 py-3.5 flex items-center gap-3">
+      <div className={`lg:hidden w-full flex items-center gap-2 ${isScrolled ? 'mt-10 mb-2' : ''}`}>
+        <div className="flex-1 cursor-pointer bg-white rounded-full shadow-sm hover:shadow-md transition-shadow border border-gray-300 px-5 py-3.5 flex items-center gap-3" onClick={() => setIsMobileModalOpen(true)}>
           <Search className="w-4 h-4 text-gray-800 font-bold" strokeWidth={3} />
           <span className="text-sm font-medium text-gray-800">{t('search.placeholder')}</span>
         </div>
+        <button 
+          onClick={handleWishlistClick}
+          className="shrink-0 w-[50px] h-[50px] bg-white rounded-full shadow-sm hover:shadow-md transition-shadow border border-gray-300 flex items-center justify-center text-gray-700 hover:text-[#F5A623] hover:border-[#F5A623]"
+        >
+          <Bookmark className="w-5 h-5" />
+        </button>
       </div>
 
       {/* =========================================
           데스크탑 (1024px~) View
       ========================================= */}
-      <div className="hidden lg:flex relative w-full max-w-4xl mx-auto z-50 justify-center h-[56px]" ref={containerRef}>
+      <div className="hidden lg:flex relative w-full max-w-5xl mx-auto z-50 justify-center items-start h-[56px]" ref={containerRef}>
         
-        {/* 1. 축소 상태 (Collapsed) */}
-        <div 
-          onClick={() => { setIsExpanded(true); setActiveField('region'); }}
-          className={`absolute top-0 transition-all duration-300 ease-in-out cursor-pointer flex items-center bg-white border border-gray-300 rounded-full shadow-sm hover:shadow-md px-4 py-3 gap-3
-            ${isExpanded ? 'opacity-0 scale-95 pointer-events-none' : 'opacity-100 scale-100 lg:-translate-y-[68px]'}`}
-        >
-          <span className="font-medium text-sm text-gray-700">{summaryText}</span>
-          <div className="bg-[#F5A623] p-2 rounded-full text-white">
-            <Search className="w-4 h-4" />
+        <div className="relative w-full max-w-4xl flex justify-center">
+          {/* 1. 축소 상태 (Collapsed) */}
+          <div 
+            onClick={() => { setIsExpanded(true); setActiveField('region'); }}
+            className={`absolute top-0 transition-all duration-300 ease-in-out cursor-pointer flex items-center bg-white border border-gray-300 rounded-full shadow-sm hover:shadow-md px-4 py-3 gap-3
+              ${isExpanded ? 'opacity-0 scale-95 pointer-events-none' : 'opacity-100 scale-100 lg:-translate-y-[68px]'}`}
+          >
+            <span className="font-medium text-sm text-gray-700">{summaryText}</span>
+            <div className="bg-[#F5A623] p-2 rounded-full text-white">
+              <Search className="w-4 h-4" />
+            </div>
           </div>
-        </div>
 
-        {/* 2. 확장 상태 (Expanded) */}
-        <div 
-          className={`transition-all duration-300 ease-in-out w-full rounded-full flex items-center relative h-[64px]
-            ${isExpanded ? 'opacity-100 scale-100 z-50' : 'opacity-0 scale-95 pointer-events-none absolute'}
-            ${activeField ? 'bg-gray-100 border-transparent' : 'bg-white border border-gray-200 shadow-sm'}`}
-        >
+          {/* 2. 확장 상태 (Expanded) */}
+          <div 
+            className={`transition-all duration-300 ease-in-out w-full rounded-full flex items-center relative h-[64px]
+              ${isExpanded ? 'opacity-100 scale-100 z-50' : 'opacity-0 scale-95 pointer-events-none absolute'}
+              ${activeField ? 'bg-gray-100 border-transparent' : 'bg-white border border-gray-200 shadow-sm'}`}
+          >
           {/* [1] 지역 필드 */}
           <div 
             onClick={() => handleFieldClick('region')}
@@ -431,6 +456,17 @@ export default function SearchBar({ isScrolled, onExpandedChange }) {
               </div>
             )}
           </div>
+        </div>
+        </div>
+        
+        {/* 위시리스트 버튼 (데스크탑) */}
+        <div className={`transition-all duration-300 ease-in-out overflow-hidden flex items-start ${isExpanded ? 'w-[80px] opacity-100' : 'w-0 opacity-0 pointer-events-none'}`}>
+          <button 
+            onClick={handleWishlistClick}
+            className="ml-4 w-[64px] h-[64px] shrink-0 bg-white border border-gray-300 rounded-full shadow-sm hover:shadow-md flex items-center justify-center text-gray-700 hover:text-[#F5A623] hover:border-[#F5A623]"
+          >
+            <Bookmark className="w-5 h-5" />
+          </button>
         </div>
       </div>
 

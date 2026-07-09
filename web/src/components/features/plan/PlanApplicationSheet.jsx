@@ -1,0 +1,147 @@
+import React, { useState, useEffect } from 'react';
+import { X } from 'lucide-react';
+import useScrollLock from '../../../hooks/useScrollLock';
+import { usePlanStore } from '../../../stores/usePlanStore';
+
+export default function PlanApplicationSheet({
+  isOpen,
+  onClose,
+  planId,
+  guideId,
+  existingApplication
+}) {
+  const [shouldRender, setShouldRender] = useState(isOpen);
+  const [isAnimating, setIsAnimating] = useState(false);
+  useScrollLock(isOpen);
+
+  const { applyToPlan } = usePlanStore();
+
+  const [price, setPrice] = useState('');
+  const [scheduleProposal, setScheduleProposal] = useState('');
+  const [comment, setComment] = useState('');
+
+  useEffect(() => {
+    if (isOpen) {
+      setShouldRender(true);
+      requestAnimationFrame(() => requestAnimationFrame(() => setIsAnimating(true)));
+
+      if (existingApplication) {
+        setPrice(existingApplication.price || '');
+        setScheduleProposal(existingApplication.scheduleProposal || '');
+        setComment(existingApplication.comment || '');
+      } else {
+        setPrice('');
+        setScheduleProposal('');
+        setComment('');
+      }
+    } else {
+      setIsAnimating(false);
+    }
+  }, [isOpen, existingApplication]);
+
+  const handleTransitionEnd = (e) => {
+    if (e.target === e.currentTarget && !isOpen) setShouldRender(false);
+  };
+
+  const handleSubmit = () => {
+    if (!price || !scheduleProposal || !comment) {
+      alert('모든 필드를 입력해주세요.');
+      return;
+    }
+
+    applyToPlan(planId, guideId, {
+      price: parseInt(price, 10),
+      scheduleProposal,
+      comment
+    });
+
+    onClose();
+  };
+
+  if (!shouldRender) return null;
+
+  return (
+    <>
+      {/* Overlay */}
+      <div 
+        className={`fixed inset-0 z-[60] transition-colors duration-300 pointer-events-auto
+          ${isAnimating ? 'bg-black/40 lg:bg-black/50' : 'bg-transparent'}
+        `}
+        onClick={onClose}
+        onTransitionEnd={handleTransitionEnd}
+      />
+      
+      {/* Sheet / Modal Container */}
+      <div 
+        className={`
+          fixed z-[70] bg-white flex flex-col
+          inset-x-0 bottom-0 rounded-t-2xl max-h-[90dvh]
+          lg:inset-auto lg:top-1/2 lg:left-1/2
+          lg:w-full lg:max-w-[480px] lg:rounded-2xl lg:max-h-[90vh]
+          transform transition-all duration-300 ease-out
+          ${isAnimating ? 'translate-y-0 lg:-translate-x-1/2 lg:-translate-y-1/2 lg:scale-100 opacity-100' : 'translate-y-full lg:-translate-x-1/2 lg:-translate-y-1/2 lg:scale-95 lg:opacity-0 opacity-0'}
+        `}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 shrink-0">
+          <h2 className="text-lg font-bold text-gray-900">
+            {existingApplication ? '제안 수정하기' : '플랜 지원하기'}
+          </h2>
+          <button onClick={onClose} className="p-1 text-gray-400 hover:text-gray-600 rounded-full hover:bg-gray-100">
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Scrollable Content */}
+        <div className="flex-1 overflow-y-auto px-5 py-6 space-y-6">
+          
+          {/* 가격 제안 */}
+          <section>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">총 제안 금액 (원)</h3>
+            <input 
+              type="number"
+              value={price}
+              onChange={(e) => setPrice(e.target.value)}
+              placeholder="예: 250000"
+              className="w-full p-3 text-sm bg-white border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#F5A623] focus:border-transparent"
+            />
+          </section>
+
+          {/* 일정 제안 */}
+          <section>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">일정 제안</h3>
+            <textarea
+              value={scheduleProposal}
+              onChange={(e) => setScheduleProposal(e.target.value)}
+              placeholder="일자별 대략적인 코스를 제안해주세요."
+              className="w-full p-3 text-sm bg-white border border-gray-300 rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-[#F5A623] focus:border-transparent h-24"
+            />
+          </section>
+
+          {/* 코멘트 */}
+          <section>
+            <h3 className="text-sm font-semibold text-gray-900 mb-2">코멘트 (인사말 및 어필)</h3>
+            <textarea
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+              placeholder="여행자에게 전달할 인사말이나 가이드로서의 장점을 어필해보세요."
+              className="w-full p-3 text-sm bg-white border border-gray-300 rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-[#F5A623] focus:border-transparent h-24"
+            />
+          </section>
+
+        </div>
+
+        {/* Footer Area */}
+        <div className="p-5 border-t border-gray-100 bg-white shrink-0 lg:rounded-b-2xl">
+          <button
+            onClick={handleSubmit}
+            className="w-full py-3.5 text-base font-semibold rounded-xl transition-colors bg-[#F5A623] text-white hover:bg-[#E08C10]"
+          >
+            {existingApplication ? '수정 완료' : '지원하기'}
+          </button>
+        </div>
+      </div>
+    </>
+  );
+}

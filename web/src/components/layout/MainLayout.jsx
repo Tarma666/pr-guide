@@ -7,7 +7,8 @@ import BottomTabBar from './BottomTabBar';
 const getPageTitle = (pathname) => {
   if (pathname.startsWith('/chats')) return '채팅';
   if (pathname.startsWith('/bookings')) return '나의 브로셔';
-  if (pathname.startsWith('/guide/bookings')) return '예약 현황';
+  if (pathname.startsWith('/plans')) return '내 플랜';
+
   if (pathname.startsWith('/profile')) return '프로필';
   if (pathname.startsWith('/settings')) return '설정';
   if (pathname.startsWith('/reviews')) return '리뷰 관리';
@@ -81,7 +82,7 @@ export default function MainLayout() {
       ========================================= */}
       <div className={`sticky top-0 z-50 bg-[#f8f8f8] flex flex-col ${(isBrochureDetail || isChatRoom || isBookingDetail) ? 'hidden lg:flex' : ''}`}>
         {/* Header: z-30 (투명 배경, 중앙 클릭 통과) */}
-        <Header showSearch={showSearch} title={pageTitle} />
+        <Header showSearch={showSearch} title={pageTitle} isScrolled={isScrolled} />
         
         {/* SearchBar 영역: z-20 (Header 뒤로 들어감) */}
         {showSearch && (

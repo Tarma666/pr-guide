@@ -13,7 +13,11 @@ import BookingsPage from '@/pages/booking/BookingsPage';
 import BookingDetailPage from '@/pages/booking/BookingDetailPage';
 import GuideBrochuresPage from '@/pages/guide/GuideBrochuresPage';
 import BrochureRegistrationPage from '@/pages/guide/BrochureRegistrationPage';
-import BookingManagement from '@/pages/guide/BookingManagement';
+
+import PlansPage from '@/pages/plan/PlansPage';
+import PlanRegistrationPage from '@/pages/plan/PlanRegistrationPage';
+import PlanDetailPage from '@/pages/plan/PlanDetailPage';
+
 import ProfilePage from '@/pages/profile/ProfilePage';
 import ReviewsPage from '@/pages/reviews/ReviewsPage';
 import SettingsPage from '@/pages/settings/SettingsPage';
@@ -33,7 +37,11 @@ export const router = createBrowserRouter([
       { path: '/guide/brochures', element: <GuideBrochuresPage /> },
       { path: '/guide/brochures/new', element: <BrochureRegistrationPage /> },
       { path: '/guide/brochures/:id/edit', element: <BrochureRegistrationPage /> },
-      { path: '/guide/bookings', element: <BookingManagement /> },
+
+      { path: '/plans', element: <PlansPage /> },
+      { path: '/plans/new', element: <PlanRegistrationPage /> },
+      { path: '/plans/:id', element: <PlanDetailPage /> },
+
       { path: '/profile', element: <ProfilePage /> },
       { path: '/reviews', element: <ReviewsPage /> },
       { path: '/settings', element: <SettingsPage /> },

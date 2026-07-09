@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Search, MessageCircle, Calendar, User, Heart, LogIn, FileText } from 'lucide-react';
+import { Search, MessageCircle, Calendar, User, Heart, LogIn, FileText, List } from 'lucide-react';
 import { useAuthStore } from '../../stores/authStore';
 import { useUiStore } from '../../stores/uiStore';
 import { useTranslation } from 'react-i18next';
@@ -18,8 +18,9 @@ export default function BottomTabBar() {
   const isExplore = pathname === '/' || pathname.startsWith('/explore');
   const isWishlists = pathname.startsWith('/wishlists');
   const isChats = pathname.startsWith('/chats');
-  const isBookings = pathname.startsWith('/bookings') || pathname.startsWith('/guide/bookings');
+  const isBookings = pathname.startsWith('/bookings');
   const isBrochures = pathname.startsWith('/guide/brochures');
+  const isPlans = pathname.startsWith('/plans');
   const isProfile = pathname.startsWith('/profile') || pathname.startsWith('/settings');
 
   // 로그인 상태에 따른 탭 구성
@@ -32,14 +33,13 @@ export default function BottomTabBar() {
       { id: 'profile', label: t('common.profile') || '프로필', icon: User, isActive: isProfile, path: '/profile' }
     ] : [
       { id: 'explore', label: t('common.explore') || '탐색', icon: Search, isActive: isExplore, path: '/explore' },
-      { id: 'wishlists', label: t('common.wishlists') || '위시리스트', icon: Heart, isActive: isWishlists, path: '/wishlists' },
       { id: 'chats', label: t('common.chats') || '채팅', icon: MessageCircle, isActive: isChats, path: '/chats' },
       { id: 'bookings', label: t('common.bookings') || '예약', icon: Calendar, isActive: isBookings, path: '/bookings' },
+      { id: 'plans', label: '플랜', icon: List, isActive: isPlans, path: '/plans' },
       { id: 'profile', label: t('common.profile') || '프로필', icon: User, isActive: isProfile, path: '/profile' }
     ]
   ) : [
     { id: 'explore', label: t('common.explore') || '탐색', icon: Search, isActive: isExplore, path: '/explore' },
-    { id: 'wishlists', label: t('common.wishlists') || '위시리스트', icon: Heart, isActive: isWishlists, action: () => openModal('auth', { mode: 'login' }) },
     { id: 'login', label: t('header.login') || '로그인', icon: LogIn, isActive: false, action: () => openModal('auth', { mode: 'login' }) }
   ];
 
