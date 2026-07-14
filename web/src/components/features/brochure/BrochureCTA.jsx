@@ -14,6 +14,7 @@ export default function BrochureCTA({
   offlineAvailable,
   onlinePrice,
   offlinePrice,
+  responseHoursNote,
 }) {
   const { t } = useTranslation();
   const { isLoggedIn, user, role } = useAuthStore();
@@ -205,11 +206,21 @@ export default function BrochureCTA({
       <div className="hidden lg:block lg:w-[35%] relative z-40">
         <div className="sticky top-[140px] bg-white border border-gray-200 rounded-2xl shadow-[0_6px_16px_rgba(0,0,0,0.08)] p-6">
           {!isMyBrochure && (
-            <div className="flex items-end gap-2 mb-6">
-              <span className="text-2xl font-black text-gray-900">
-                ₩{currentPrice?.toLocaleString()}
-              </span>
-              <span className="text-gray-500 mb-1 font-medium">/ 일~</span>
+            <div className="mb-6">
+              <div className="flex items-end gap-2 mb-1">
+                <span className="text-2xl font-black text-gray-900">
+                  ₩{currentPrice?.toLocaleString()}
+                </span>
+                <span className="text-gray-500 mb-1 font-medium">/ 1일</span>
+              </div>
+              {responseHoursNote && (
+                <div className="inline-block px-2 py-1 mb-2 bg-[#FFF4E0] text-[#F5A623] text-xs font-bold rounded-md">
+                  🕙 {responseHoursNote}
+                </div>
+              )}
+              <p className="text-[11px] text-gray-400 mt-1 leading-tight">
+                결제 금액은 가이드 서비스 요금이며, 식사·입장료·교통비 등은 별도로 현장에서 직접 결제하셔야 합니다
+              </p>
             </div>
           )}
           
@@ -247,11 +258,19 @@ export default function BrochureCTA({
           </div>
         ) : (
           <>
-            <div>
-              <div className="text-lg font-black text-gray-900">
+            <div className="flex flex-col max-w-[65%]">
+              <div className="text-lg font-black text-gray-900 mb-0.5">
                 ₩{currentPrice?.toLocaleString()} 
-                <span className="text-sm text-gray-500 font-medium ml-1">/ 일~</span>
+                <span className="text-sm text-gray-500 font-medium ml-1">/ 1일</span>
               </div>
+              {responseHoursNote && (
+                <div className="inline-block w-fit px-1.5 py-0.5 mb-1 bg-[#FFF4E0] text-[#F5A623] text-[10px] font-bold rounded">
+                  🕙 {responseHoursNote}
+                </div>
+              )}
+              <p className="text-[9px] text-gray-400 leading-[1.1] break-keep pr-2">
+                결제 금액은 가이드 서비스 요금이며, 식사·입장료·교통비 등은 별도로 현장에서 직접 결제하셔야 합니다
+              </p>
             </div>
             <div>
               <button 

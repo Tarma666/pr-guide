@@ -24,7 +24,29 @@ export default function Header({ showSearch = true, title = '나란이', isScrol
   const { t, i18n } = useTranslation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isLangModalOpen, setIsLangModalOpen] = useState(false);
+  const [showGuideOnboarding, setShowGuideOnboarding] = useState(false);
   const menuRef = useRef(null);
+
+  const executeSwitchToGuide = () => {
+    setRole('guide');
+    setUser({ id: 2, name: 'Tarma', email: 'guide@narani.com', profileImage: 'https://via.placeholder.com/32' });
+    navigate('/');
+  };
+
+  const handleSwitchToGuide = () => {
+    const hasSeen = localStorage.getItem('guideOnboardingSeen');
+    if (!hasSeen) {
+      setShowGuideOnboarding(true);
+    } else {
+      executeSwitchToGuide();
+    }
+  };
+
+  const confirmGuideOnboarding = () => {
+    localStorage.setItem('guideOnboardingSeen', 'true');
+    setShowGuideOnboarding(false);
+    executeSwitchToGuide();
+  };
 
   // 드롭다운 외부 클릭 감지
   useEffect(() => {
@@ -72,6 +94,7 @@ export default function Header({ showSearch = true, title = '나란이', isScrol
                   onClick={() => {
                     setRole('traveler');
                     setUser({ id: 1, name: '여행자', email: 'test@narani.com', profileImage: 'https://via.placeholder.com/32' });
+                    navigate('/');
                   }}
                   className={`px-3 py-1.5 text-xs font-bold rounded-full transition-colors ${
                     role !== 'guide' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'
@@ -80,10 +103,7 @@ export default function Header({ showSearch = true, title = '나란이', isScrol
                   여행자
                 </button>
                 <button
-                  onClick={() => {
-                    setRole('guide');
-                    setUser({ id: 2, name: 'Tarma', email: 'guide@narani.com', profileImage: 'https://via.placeholder.com/32' });
-                  }}
+                  onClick={handleSwitchToGuide}
                   className={`px-3 py-1.5 text-xs font-bold rounded-full transition-colors ${
                     role === 'guide' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'
                   }`}
@@ -106,7 +126,7 @@ export default function Header({ showSearch = true, title = '나란이', isScrol
                 onClick={(e) => {
                   e.stopPropagation();
                   if (isLoggedIn) {
-                    navigate('/profile');
+                    openModal('wishlist');
                   } else {
                     openModal('auth', { mode: 'login' });
                   }
@@ -156,6 +176,7 @@ export default function Header({ showSearch = true, title = '나란이', isScrol
                     {role === 'guide' ? (
                       <>
                         <div onClick={() => { navigate('/guide/brochures'); setIsMenuOpen(false); }} className="px-5 py-3 hover:bg-gray-50 cursor-pointer text-sm text-gray-600">브로셔 관리</div>
+                        <div onClick={() => { navigate('/guide/plans'); setIsMenuOpen(false); }} className="hidden lg:block px-5 py-3 hover:bg-gray-50 cursor-pointer text-sm text-gray-600">플랜 게시판</div>
                         <div onClick={() => { navigate('/reviews'); setIsMenuOpen(false); }} className="px-5 py-3 hover:bg-gray-50 cursor-pointer text-sm text-gray-600">리뷰</div>
                       </>
                     ) : (
@@ -196,14 +217,39 @@ export default function Header({ showSearch = true, title = '나란이', isScrol
 
         {/* 모바일 레이아웃 (~1024px 미만) */}
         <div className="lg:hidden flex items-center py-4 px-4 w-full h-16 pointer-events-auto">
-          <div className="flex-1"></div>
+          <div className="flex-1 flex justify-start">
+            {isLoggedIn && (
+              <div className="flex items-center bg-gray-100 p-0.5 rounded-full scale-[0.85] origin-left -ml-2 sm:ml-0 sm:scale-100">
+                <button
+                  onClick={() => {
+                    setRole('traveler');
+                    setUser({ id: 1, name: '여행자', email: 'test@narani.com', profileImage: 'https://via.placeholder.com/32' });
+                    navigate('/');
+                  }}
+                  className={`px-3 py-1.5 text-[11px] font-bold rounded-full transition-colors ${
+                    role !== 'guide' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500'
+                  }`}
+                >
+                  여행자
+                </button>
+                <button
+                  onClick={handleSwitchToGuide}
+                  className={`px-3 py-1.5 text-[11px] font-bold rounded-full transition-colors ${
+                    role === 'guide' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500'
+                  }`}
+                >
+                  가이드
+                </button>
+              </div>
+            )}
+          </div>
           <span className="text-lg font-semibold text-[#F5A623] shrink-0">{title}</span>
           <div className="flex-1 flex justify-end">
             <button 
               onClick={(e) => {
                 e.stopPropagation();
                 if (isLoggedIn) {
-                  navigate('/profile');
+                  openModal('wishlist');
                 } else {
                   openModal('auth', { mode: 'login' });
                 }
@@ -237,6 +283,30 @@ export default function Header({ showSearch = true, title = '나란이', isScrol
         
         <div className="mt-8 text-center text-sm text-gray-500">
           * 실제 번역 기능은 추후 연동될 예정입니다.
+        </div>
+      </Modal>
+
+      {/* 가이드 온보딩 모달 */}
+      <Modal 
+        isOpen={showGuideOnboarding} 
+        onClose={() => setShowGuideOnboarding(false)}
+        title="가이드가 되신 걸 환영해요!"
+        variant="dialog"
+      >
+        <div className="flex flex-col gap-6 py-2">
+          <p className="text-gray-700 whitespace-pre-line leading-relaxed">
+            여행 중 여행자님의 개별 요청(예: 야식 추천, 심야 도움 등)은
+            자유롭게 응답 여부를 결정하실 수 있어요.
+            응답하지 않아도 페널티가 없습니다.
+          </p>
+          <div className="flex gap-2 mt-2">
+            <button 
+              onClick={confirmGuideOnboarding}
+              className="w-full py-3.5 bg-[#F5A623] text-white font-bold rounded-xl hover:bg-[#E08C10] transition-colors"
+            >
+              확인했어요
+            </button>
+          </div>
         </div>
       </Modal>
     </header>

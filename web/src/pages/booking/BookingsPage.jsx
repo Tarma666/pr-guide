@@ -40,6 +40,8 @@ export default function BookingsPage() {
     switch (status) {
       case 'pending':
         return <span className="px-2 py-1 text-xs font-medium text-gray-600 bg-gray-100 rounded-full">대기중</span>;
+      case 'pending_payment':
+        return <span className="px-2 py-1 text-xs font-medium text-[#F5A623] bg-[#FFF4E0] rounded-full">{role === 'guide' ? '여행자 결제 대기중' : '결제 대기중'}</span>;
       case 'confirmed':
         return <span className="px-2 py-1 text-xs font-medium text-white bg-[#F5A623] rounded-full">확정</span>;
       case 'completed':

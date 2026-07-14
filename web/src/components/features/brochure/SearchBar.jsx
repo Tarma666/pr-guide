@@ -59,7 +59,7 @@ export default function SearchBar({ isScrolled, onExpandedChange }) {
   const handleWishlistClick = (e) => {
     e.stopPropagation();
     if (isLoggedIn) {
-      navigate('/profile');
+      openModal('wishlist');
     } else {
       openModal('auth', { mode: 'login' });
     }

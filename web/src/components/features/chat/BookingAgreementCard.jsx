@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
 import ItinerarySummarySheet from './ItinerarySummarySheet';
+import PaymentSheet from './PaymentSheet';
+import { useAuthStore } from '../../../stores/authStore';
+import { useUiStore } from '../../../stores/uiStore';
 
 export default function BookingAgreementCard({
   mode = 'online',
@@ -14,8 +17,10 @@ export default function BookingAgreementCard({
   itinerary,
   onAccept,
   onReject,
+  onPaymentComplete,
 }) {
   const [isItinerarySheetOpen, setIsItinerarySheetOpen] = useState(false);
+  const [isPaymentSheetOpen, setIsPaymentSheetOpen] = useState(false);
   const hasItinerary = itinerary && Object.keys(itinerary).length > 0;
   const formatDates = (start, end) => {
     if (!start) return '';
@@ -34,9 +39,21 @@ export default function BookingAgreementCard({
     return `${year}.${m1}.${day1} ~ ${m2}.${day2}`;
   };
 
+  const { user, isPhoneVerified } = useAuthStore();
+  const { openModal } = useUiStore();
+
   const handleAccept = () => {
-    console.log('Accepted booking:', { startDate, endDate, mode });
-    if (onAccept) onAccept();
+    const executeAccept = () => {
+      console.log('Accepted booking agreement:', { startDate, endDate, mode });
+      if (onAccept) onAccept(); // Set status to pending_payment
+      setIsPaymentSheetOpen(true);
+    };
+
+    if (user && !isPhoneVerified) {
+      openModal('phoneVerification', { onVerified: executeAccept });
+    } else {
+      executeAccept();
+    }
   };
 
   const handleReject = () => {
@@ -44,14 +61,16 @@ export default function BookingAgreementCard({
     if (onReject) onReject();
   };
 
-  const isConfirmed = status === 'accepted';
+  const isConfirmed = status === 'accepted' || status === 'confirmed';
   const isRejected = status === 'rejected';
   const isPending = status === 'proposed';
+  const isPendingPayment = status === 'pending_payment';
 
   return (
     <div 
       className={`w-full max-w-[320px] bg-white rounded-xl shadow-sm border p-4 transition-all ${
         isConfirmed ? 'border-green-500' :
+        isPendingPayment ? 'border-[#F5A623]' :
         isRejected ? 'opacity-60 bg-gray-50 border-gray-200 grayscale' :
         'border-gray-200'
       }`}
@@ -65,6 +84,11 @@ export default function BookingAgreementCard({
       {isRejected && (
         <div className="flex items-center text-sm font-semibold text-gray-400 mb-3">
           <span className="mr-1.5">❌</span> 일정이 거절되었습니다
+        </div>
+      )}
+      {isPendingPayment && isSender && (
+        <div className="flex items-center text-sm font-semibold text-[#F5A623] mb-3">
+          <span className="mr-1.5">⏳</span> 여행자 결제 대기중
         </div>
       )}
 
@@ -140,11 +164,33 @@ export default function BookingAgreementCard({
         </div>
       )}
 
+      {isPendingPayment && !isSender && (
+        <div className="pt-4 mt-3 border-t border-gray-100">
+          <button 
+            onClick={() => setIsPaymentSheetOpen(true)} 
+            className="w-full py-2 text-sm font-medium text-white bg-[#F5A623] border border-[#F5A623] rounded-lg hover:bg-[#E08C10] hover:border-[#E08C10] transition-colors"
+          >
+            결제하기
+          </button>
+        </div>
+      )}
+
       <ItinerarySummarySheet
         isOpen={isItinerarySheetOpen}
         onClose={() => setIsItinerarySheetOpen(false)}
         title={brochureTitle}
         itinerary={itinerary}
+      />
+
+      <PaymentSheet
+        isOpen={isPaymentSheetOpen}
+        onClose={() => setIsPaymentSheetOpen(false)}
+        onPaymentComplete={onPaymentComplete}
+        brochureTitle={brochureTitle}
+        startDate={startDate}
+        endDate={endDate}
+        partySize={partySize}
+        price={price}
       />
     </div>
   );

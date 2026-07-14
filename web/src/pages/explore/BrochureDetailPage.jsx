@@ -25,6 +25,7 @@ const DUMMY_DATA_1 = {
   offlineAvailable: true,
   onlinePrice: 50000,
   offlinePrice: 80000,
+  responseHoursNote: '보통 밤 10시 이후엔 응답이 어려워요',
   content: `안녕하세요! 서울 강남 현지인 가이드입니다.
 10년 거주 경험을 바탕으로 맛집과 핫플을 소개해 드립니다.
 
@@ -341,6 +342,7 @@ export default function BrochureDetailPage() {
           offlineAvailable={DUMMY_DATA.offlineAvailable}
           onlinePrice={DUMMY_DATA.onlinePrice}
           offlinePrice={DUMMY_DATA.offlinePrice}
+          responseHoursNote={DUMMY_DATA.responseHoursNote}
         />
       </div>
 

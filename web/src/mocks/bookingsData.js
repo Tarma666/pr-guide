@@ -95,6 +95,54 @@ export const MOCK_BOOKINGS = [
       2: [{ time: '18:00', title: '동궁과 월지 야경' }]
     }
   },
+  {
+    id: 60,
+    chatId: 6010,
+    brochureThumbnail: '/images/busan.png',
+    brochureTitle: '테스트 C (100% 환불)',
+    guideName: 'Alex',
+    travelerName: '김테스트',
+    mode: 'offline',
+    status: 'confirmed',
+    startDate: '2026-07-25',
+    endDate: '2026-07-27',
+    price: 300000,
+    itinerary: { 
+      1: [{ time: '10:00', title: '시나리오 C 확인용' }] 
+    }
+  },
+  {
+    id: 70,
+    chatId: 7010,
+    brochureThumbnail: '/images/seoul.png',
+    brochureTitle: '테스트 D (50% 환불, 반올림)',
+    guideName: 'Alex',
+    travelerName: '이테스트',
+    mode: 'offline',
+    status: 'confirmed',
+    startDate: '2026-07-16',
+    endDate: '2026-07-17',
+    price: 175000,
+    itinerary: { 
+      1: [{ time: '10:00', title: '시나리오 D 확인용' }] 
+    }
+  },
+  {
+    id: 80,
+    chatId: 8010,
+    brochureThumbnail: 'https://images.unsplash.com/photo-1596700673412-2c0f20d6f2fb?auto=format&fit=crop&q=80&w=800',
+    brochureTitle: '테스트 E (당일 비활성화)',
+    guideName: 'Alex',
+    travelerName: '박테스트',
+    mode: 'offline',
+    status: 'confirmed',
+    startDate: '2026-07-14',
+    endDate: '2026-07-15',
+    price: 150000,
+    itinerary: { 
+      1: [{ time: '10:00', title: '시나리오 E 확인용' }] 
+    }
+  },
 ];
 
 export const getBookingsList = () => {

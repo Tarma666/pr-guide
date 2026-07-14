@@ -126,6 +126,7 @@ export default function BrochureRegistrationPage() {
     onlinePrice: '',
     offlineAvailable: false,
     offlinePrice: '',
+    responseHoursNote: '',
     itinerary: { 1: [{ time: '', title: '', note: '' }] },
     availableDays: [],
   });
@@ -151,6 +152,7 @@ export default function BrochureRegistrationPage() {
         onlinePrice: data.onlinePrice !== null ? String(data.onlinePrice) : '',
         offlineAvailable: data.offlineAvailable,
         offlinePrice: data.offlinePrice !== null ? String(data.offlinePrice) : '',
+        responseHoursNote: data.responseHoursNote || '',
         itinerary: data.itinerary,
         availableDays: data.availability,
       });
@@ -728,7 +730,7 @@ export default function BrochureRegistrationPage() {
                 </div>
                 {formData.onlineAvailable && (
                   <div>
-                    <label className="block text-xs font-semibold text-gray-600 mb-1.5">일당 단가</label>
+                    <label className="block text-xs font-semibold text-gray-600 mb-1.5">1일 기준 가격</label>
                     <div className="relative">
                       <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 font-medium">₩</span>
                       <input 
@@ -762,7 +764,7 @@ export default function BrochureRegistrationPage() {
                 </div>
                 {formData.offlineAvailable && (
                   <div>
-                    <label className="block text-xs font-semibold text-gray-600 mb-1.5">일당 단가</label>
+                    <label className="block text-xs font-semibold text-gray-600 mb-1.5">1일 기준 가격</label>
                     <div className="relative">
                       <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 font-medium">₩</span>
                       <input 
@@ -849,6 +851,17 @@ export default function BrochureRegistrationPage() {
                     );
                   })}
                 </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-1.5">응답 가능 시간대 (선택)</label>
+                <input 
+                  type="text"
+                  value={formData.responseHoursNote}
+                  onChange={e => setFormData({ ...formData, responseHoursNote: e.target.value })}
+                  placeholder="예: 보통 밤 10시 이후엔 응답이 어려워요"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#F5A623] focus:ring-1 focus:ring-[#F5A623]"
+                />
               </div>
             </div>
           </AccordionSection>

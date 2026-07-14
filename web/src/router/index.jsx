@@ -1,7 +1,12 @@
-import { createBrowserRouter } from 'react-router-dom';
+import { createBrowserRouter, Outlet } from 'react-router-dom';
 
 import MainLayout from '@/components/layout/MainLayout';
 import AuthLayout from '@/components/layout/AuthLayout';
+
+import AuthModal from '@/components/features/auth/AuthModal';
+import ConfirmModal from '@/components/common/ConfirmModal';
+import WishlistOverlay from '@/components/features/brochure/WishlistOverlay';
+import PhoneVerificationModal from '@/components/features/auth/PhoneVerificationModal';
 
 import Login from '@/pages/auth/Login';
 import Register from '@/pages/auth/Register';
@@ -13,6 +18,7 @@ import BookingsPage from '@/pages/booking/BookingsPage';
 import BookingDetailPage from '@/pages/booking/BookingDetailPage';
 import GuideBrochuresPage from '@/pages/guide/GuideBrochuresPage';
 import BrochureRegistrationPage from '@/pages/guide/BrochureRegistrationPage';
+import GuidePlanBoardPage from '@/pages/guide/GuidePlanBoardPage';
 
 import PlansPage from '@/pages/plan/PlansPage';
 import PlanRegistrationPage from '@/pages/plan/PlanRegistrationPage';
@@ -23,10 +29,23 @@ import ReviewsPage from '@/pages/reviews/ReviewsPage';
 import SettingsPage from '@/pages/settings/SettingsPage';
 import UserProfilePage from '@/pages/users/UserProfilePage';
 
+const GlobalLayout = () => (
+  <>
+    <Outlet />
+    <AuthModal />
+    <ConfirmModal />
+    <WishlistOverlay />
+    <PhoneVerificationModal />
+  </>
+);
+
 export const router = createBrowserRouter([
   {
-    element: <MainLayout />,
+    element: <GlobalLayout />,
     children: [
+      {
+        element: <MainLayout />,
+        children: [
       { path: '/', element: <Explore /> },
       { path: '/explore', element: <Explore /> },
       { path: '/explore/:id', element: <BrochureDetail /> },
@@ -37,10 +56,12 @@ export const router = createBrowserRouter([
       { path: '/guide/brochures', element: <GuideBrochuresPage /> },
       { path: '/guide/brochures/new', element: <BrochureRegistrationPage /> },
       { path: '/guide/brochures/:id/edit', element: <BrochureRegistrationPage /> },
+      { path: '/guide/plans', element: <GuidePlanBoardPage /> },
 
       { path: '/plans', element: <PlansPage /> },
       { path: '/plans/new', element: <PlanRegistrationPage /> },
       { path: '/plans/:id', element: <PlanDetailPage /> },
+      { path: '/plans/:id/edit', element: <PlanRegistrationPage /> },
 
       { path: '/profile', element: <ProfilePage /> },
       { path: '/reviews', element: <ReviewsPage /> },
@@ -55,4 +76,6 @@ export const router = createBrowserRouter([
       { path: '/auth/register', element: <Register /> },
     ]
   }
+  ]
+}
 ]);

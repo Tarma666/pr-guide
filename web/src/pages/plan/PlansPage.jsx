@@ -16,8 +16,7 @@ export default function PlansPage() {
 
   if (!isLoggedIn) return null;
 
-  // 더미 유저(id: 1)일 경우 travelerId가 101인 더미 플랜을 본인 것으로 취급
-  const myPlans = plans.filter(p => p.travelerId === user?.id || (user?.id === 1 && p.travelerId === 101));
+  const myPlans = plans.filter(p => p.travelerId === user?.id);
 
   const getStatusBadge = (status) => {
     if (status === 'open') return <span className="px-2 py-1 bg-green-100 text-green-700 text-xs rounded-full font-medium">진행중</span>;
@@ -28,12 +27,14 @@ export default function PlansPage() {
     <div className="w-full max-w-[1440px] mx-auto p-4 lg:p-8 pb-24 h-full bg-white">
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-2xl font-bold text-gray-900">내 플랜</h1>
-        <button 
-          onClick={() => navigate('/plans/new')}
-          className="bg-[#F5A623] hover:bg-orange-500 text-white px-4 py-2 rounded-lg font-medium transition-colors"
-        >
-          플랜 올리기
-        </button>
+        {myPlans.length > 0 && (
+          <button 
+            onClick={() => navigate('/plans/new')}
+            className="bg-[#F5A623] hover:bg-orange-500 text-white px-4 py-2 rounded-lg font-medium transition-colors"
+          >
+            플랜 올리기
+          </button>
+        )}
       </div>
       
       {myPlans.length === 0 ? (
@@ -68,6 +69,27 @@ export default function PlansPage() {
                   <span className="font-medium text-gray-800 shrink-0">인원:</span>
                   <span>{plan.headcount}명</span>
                 </div>
+                {plan.languages && plan.languages.length > 0 && (
+                  <div className="flex items-center gap-2">
+                    <span className="font-medium text-gray-800 shrink-0">언어:</span>
+                    <span className="truncate">{plan.languages.join(', ')}</span>
+                  </div>
+                )}
+                {plan.themes && plan.themes.length > 0 && (
+                  <div className="flex items-center gap-2">
+                    <span className="font-medium text-gray-800 shrink-0">테마:</span>
+                    <div className="flex flex-wrap gap-1">
+                      {plan.themes.map((theme, idx) => (
+                        <span 
+                          key={idx} 
+                          className="bg-[#F7EDD8] text-[#2C2010] text-[12px] px-2 py-0.5 rounded-full"
+                        >
+                          {theme}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
                 <div className="flex items-center gap-2">
                   <span className="font-medium text-gray-800 shrink-0">예산:</span>
                   <span>{plan.budgetMin.toLocaleString()}원 ~ {plan.budgetMax.toLocaleString()}원</span>
@@ -75,7 +97,20 @@ export default function PlansPage() {
               </div>
 
               <div className="mt-4 pt-4 border-t border-gray-100 flex justify-between items-center">
-                <span className="text-sm font-bold text-[#F5A623]">지원자 {plan.applications?.length || 0}명</span>
+                <div className="flex items-center gap-3">
+                  <span className="text-sm font-bold text-[#F5A623]">지원자 {plan.applications?.length || 0}명</span>
+                  {plan.status === 'open' && plan.applications?.filter(a => ['applied','chat_started'].includes(a.status)).length === 0 && (
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        navigate(`/plans/${plan.id}/edit`);
+                      }}
+                      className="text-xs font-semibold text-gray-500 hover:text-gray-800 hover:underline"
+                    >
+                      수정
+                    </button>
+                  )}
+                </div>
                 <span className="text-xs text-gray-400">{new Date(plan.createdAt).toLocaleDateString()}</span>
               </div>
             </div>

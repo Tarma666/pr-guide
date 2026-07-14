@@ -4,9 +4,11 @@ export const useAuthStore = create((set) => ({
   user: { id: 2, name: 'Tarma' },
   role: 'guide',
   isLoggedIn: true,
+  isPhoneVerified: false,
 
   setUser: (user) => set({ user }),
   setRole: (role) => set({ role }),
   setIsLoggedIn: (isLoggedIn) => set({ isLoggedIn }),
-  logout: () => set({ user: null, role: 'traveler', isLoggedIn: false }),
+  setPhoneVerified: (isPhoneVerified) => set({ isPhoneVerified }),
+  logout: () => set({ user: null, role: 'traveler', isLoggedIn: false, isPhoneVerified: false }),
 }));

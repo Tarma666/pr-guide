@@ -22,6 +22,28 @@ export default function BookingRequestSheet({
   const [adults, setAdults] = useState(1);
   const [childrenCount, setChildrenCount] = useState(0);
   const [requestText, setRequestText] = useState('');
+  const [totalPrice, setTotalPrice] = useState('');
+  const [isPriceManuallyEdited, setIsPriceManuallyEdited] = useState(false);
+
+  const currentUnitPrice = mode === 'online' ? (onlinePrice || 0) : (offlinePrice || 0);
+
+  const getDays = () => {
+    if (!startDate) return 0;
+    const end = endDate || startDate;
+    const diffTime = Math.abs(new Date(end) - new Date(startDate));
+    return Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
+  };
+
+  useEffect(() => {
+    if (!isPriceManuallyEdited) {
+      const days = getDays();
+      if (days > 0 && currentUnitPrice > 0) {
+        setTotalPrice(String(currentUnitPrice * days));
+      } else {
+        setTotalPrice('');
+      }
+    }
+  }, [startDate, endDate, mode, currentUnitPrice, isPriceManuallyEdited]);
 
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const [calendarPosition, setCalendarPosition] = useState('bottom');
@@ -52,6 +74,8 @@ export default function BookingRequestSheet({
       setAdults(1);
       setChildrenCount(0);
       setRequestText('');
+      setTotalPrice('');
+      setIsPriceManuallyEdited(false);
     } else {
       setIsAnimating(false);
     }
@@ -62,11 +86,6 @@ export default function BookingRequestSheet({
   };
 
   if (!shouldRender) return null;
-
-  const currentPrice = mode === 'online' ? onlinePrice : offlinePrice;
-  const formattedPrice = currentPrice 
-    ? new Intl.NumberFormat('ko-KR').format(currentPrice) 
-    : '0';
 
   const handleDateChange = ({ startDate: start, endDate: end }) => {
     setDateRange([start, end]);
@@ -113,7 +132,7 @@ export default function BookingRequestSheet({
       endDate: endDate ? formatDate(endDate) : formatDate(startDate),
       partySize: adults + childrenCount,
       request: requestText.trim() || null,
-      price: currentPrice || 0,
+      price: Number(totalPrice) || 0,
     };
 
     console.log('Booking Request:', bookingData);
@@ -266,7 +285,28 @@ export default function BookingRequestSheet({
             </div>
           </section>
 
-          {/* 4. 요청사항 */}
+          {/* 4. 예상 금액 */}
+          <section>
+            <h3 className="text-sm font-semibold text-gray-900 mb-3">예상 금액 (여행 전체 기간 총액)</h3>
+            <div className="relative">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 font-medium">₩</span>
+              <input 
+                type="number"
+                value={totalPrice}
+                onChange={(e) => {
+                  setTotalPrice(e.target.value);
+                  setIsPriceManuallyEdited(true);
+                }}
+                className="w-full pl-8 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-[#F5A623] focus:ring-1 focus:ring-[#F5A623] font-medium [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                placeholder="0"
+              />
+            </div>
+            <p className="text-xs text-gray-500 mt-1.5">
+              여행 전체 기간에 대한 총 금액이에요. 자유롭게 수정하실 수 있어요.
+            </p>
+          </section>
+
+          {/* 5. 요청사항 */}
           <section>
             <h3 className="text-sm font-semibold text-gray-900 mb-3">요청사항 <span className="text-xs text-gray-400 font-normal">(선택)</span></h3>
             <textarea
@@ -281,10 +321,6 @@ export default function BookingRequestSheet({
 
         {/* Footer Area */}
         <div className="p-5 border-t border-gray-100 bg-white shrink-0 lg:rounded-b-2xl">
-          <div className="flex items-center justify-between mb-4">
-            <span className="text-sm text-gray-600">예상 금액</span>
-            <span className="text-lg font-bold text-gray-900">₩{formattedPrice} <span className="text-sm font-medium text-gray-500">/ 일</span></span>
-          </div>
           <button
             onClick={handleSubmit}
             disabled={!startDate}

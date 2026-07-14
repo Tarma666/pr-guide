@@ -23,6 +23,7 @@ export default function BrochureCard({
   onlinePrice = 20000,
   offlinePrice = null,
   isWishlisted = false,
+  status = 'active',
   onWishlistToggle,
 }) {
   const { t } = useTranslation();
@@ -41,6 +42,11 @@ export default function BrochureCard({
     }
   };
 
+  const handleCardClick = () => {
+    if (status === 'inactive') return;
+    navigate(`/explore/${id}`);
+  };
+
   // 4. 언어 레벨에 따른 점 색상 (Hex 코드 기준)
   const getLanguageDotColor = (level) => {
     if (level <= 2) return 'bg-[#f97316]'; // 주황색
@@ -52,7 +58,10 @@ export default function BrochureCard({
   const displayPrice = onlineAvailable && onlinePrice != null ? onlinePrice : offlinePrice;
 
   return (
-    <div onClick={() => navigate(`/explore/${id}`)} className="flex flex-col gap-2 cursor-pointer group">
+    <div 
+      onClick={handleCardClick} 
+      className={`flex flex-col gap-2 group ${status === 'inactive' ? 'opacity-50 cursor-default' : 'cursor-pointer'}`}
+    >
       {/* 1. 썸네일 & 지역 배지 */}
       <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-gray-100">
         <ImageWithFallback
@@ -63,6 +72,11 @@ export default function BrochureCard({
         <div className="absolute bottom-2 left-2 bg-black/60 text-white text-xs px-2 py-1 rounded-md backdrop-blur-sm">
           {region}
         </div>
+        {status === 'inactive' && (
+          <div className="absolute bottom-2 right-2 bg-gray-600 text-white text-xs px-2 py-1 rounded-md font-medium backdrop-blur-sm">
+            현재 예약 불가
+          </div>
+        )}
         
         {/* 하트(위시리스트) 버튼 */}
         <button 

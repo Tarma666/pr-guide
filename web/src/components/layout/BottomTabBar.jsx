@@ -16,7 +16,6 @@ export default function BottomTabBar() {
 
   // 활성화 조건
   const isExplore = pathname === '/' || pathname.startsWith('/explore');
-  const isWishlists = pathname.startsWith('/wishlists');
   const isChats = pathname.startsWith('/chats');
   const isBookings = pathname.startsWith('/bookings');
   const isBrochures = pathname.startsWith('/guide/brochures');
@@ -29,7 +28,7 @@ export default function BottomTabBar() {
       { id: 'explore', label: t('common.explore') || '탐색', icon: Search, isActive: isExplore, path: '/explore' },
       { id: 'chats', label: t('common.chats') || '채팅', icon: MessageCircle, isActive: isChats, path: '/chats' },
       { id: 'bookings', label: t('common.bookings') || '예약', icon: Calendar, isActive: isBookings, path: '/bookings' },
-      { id: 'brochures', label: '브로셔 관리', icon: FileText, isActive: isBrochures, path: '/guide/brochures' },
+      { id: 'brochures', label: '활동/관리', icon: FileText, isActive: isBrochures, path: '/guide/brochures' },
       { id: 'profile', label: t('common.profile') || '프로필', icon: User, isActive: isProfile, path: '/profile' }
     ] : [
       { id: 'explore', label: t('common.explore') || '탐색', icon: Search, isActive: isExplore, path: '/explore' },

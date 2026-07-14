@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X } from 'lucide-react';
 import useScrollLock from '../../../hooks/useScrollLock';
 import { usePlanStore } from '../../../stores/usePlanStore';
+import { useUiStore } from '../../../stores/uiStore';
 
 export default function PlanApplicationSheet({
   isOpen,
@@ -14,7 +15,8 @@ export default function PlanApplicationSheet({
   const [isAnimating, setIsAnimating] = useState(false);
   useScrollLock(isOpen);
 
-  const { applyToPlan } = usePlanStore();
+  const { applyToPlan, withdrawApplication } = usePlanStore();
+  const { openModal } = useUiStore();
 
   const [price, setPrice] = useState('');
   const [scheduleProposal, setScheduleProposal] = useState('');
@@ -133,13 +135,33 @@ export default function PlanApplicationSheet({
         </div>
 
         {/* Footer Area */}
-        <div className="p-5 border-t border-gray-100 bg-white shrink-0 lg:rounded-b-2xl">
+        <div className="p-5 border-t border-gray-100 bg-white shrink-0 lg:rounded-b-2xl flex flex-col gap-3">
           <button
             onClick={handleSubmit}
             className="w-full py-3.5 text-base font-semibold rounded-xl transition-colors bg-[#F5A623] text-white hover:bg-[#E08C10]"
           >
             {existingApplication ? '수정 완료' : '지원하기'}
           </button>
+          
+          {existingApplication && existingApplication.status !== 'chat_started' && (
+            <button
+              onClick={() => {
+                openModal('confirm', {
+                  title: '지원을 철회하시겠습니까?',
+                  content: '철회 후에는 되돌릴 수 없습니다.',
+                  confirmLabel: '철회하기',
+                  cancelLabel: '취소',
+                  onConfirm: () => {
+                    withdrawApplication(planId, existingApplication.id);
+                    onClose();
+                  }
+                });
+              }}
+              className="w-full py-3.5 text-base font-semibold rounded-xl transition-colors bg-white border border-red-300 text-red-600 hover:bg-red-50"
+            >
+              지원 철회하기
+            </button>
+          )}
         </div>
       </div>
     </>

@@ -7,6 +7,7 @@ import DayTimeline from '../../components/features/booking/DayTimeline';
 import { useAuthStore } from '../../stores/authStore';
 import ReviewWriteSheet from '../../components/features/review/ReviewWriteSheet';
 import CompleteBookingModal from '../../components/features/booking/CompleteBookingModal';
+import CancelBookingModal from '../../components/features/booking/CancelBookingModal';
 import { getTripProgress } from '../../utils/tripProgress';
 import { getBookingDetail } from '../../mocks/bookingsData';
 import ImageWithFallback from '../../components/common/ImageWithFallback';
@@ -19,6 +20,7 @@ export default function BookingDetailPage() {
   const [selectedDay, setSelectedDay] = useState(1);
   const [isReviewSheetOpen, setIsReviewSheetOpen] = useState(false);
   const [isCompleteModalOpen, setIsCompleteModalOpen] = useState(false);
+  const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
   const [, setForceRender] = useState(false);
 
   const booking = getBookingDetail(id);
@@ -40,9 +42,19 @@ export default function BookingDetailPage() {
     }
   };
 
+  const handleCancelConfirm = (data) => {
+    booking.status = 'cancelled';
+    setForceRender(prev => !prev);
+  };
+
   const currentItems = itinerary[selectedDay] || [];
 
   const startDate = new Date(booking.startDate);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const startDayOnly = new Date(booking.startDate);
+  startDayOnly.setHours(0, 0, 0, 0);
+  const isCancellable = startDayOnly > today;
   const selectedDateObj = new Date(startDate);
   selectedDateObj.setDate(selectedDateObj.getDate() + (selectedDay - 1));
   const selectedDateLabel = String(selectedDateObj.getMonth() + 1).padStart(2, '0') + '/' + String(selectedDateObj.getDate()).padStart(2, '0');
@@ -106,10 +118,32 @@ export default function BookingDetailPage() {
           )}
           <button 
             onClick={handleGoToChat}
-            className="w-full py-2.5 rounded-lg text-sm font-semibold text-white bg-[#F5A623] hover:bg-orange-500 transition-colors"
+            className="w-full py-2.5 rounded-lg text-sm font-semibold text-white bg-[#F5A623] hover:bg-orange-500 transition-colors mb-2"
           >
             {t('booking.goToChat', '채팅방 바로가기')}
           </button>
+
+          {booking.status === 'confirmed' && (
+            <div className="relative group w-full mb-3">
+              <button 
+                onClick={() => isCancellable && setIsCancelModalOpen(true)}
+                disabled={!isCancellable}
+                className={`w-full py-2.5 rounded-lg text-sm font-semibold transition-colors ${
+                  isCancellable 
+                    ? 'text-red-600 bg-red-50 border border-red-200 hover:bg-red-100' 
+                    : 'text-gray-400 bg-gray-50 border border-gray-200 cursor-not-allowed'
+                }`}
+              >
+                예약 취소
+              </button>
+              {!isCancellable && (
+                <div className="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 hidden group-hover:block w-max bg-gray-800 text-white text-xs py-1.5 px-3 rounded shadow-lg z-20 pointer-events-none">
+                  여행 당일에는 취소할 수 없어요
+                  <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-gray-800"></div>
+                </div>
+              )}
+            </div>
+          )}
 
           {role === 'guide' && booking.status === 'confirmed' && progress.status === 'past' && (
             <div className="mt-3">
@@ -195,6 +229,14 @@ export default function BookingDetailPage() {
           
           // chats.status는 변경하지 않음
         }} 
+      />
+
+      <CancelBookingModal
+        isOpen={isCancelModalOpen}
+        onClose={() => setIsCancelModalOpen(false)}
+        booking={booking}
+        role={role}
+        onCancelConfirm={handleCancelConfirm}
       />
     </div>
   );

@@ -32,6 +32,28 @@ export default function ScheduleProposalSheet({
   const [partySize, setPartySize] = useState(1);
   const [itinerary, setItinerary] = useState({ 1: [{ time: '', title: '', note: '' }] });
   const [guideComment, setGuideComment] = useState('');
+  const [totalPrice, setTotalPrice] = useState('');
+  const [isPriceManuallyEdited, setIsPriceManuallyEdited] = useState(false);
+
+  const currentUnitPrice = mode === 'online' ? (onlinePrice || 0) : (offlinePrice || 0);
+
+  const getDays = () => {
+    if (!startDate) return 0;
+    const end = endDate || startDate;
+    const diffTime = Math.abs(new Date(end) - new Date(startDate));
+    return Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
+  };
+
+  useEffect(() => {
+    if (!isPriceManuallyEdited) {
+      const days = getDays();
+      if (days > 0 && currentUnitPrice > 0) {
+        setTotalPrice(String(currentUnitPrice * days));
+      } else {
+        setTotalPrice('');
+      }
+    }
+  }, [startDate, endDate, mode, currentUnitPrice, isPriceManuallyEdited]);
 
   const [shouldRender, setShouldRender] = useState(isOpen);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -47,6 +69,8 @@ export default function ScheduleProposalSheet({
       setPartySize(1);
       setItinerary({ 1: [{ time: '', title: '', note: '' }] });
       setGuideComment('');
+      setTotalPrice('');
+      setIsPriceManuallyEdited(false);
     } else {
       setIsAnimating(false);
     }
@@ -81,7 +105,7 @@ export default function ScheduleProposalSheet({
       partySize,
       request: guideComment.trim() || null,
       itinerary,
-      price: mode === 'online' ? (onlinePrice || 0) : (offlinePrice || 0),
+      price: Number(totalPrice) || 0,
       status: 'proposed',
     };
 
@@ -181,6 +205,26 @@ export default function ScheduleProposalSheet({
                   <Plus className="w-4 h-4" />
                 </button>
               </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">제안 금액 (여행 전체 기간 총액)</label>
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 font-medium">₩</span>
+                <input 
+                  type="number"
+                  value={totalPrice}
+                  onChange={(e) => {
+                    setTotalPrice(e.target.value);
+                    setIsPriceManuallyEdited(true);
+                  }}
+                  className="w-full pl-8 pr-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:border-[#F5A623] focus:ring-1 focus:ring-[#F5A623] bg-white font-medium [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                  placeholder="0"
+                />
+              </div>
+              <p className="text-xs text-gray-500 mt-1.5">
+                여행 전체 기간에 대한 총 금액이에요. 자유롭게 수정하실 수 있어요.
+              </p>
             </div>
 
             {initialRequest && (

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuthStore } from '../../stores/authStore';
 import { useChatStore } from '../../stores/chatStore';
+import { useUiStore } from '../../stores/uiStore';
 import { ChevronLeft, Send, Plus, Image as ImageIcon, ClipboardList, MessageSquare } from 'lucide-react';
 import ImageWithFallback from '../../components/common/ImageWithFallback';
 
@@ -322,6 +323,41 @@ const DUMMY_ROOMS = {
         isRead: true,
       }
     ]
+  },
+  6010: {
+    id: 6010,
+    brochureId: 601,
+    brochureThumbnail: '/images/busan.png',
+    brochureTitle: '테스트 C (100% 환불)',
+    guideName: 'Alex',
+    guideProfileImage: 'https://via.placeholder.com/32',
+    status: 'inquiring',
+    messages: [
+      {
+        id: 1,
+        senderId: 99,
+        content: '채팅이 시작되었습니다.',
+        contentType: 'system',
+        createdAt: '2026-07-01T10:00:00',
+        isRead: true,
+      },
+      {
+        id: 2,
+        senderId: 99,
+        content: '예약이 확정되었습니다.',
+        contentType: 'system',
+        createdAt: '2026-07-02T10:00:00',
+        isRead: true,
+      },
+      {
+        id: 3,
+        senderId: 99,
+        content: '예약이 취소되었습니다 (환불 예정액: ₩300,000, 100%)',
+        contentType: 'system',
+        createdAt: '2026-07-14T10:00:00',
+        isRead: true,
+      }
+    ]
   }
 };
 
@@ -334,6 +370,7 @@ export default function ChatRoomPage(props) {
 
   // Stores
   const { user, role } = useAuthStore();
+  const { openModal } = useUiStore();
   const currentUserId = user?.id || 1; // dummy current user
   const isTraveler = role === 'traveler';
 
@@ -431,14 +468,21 @@ export default function ChatRoomPage(props) {
 
   const handleAcceptAgreement = (msgId) => {
     setMessages(prev => prev.map(msg => 
-      msg.id === msgId ? { ...msg, bookingData: { ...msg.bookingData, status: 'accepted' } } : msg
+      msg.id === msgId ? { ...msg, bookingData: { ...msg.bookingData, status: 'pending_payment' } } : msg
+    ));
+    setRoomInfo(prev => ({ ...prev, status: 'pending_payment' }));
+  };
+
+  const handlePaymentComplete = (msgId) => {
+    setMessages(prev => prev.map(msg => 
+      msg.id === msgId ? { ...msg, bookingData: { ...msg.bookingData, status: 'confirmed', paid_at: new Date().toISOString() } } : msg
     ));
     setMessages(prev => [
       ...prev,
       {
         id: `msg-system-${Date.now()}`,
         contentType: 'system',
-        content: '일정이 확정되었습니다.',
+        content: '결제가 완료되어 예약이 확정되었습니다.',
         createdAt: new Date().toISOString(),
       }
     ]);
@@ -553,6 +597,10 @@ export default function ChatRoomPage(props) {
                   <span className="px-2 py-1 text-xs font-medium text-gray-600 bg-gray-100 rounded-full">
                     문의중
                   </span>
+                ) : roomInfo.status === 'pending_payment' ? (
+                  <span className="px-2 py-1 text-xs font-medium text-[#F5A623] bg-[#FFF4E0] rounded-full">
+                    {isTraveler ? '결제 대기중' : '여행자 결제 대기중'}
+                  </span>
                 ) : (
                   <span className="px-2 py-1 text-xs font-medium text-[#B86E0A] bg-[#FFF4E0] rounded-full">
                     확정
@@ -628,6 +676,7 @@ export default function ChatRoomPage(props) {
                         isSender={msg.senderId === currentUserId}
                         onAccept={() => handleAcceptAgreement(msg.id)}
                         onReject={() => handleRejectAgreement(msg.id)}
+                        onPaymentComplete={() => handlePaymentComplete(msg.id)}
                       />
                       <span className="text-[11px] text-gray-400 mt-2">
                         {formatTime(msg.createdAt)}
@@ -768,7 +817,14 @@ export default function ChatRoomPage(props) {
         {roomInfo.status === 'inquiring' && isTraveler && (
           <div className="px-4 lg:px-0 pb-4">
             <button 
-              onClick={() => setIsBookingSheetOpen(true)}
+              onClick={() => {
+                const openSheet = () => setIsBookingSheetOpen(true);
+                if (user && !user.isPhoneVerified && !useAuthStore.getState().isPhoneVerified) {
+                  openModal('phoneVerification', { onVerified: openSheet });
+                } else {
+                  openSheet();
+                }
+              }}
               className="w-full py-3 text-sm font-semibold text-white bg-[#F5A623] rounded-xl hover:bg-[#E08C10] transition-colors"
             >
               예약 신청하기

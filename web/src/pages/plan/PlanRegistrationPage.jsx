@@ -1,10 +1,12 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useAuthStore } from '@/stores/authStore';
 import { usePlanStore } from '@/stores/usePlanStore';
-import DatePicker from 'react-datepicker';
-import 'react-datepicker/dist/react-datepicker.css';
-import { Minus, Plus } from 'lucide-react';
+import CalendarRangePicker from '@/components/common/CalendarRangePicker';
+import { Minus, Plus, Calendar as CalendarIcon, ChevronDown } from 'lucide-react';
+import { BROCHURE_THEMES } from '@/constants/themes';
+
+const LANGUAGES = ['한국어', '일본어', '영어', '중국어', '태국어', '베트남어', '필리핀어'];
 
 const REGIONS = [
   { name: '서울', sub: '서울특별시' },
@@ -20,9 +22,12 @@ const REGIONS = [
 ];
 
 export default function PlanRegistrationPage() {
+  const { id } = useParams();
+  const isEditMode = !!id;
+
   const navigate = useNavigate();
   const { isLoggedIn, user } = useAuthStore();
-  const { createPlan } = usePlanStore();
+  const { createPlan, updatePlan, plans } = usePlanStore();
 
   const [region, setRegion] = useState('');
   const [dateRange, setDateRange] = useState([null, null]);
@@ -30,13 +35,97 @@ export default function PlanRegistrationPage() {
   const [headcount, setHeadcount] = useState(1);
   const [budgetMin, setBudgetMin] = useState('');
   const [budgetMax, setBudgetMax] = useState('');
+  const [languages, setLanguages] = useState([]);
+  const [themes, setThemes] = useState([]);
   const [content, setContent] = useState('');
+
+  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+  const [isLanguageOpen, setIsLanguageOpen] = useState(false);
+
+  const handleToggleLanguage = (lang) => {
+    setLanguages((prev) =>
+      prev.includes(lang) ? prev.filter((l) => l !== lang) : [...prev, lang]
+    );
+  };
+
+  const handleToggleTheme = (theme) => {
+    setThemes((prev) =>
+      prev.includes(theme) ? prev.filter((t) => t !== theme) : [...prev, theme]
+    );
+  };
+  const calendarRef = useRef(null);
+  const languageRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (calendarRef.current && !calendarRef.current.contains(e.target)) {
+        setIsCalendarOpen(false);
+      }
+      if (languageRef.current && !languageRef.current.contains(e.target)) {
+        setIsLanguageOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const handleDateChange = ({ startDate: start, endDate: end }) => {
+    setDateRange([start, end]);
+    if (start && end) {
+      setIsCalendarOpen(false);
+    }
+  };
+
+  const formatDate = (date) => {
+    if (!date) return '';
+    const d = new Date(date);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  };
+
+  const handleCalendarToggle = () => {
+    setIsCalendarOpen(!isCalendarOpen);
+  };
 
   useEffect(() => {
     if (!isLoggedIn) {
       navigate('/auth/login', { replace: true });
     }
   }, [isLoggedIn, navigate]);
+
+  useEffect(() => {
+    if (isEditMode && plans.length > 0) {
+      const plan = plans.find(p => p.id === parseInt(id, 10));
+      if (!plan) {
+        alert('존재하지 않는 플랜입니다.');
+        navigate('/plans', { replace: true });
+        return;
+      }
+      if (plan.travelerId !== user?.id) {
+        alert('본인의 플랜만 수정할 수 있습니다.');
+        navigate('/plans', { replace: true });
+        return;
+      }
+      
+      const hasActiveApplications = plan.applications?.some(a => ['applied', 'chat_started'].includes(a.status));
+      if (hasActiveApplications) {
+        alert('지원자가 있어 수정할 수 없어요.');
+        navigate(`/plans/${id}`, { replace: true });
+        return;
+      }
+
+      setRegion(plan.region || '');
+      setDateRange([plan.dateStart ? new Date(plan.dateStart) : null, plan.dateEnd ? new Date(plan.dateEnd) : null]);
+      setHeadcount(plan.headcount || 1);
+      setBudgetMin(plan.budgetMin || '');
+      setBudgetMax(plan.budgetMax || '');
+      setLanguages(plan.languages || []);
+      setThemes(plan.themes || []);
+      setContent(plan.content || '');
+    }
+  }, [id, isEditMode, plans, user, navigate]);
 
   if (!isLoggedIn) return null;
 
@@ -45,28 +134,44 @@ export default function PlanRegistrationPage() {
       alert('모든 필드를 입력해주세요.');
       return;
     }
-    
-    // 더미 유저일 경우 101 번호를 유지하여 리스트에서 확인할 수 있게 함
-    const travelerId = user?.id === 1 ? 101 : (user?.id || Date.now());
+    if (isEditMode) {
+      updatePlan(parseInt(id, 10), {
+        region,
+        dateStart: startDate.toISOString().split('T')[0],
+        dateEnd: endDate.toISOString().split('T')[0],
+        headcount,
+        budgetMin: parseInt(budgetMin, 10),
+        budgetMax: parseInt(budgetMax, 10),
+        languages,
+        themes,
+        content
+      });
+      navigate(`/plans/${id}`, { replace: true });
+    } else {
+      // 더미 유저일 경우 101 번호를 유지하여 리스트에서 확인할 수 있게 함
+      const travelerId = user?.id === 1 ? 101 : (user?.id || Date.now());
 
-    createPlan({
-      travelerId,
-      travelerName: user?.name || '여행자',
-      region,
-      dateStart: startDate.toISOString().split('T')[0],
-      dateEnd: endDate.toISOString().split('T')[0],
-      headcount,
-      budgetMin: parseInt(budgetMin, 10),
-      budgetMax: parseInt(budgetMax, 10),
-      content
-    });
-    
-    navigate('/plans');
+      createPlan({
+        travelerId,
+        travelerName: user?.name || '여행자',
+        region,
+        dateStart: startDate.toISOString().split('T')[0],
+        dateEnd: endDate.toISOString().split('T')[0],
+        headcount,
+        budgetMin: parseInt(budgetMin, 10),
+        budgetMax: parseInt(budgetMax, 10),
+        languages,
+        themes,
+        content
+      });
+      
+      navigate('/plans');
+    }
   };
 
   return (
     <div className="w-full max-w-[800px] mx-auto p-4 lg:p-8 pb-32 min-h-[500px]">
-      <h1 className="text-2xl font-bold text-gray-900 mb-8">플랜 등록</h1>
+      <h1 className="text-2xl font-bold text-gray-900 mb-8">{isEditMode ? '플랜 수정' : '플랜 등록'}</h1>
       
       <div className="flex flex-col gap-8 bg-white p-6 rounded-2xl border border-gray-200">
         {/* 지역 */}
@@ -89,19 +194,34 @@ export default function PlanRegistrationPage() {
 
         {/* 날짜 */}
         <section>
-          <h2 className="font-semibold text-gray-800 mb-3">날짜</h2>
-          <div className="border border-gray-300 rounded-lg p-1 bg-white">
-            <DatePicker
-              selectsRange={true}
-              startDate={startDate}
-              endDate={endDate}
-              onChange={(update) => setDateRange(update)}
-              isClearable={true}
-              placeholderText="여행 시작일과 종료일을 선택하세요"
-              className="w-full px-3 py-2 focus:outline-none bg-transparent"
-              dateFormat="yyyy.MM.dd"
-              minDate={new Date()}
-            />
+          <h2 className="font-semibold text-gray-800 mb-3 flex items-center gap-2">
+            <CalendarIcon className="w-4 h-4 text-gray-500" />
+            날짜
+          </h2>
+          <div className="relative" ref={calendarRef}>
+            <div 
+              onClick={handleCalendarToggle}
+              className="border border-gray-300 rounded-lg px-4 py-3 bg-white cursor-pointer hover:border-[#F5A623] transition-colors"
+            >
+              {startDate ? (
+                <span className="text-gray-900 font-medium">
+                  {formatDate(startDate)} ~ {endDate ? formatDate(endDate) : ''}
+                </span>
+              ) : (
+                <span className="text-gray-400">여행 시작일과 종료일을 선택하세요</span>
+              )}
+            </div>
+            
+            {isCalendarOpen && (
+              <div className="absolute left-0 top-[calc(100%+8px)] w-full z-50">
+                <CalendarRangePicker
+                  startDate={startDate}
+                  endDate={endDate}
+                  onChange={handleDateChange}
+                  minDate={new Date()}
+                />
+              </div>
+            )}
           </div>
         </section>
 
@@ -125,6 +245,82 @@ export default function PlanRegistrationPage() {
           </div>
         </section>
 
+        {/* 언어 */}
+        <section>
+          <h2 className="font-semibold text-gray-800 mb-3">언어</h2>
+          <div className="relative" ref={languageRef}>
+            <div 
+              onClick={() => setIsLanguageOpen(!isLanguageOpen)}
+              className="border border-gray-300 rounded-lg px-4 py-3 bg-white cursor-pointer hover:border-[#F5A623] transition-colors flex items-center justify-between"
+            >
+              {languages.length > 0 ? (
+                <span className="text-gray-900 font-medium">
+                  {languages.join(', ')}
+                </span>
+              ) : (
+                <span className="text-gray-400">언어 선택 (선택사항)</span>
+              )}
+              <ChevronDown className="w-4 h-4 text-gray-500" />
+            </div>
+            
+            {isLanguageOpen && (
+              <div className="absolute left-0 top-[calc(100%+8px)] w-full z-50 bg-white border border-gray-200 rounded-xl shadow-lg p-4 max-h-60 overflow-y-auto">
+                <div className="flex flex-col gap-2.5">
+                  {LANGUAGES.map((lang) => {
+                    const isSelected = languages.includes(lang);
+                    return (
+                      <label key={lang} className="flex items-center gap-3 cursor-pointer hover:bg-gray-50 p-1.5 rounded transition-colors">
+                        <input
+                          type="checkbox"
+                          checked={isSelected}
+                          onChange={() => handleToggleLanguage(lang)}
+                          className="w-4 h-4 text-[#F5A623] border-gray-300 rounded focus:ring-[#F5A623] cursor-pointer"
+                        />
+                        <span className="text-sm font-medium text-gray-700 select-none">{lang}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* 테마 */}
+        <section>
+          <h2 className="font-semibold text-gray-800 mb-3">테마</h2>
+          <div className="flex flex-wrap gap-2">
+            {BROCHURE_THEMES.map((theme) => {
+              const isSelected = themes.includes(theme);
+              return (
+                <button
+                  key={theme}
+                  type="button"
+                  onClick={() => handleToggleTheme(theme)}
+                  className={`px-4 py-2 rounded-full text-sm font-semibold transition-colors border ${
+                    isSelected
+                      ? 'bg-[#F5A623] text-white border-[#F5A623]'
+                      : 'bg-white text-gray-600 border-gray-300 hover:border-[#F5A623] hover:text-[#F5A623]'
+                  }`}
+                >
+                  {theme}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* 요청 내용 */}
+        <section>
+          <h2 className="font-semibold text-gray-800 mb-3">요청 내용</h2>
+          <textarea 
+            value={content}
+            onChange={(e) => setContent(e.target.value)}
+            placeholder="예: 2~3일 일정, 로컬 맛집 위주로 다니고 싶어요. 영어 가능하신 가이드분이면 좋겠습니다."
+            className="w-full border border-gray-300 rounded-lg px-4 py-3 h-32 resize-none focus:outline-none focus:border-[#F5A623]"
+          />
+        </section>
+
         {/* 예산 */}
         <section>
           <h2 className="font-semibold text-gray-800 mb-3">예산 (원)</h2>
@@ -146,23 +342,12 @@ export default function PlanRegistrationPage() {
             />
           </div>
         </section>
-
-        {/* 요청 내용 */}
-        <section>
-          <h2 className="font-semibold text-gray-800 mb-3">요청 내용</h2>
-          <textarea 
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            placeholder="예: 2~3일 일정, 로컬 맛집 위주로 다니고 싶어요. 영어 가능하신 가이드분이면 좋겠습니다."
-            className="w-full border border-gray-300 rounded-lg px-4 py-3 h-32 resize-none focus:outline-none focus:border-[#F5A623]"
-          />
-        </section>
         
         <button 
           onClick={handleSubmit}
           className="w-full bg-[#F5A623] text-white font-bold py-4 rounded-xl mt-4 hover:opacity-90 transition-opacity"
         >
-          플랜 등록하기
+          {isEditMode ? '수정 완료' : '플랜 등록하기'}
         </button>
       </div>
     </div>
