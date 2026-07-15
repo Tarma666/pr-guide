@@ -420,7 +420,7 @@ export default function SearchBar({ isScrolled, onExpandedChange }) {
               className="relative z-30 bg-[#F5A623] hover:bg-[#E08C10] transition-colors text-white rounded-full p-3.5 flex items-center justify-center gap-2 shrink-0"
               onClick={(e) => {
                 e.stopPropagation();
-                applyFilters(selectedRegion, selectedDuration, selectedMode, selectedLanguage);
+                applyFilters(regionKeyword, selectedDuration, selectedMode, selectedLanguage);
                 setIsExpanded(false);
                 setActiveField(null);
               }}
@@ -488,7 +488,7 @@ export default function SearchBar({ isScrolled, onExpandedChange }) {
             </button>
             <button 
               onClick={() => {
-                applyFilters(selectedRegion, selectedDuration, selectedMode, selectedLanguage);
+                applyFilters(regionKeyword, selectedDuration, selectedMode, selectedLanguage);
                 setIsMobileModalOpen(false);
               }} 
               className="bg-[#F5A623] hover:bg-[#E08C10] transition-colors text-white px-8 py-3.5 rounded-xl font-bold flex items-center gap-2 shadow-sm"

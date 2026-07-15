@@ -32,6 +32,8 @@ export default function PlanDetailPage() {
   const isOwner = plan && plan.travelerId === user?.id;
   if (!isLoggedIn || !plan || !isOwner) return null;
 
+  const validApplications = plan.applications?.filter(app => app.status !== 'withdrawn') || [];
+
   const getStatusBadge = (status) => {
     if (status === 'open') return <span className="px-3 py-1 bg-green-100 text-green-700 text-sm rounded-full font-medium">진행중</span>;
     return <span className="px-3 py-1 bg-gray-200 text-gray-700 text-sm rounded-full font-medium">마감됨</span>;
@@ -51,10 +53,7 @@ export default function PlanDetailPage() {
 
   const handleChat = (app) => {
     const executeChat = () => {
-      startChatWithApplicant(plan.id, app.id);
-      console.log(`[PlanDetailPage] startChatWithApplicant called: planId=${plan.id}, appId=${app.id}`);
-      alert('채팅 기능은 준비 중입니다. (콘솔 확인)');
-      // navigate(`/chats/${app.chatId || 'new'}`); // TODO
+      startChatWithApplicant(plan.id, app.id, navigate);
     };
 
     if (user && !isPhoneVerified) {
@@ -133,16 +132,16 @@ export default function PlanDetailPage() {
       <section>
         <div className="flex items-center gap-2 mb-6">
           <h2 className="text-xl font-bold text-gray-900">지원자 목록</h2>
-          <span className="bg-[#F5A623] text-white px-2.5 py-0.5 rounded-full text-sm font-bold">{plan.applications.length}</span>
+          <span className="bg-[#F5A623] text-white px-2.5 py-0.5 rounded-full text-sm font-bold">{validApplications.length}</span>
         </div>
 
-        {plan.applications.length === 0 ? (
+        {validApplications.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 text-center border rounded-xl border-dashed border-gray-300 bg-white">
             <p className="text-gray-500 font-medium">아직 지원자가 없어요</p>
           </div>
         ) : (
           <div className="flex flex-col gap-5 mt-4">
-            {plan.applications.map(app => (
+            {validApplications.map(app => (
               <div key={app.id} className="border border-gray-200 rounded-2xl p-5 lg:p-6 bg-white flex flex-col lg:flex-row gap-4 lg:gap-6 items-stretch hover:shadow-sm transition-shadow">
                 
                 {/* 왼쪽 영역: lg에서는 프로필+버튼이 세로 배치, 모바일에서는 가로로 양끝 배치 */}

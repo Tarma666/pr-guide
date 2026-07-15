@@ -78,7 +78,7 @@ const DUMMY_DATA_999 = {
 
 const RECOMMENDED_BROCHURES = [
   {
-    id: 101,
+    id: 1,
     thumbnail: 'https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?q=80&w=600&auto=format&fit=crop',
     profileImage: 'https://i.pravatar.cc/150?u=4',
     guideName: '정가이드',

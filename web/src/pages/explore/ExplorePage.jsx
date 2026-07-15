@@ -60,7 +60,7 @@ export default function ExplorePage() {
 
   const filteredItems = items.filter(item => {
     // 1. Region filter
-    if (appliedRegion && !item.region.includes(appliedRegion)) return false;
+    if (appliedRegion && !(item.region.includes(appliedRegion) || appliedRegion.includes(item.region))) return false;
 
     // 2. Days filter
     if (appliedDays) {

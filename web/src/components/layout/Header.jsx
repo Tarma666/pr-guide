@@ -93,7 +93,7 @@ export default function Header({ showSearch = true, title = '나란이', isScrol
                 <button
                   onClick={() => {
                     setRole('traveler');
-                    setUser({ id: 1, name: '여행자', email: 'test@narani.com', profileImage: 'https://via.placeholder.com/32' });
+                    setUser({ id: 1, name: '여행자1', email: 'test@narani.com', profileImage: 'https://via.placeholder.com/32' });
                     navigate('/');
                   }}
                   className={`px-3 py-1.5 text-xs font-bold rounded-full transition-colors ${
@@ -223,7 +223,7 @@ export default function Header({ showSearch = true, title = '나란이', isScrol
                 <button
                   onClick={() => {
                     setRole('traveler');
-                    setUser({ id: 1, name: '여행자', email: 'test@narani.com', profileImage: 'https://via.placeholder.com/32' });
+                    setUser({ id: 1, name: '여행자1', email: 'test@narani.com', profileImage: 'https://via.placeholder.com/32' });
                     navigate('/');
                   }}
                   className={`px-3 py-1.5 text-[11px] font-bold rounded-full transition-colors ${

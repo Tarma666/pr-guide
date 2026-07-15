@@ -59,7 +59,7 @@ export default function AuthModal() {
   const handleSampleLogin = () => {
     setUser({
       id: 1,
-      name: '나란이 테스터',
+      name: '여행자1',
       email: 'test@narani.com',
       profileImage: 'https://via.placeholder.com/32'
     });

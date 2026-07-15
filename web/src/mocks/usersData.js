@@ -1,6 +1,6 @@
 export const DUMMY_TRAVELERS = [
   {
-    id: 101,
+    id: 1,
     name: '다나카 유이',
     role: 'traveler',
     profileImage: 'https://i.pravatar.cc/150?u=101',
