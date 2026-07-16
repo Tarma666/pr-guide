@@ -248,7 +248,7 @@ export const DUMMY_PLANS = [
     applications: [
       {
         id: 101,
-        guideId: 5,
+        guideId: 2,
         guideName: '김타르마',
         guideProfileImage: 'https://via.placeholder.com/40',
         price: 150000,
@@ -280,7 +280,7 @@ export const DUMMY_PLANS = [
     applications: [
       {
         id: 102,
-        guideId: 5,
+        guideId: 2,
         guideName: '김타르마',
         guideProfileImage: 'https://via.placeholder.com/40',
         price: 200000,
@@ -312,7 +312,7 @@ export const DUMMY_PLANS = [
     applications: [
       {
         id: 103,
-        guideId: 5,
+        guideId: 2,
         guideName: '김타르마',
         guideProfileImage: 'https://via.placeholder.com/40',
         price: 250000,

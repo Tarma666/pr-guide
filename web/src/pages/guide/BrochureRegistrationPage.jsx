@@ -163,6 +163,12 @@ export default function BrochureRegistrationPage() {
   const [themeInput, setThemeInput] = useState('');
   const fileInputRef = useRef(null);
   
+  // AI 번역 프로토타입 상태
+  const [savedTranslations, setSavedTranslations] = useState({});
+  const [isAiTranslationOn, setIsAiTranslationOn] = useState(false);
+  const [selectedTargetLang, setSelectedTargetLang] = useState('');
+  const [useOriginalText, setUseOriginalText] = useState(true);
+  
   const sectionRefs = {
     1: useRef(null),
     2: useRef(null),
@@ -367,10 +373,25 @@ export default function BrochureRegistrationPage() {
   };
 
   const handleSubmit = () => {
+    let finalLanguage = '한국어';
+    let finalContent = formData.content;
+
+    if (isAiTranslationOn && selectedTargetLang && !useOriginalText) {
+      finalLanguage = selectedTargetLang;
+      finalContent = savedTranslations[selectedTargetLang] || '';
+    }
+
+    const payload = {
+      ...formData,
+      content: finalContent
+    };
+
+    console.log({ action: 'submit_brochure_prototype', finalLanguage, finalContent });
+
     if (isEditMode) {
-      console.log(`PUT /api/brochures/${id}`, formData);
+      console.log(`PUT /api/brochures/${id}`, payload);
     } else {
-      console.log('POST /api/brochures', formData);
+      console.log('POST /api/brochures', payload);
     }
     navigate('/guide/brochures');
   };
@@ -518,13 +539,115 @@ export default function BrochureRegistrationPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-1.5">소개 내용 <span className="text-red-500">*</span></label>
-                <textarea 
-                  value={formData.content}
-                  onChange={e => setFormData({ ...formData, content: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#F5A623] focus:ring-1 focus:ring-[#F5A623] min-h-[120px] resize-y"
-                  placeholder="투어에 대한 상세한 소개를 적어주세요."
-                />
+                <div className="flex items-center gap-4 mb-2">
+                  <label className="block text-sm font-semibold text-gray-700">소개 내용 <span className="text-red-500">*</span></label>
+                  
+                  <div className="flex items-center gap-2">
+                    <label className="relative inline-flex items-center cursor-pointer">
+                      <input 
+                        type="checkbox" 
+                        className="sr-only peer"
+                        checked={isAiTranslationOn}
+                        onChange={(e) => setIsAiTranslationOn(e.target.checked)}
+                      />
+                      <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#F5A623]"></div>
+                      <span className="ml-2 text-xs font-bold text-gray-600">AI 번역</span>
+                    </label>
+
+                    {isAiTranslationOn && (
+                      <select
+                        value={selectedTargetLang}
+                        onChange={(e) => {
+                          const lang = e.target.value;
+                          setSelectedTargetLang(lang);
+                          if (lang && !savedTranslations[lang]) {
+                            setSavedTranslations(prev => ({
+                              ...prev,
+                              [lang]: `[더미번역-${lang}] ${formData.content.slice(0, 20)}...`
+                            }));
+                          }
+                        }}
+                        className="text-xs px-2 py-1.5 border border-gray-300 rounded-lg focus:outline-none focus:border-[#F5A623] bg-white font-medium"
+                      >
+                        <option value="">번역할 언어 선택</option>
+                        {LANGUAGES.filter(l => l !== '한국어').map(lang => (
+                          <option key={lang} value={lang}>{lang}</option>
+                        ))}
+                      </select>
+                    )}
+                  </div>
+                </div>
+
+                {!isAiTranslationOn ? (
+                  <textarea 
+                    value={formData.content}
+                    onChange={e => setFormData({ ...formData, content: e.target.value })}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#F5A623] focus:ring-1 focus:ring-[#F5A623] min-h-[120px] resize-y"
+                    placeholder="투어에 대한 상세한 소개를 적어주세요."
+                  />
+                ) : !selectedTargetLang ? (
+                  <div className="w-full px-3 py-10 border border-gray-200 rounded-lg bg-gray-50 flex items-center justify-center text-sm font-medium text-gray-500">
+                    번역할 언어를 선택하세요
+                  </div>
+                ) : (
+                  <>
+                    <div className="flex flex-col md:flex-row gap-4">
+                      <div className="flex-1">
+                        <div className="text-xs font-semibold text-gray-500 mb-1.5">원본 (한국어)</div>
+                        <textarea 
+                          value={formData.content}
+                          onChange={e => {
+                            setFormData({ ...formData, content: e.target.value });
+                          }}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#F5A623] focus:ring-1 focus:ring-[#F5A623] min-h-[200px] resize-y"
+                          placeholder="투어에 대한 상세한 소개를 적어주세요."
+                        />
+                      </div>
+                      <div className="flex-1 flex flex-col">
+                        <div className="flex items-center justify-between mb-1.5">
+                          <div className="text-xs font-semibold text-[#F5A623]">번역 ({selectedTargetLang})</div>
+                        </div>
+                        <textarea 
+                          value={savedTranslations[selectedTargetLang] || ''}
+                          onChange={(e) => setSavedTranslations(prev => ({ ...prev, [selectedTargetLang]: e.target.value }))}
+                          className="w-full flex-1 px-3 py-2 border border-[#F5A623] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#F5A623] min-h-[200px] resize-y bg-[#FFF4E0]/10"
+                          placeholder="번역된 내용이 이곳에 표시됩니다."
+                        />
+                      </div>
+                    </div>
+                    
+                    {/* 최종 등록 언어 선택 라디오 */}
+                    <div className="mt-4 p-3 bg-gray-50 border border-gray-200 rounded-lg flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5">
+                      <span className="text-sm font-semibold text-gray-700">최종 등록 내용 선택:</span>
+                      <div className="flex items-center gap-4">
+                        <label className="flex items-center gap-1.5 cursor-pointer group">
+                          <input 
+                            type="radio"
+                            name="finalRegLang"
+                            checked={useOriginalText}
+                            onChange={() => setUseOriginalText(true)}
+                            className="w-4 h-4 text-[#F5A623] focus:ring-[#F5A623] border-gray-300"
+                          />
+                          <span className={`text-sm ${useOriginalText ? 'text-gray-900 font-medium' : 'text-gray-500 group-hover:text-gray-700'}`}>
+                            한국어로 등록
+                          </span>
+                        </label>
+                        <label className="flex items-center gap-1.5 cursor-pointer group">
+                          <input 
+                            type="radio"
+                            name="finalRegLang"
+                            checked={!useOriginalText}
+                            onChange={() => setUseOriginalText(false)}
+                            className="w-4 h-4 text-[#F5A623] focus:ring-[#F5A623] border-gray-300"
+                          />
+                          <span className={`text-sm ${!useOriginalText ? 'text-gray-900 font-medium' : 'text-gray-500 group-hover:text-gray-700'}`}>
+                            {selectedTargetLang}로 등록
+                          </span>
+                        </label>
+                      </div>
+                    </div>
+                  </>
+                )}
               </div>
 
               <div>

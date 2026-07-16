@@ -84,7 +84,7 @@ export default function GuidePlanBoard() {
             .filter(p => p.applications?.some(app => app.guideId === user?.id))
             .map(plan => {
               const myApp = plan.applications.find(app => app.guideId === user?.id);
-              const statusText = myApp.status === 'applied' ? '대기중' : myApp.status === 'chat_started' ? '채팅중' : myApp.status === 'withdrawn' ? '철회함' : myApp.status;
+              const statusText = myApp.status === 'applied' ? '대기중' : myApp.status === 'chat_started' ? '채팅중' : myApp.status === 'withdrawn' ? '철회함' : myApp.status === 'rejected' ? '거절됨' : myApp.status;
               const isWithdrawn = myApp.status === 'withdrawn';
               return (
                 <div 
@@ -100,7 +100,7 @@ export default function GuidePlanBoard() {
                 >
                   <div className="flex justify-between items-start gap-2">
                     <h3 className="font-bold text-lg text-gray-900 truncate pr-2 flex-1">{plan.region}</h3>
-                    <span className={`px-2 py-1 text-xs rounded-full font-bold shrink-0 ${myApp.status === 'chat_started' ? 'bg-orange-100 text-orange-700' : myApp.status === 'withdrawn' ? 'bg-gray-100 text-gray-500' : 'bg-gray-100 text-gray-700'}`}>
+                    <span className={`px-2 py-1 text-xs rounded-full font-bold shrink-0 ${myApp.status === 'chat_started' ? 'bg-orange-100 text-orange-700' : myApp.status === 'rejected' ? 'bg-red-50 text-red-600' : myApp.status === 'withdrawn' ? 'bg-gray-100 text-gray-500' : 'bg-gray-100 text-gray-700'}`}>
                       {statusText}
                     </span>
                   </div>

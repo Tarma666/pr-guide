@@ -98,6 +98,18 @@ export default function PlanApplicationSheet({
         {/* Scrollable Content */}
         <div className="flex-1 overflow-y-auto px-5 py-6 space-y-6">
           
+          {existingApplication && existingApplication.status === 'rejected' && (
+            <div className="bg-amber-50 text-amber-800 p-4 rounded-xl text-sm font-medium leading-relaxed">
+              이전에 거절되었던 지원입니다. 다시 제출하면 '대기중' 상태로 전환되어 여행자가 다시 검토할 수 있습니다.
+            </div>
+          )}
+          
+          {existingApplication && existingApplication.status === 'withdrawn' && (
+            <div className="bg-amber-50 text-amber-800 p-4 rounded-xl text-sm font-medium leading-relaxed">
+              철회했던 지원입니다. 다시 제출하면 '대기중' 상태로 전환되어 여행자가 다시 검토할 수 있습니다.
+            </div>
+          )}
+
           {/* 가격 제안 */}
           <section>
             <h3 className="text-sm font-semibold text-gray-900 mb-2">총 제안 금액 (원)</h3>

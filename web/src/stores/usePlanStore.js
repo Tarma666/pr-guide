@@ -32,6 +32,12 @@ export const usePlanStore = create((set, get) => ({
   },
 
   applyToPlan: (planId, guideId, applicationData) => {
+    const plans = get().plans;
+    console.log('[진단] applyToPlan 호출', {
+      planId, guideId,
+      '기존 지원 건 존재 여부': plans.find(p => p.id === planId)?.applications.find(a => a.guideId === guideId) ? true : false,
+      '기존 status': plans.find(p => p.id === planId)?.applications.find(a => a.guideId === guideId)?.status,
+    });
     console.log('플랜 지원:', planId, guideId, applicationData);
     set((state) => ({
       plans: state.plans.map((plan) => {
