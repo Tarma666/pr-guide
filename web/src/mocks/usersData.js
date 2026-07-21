@@ -65,3 +65,50 @@ export const DUMMY_TRAVELERS = [
     ]
   }
 ];
+
+export const DUMMY_GUIDES = [
+  {
+    id: 201,
+    name: '가이드A',
+    role: 'guide',
+    licenses: [] // 무자격(none)
+  },
+  {
+    id: 202,
+    name: '가이드B',
+    role: 'guide',
+    licenses: [
+      { id: 1, userId: 202, licenseNumber: 'MOCK-EN-001', language: '영어', status: 'verified', verifiedAt: '2025-01-01T10:00:00Z' }
+    ] // verified
+  },
+  {
+    id: 203,
+    name: '가이드C',
+    role: 'guide',
+    licenses: [
+      { id: 2, userId: 203, licenseNumber: 'MOCK-ZH-001', language: '중국어', status: 'suspended', verifiedAt: '2024-05-01T10:00:00Z' }
+    ] // 정지
+  },
+  {
+    id: 204,
+    name: '가이드D',
+    role: 'guide',
+    licenses: [
+      { id: 3, userId: 204, licenseNumber: 'MOCK-EN-002', language: '영어', status: 'verified', verifiedAt: '2025-02-01T10:00:00Z' },
+      { id: 4, userId: 204, licenseNumber: 'MOCK-JA-001', language: '일본어', status: 'verified', verifiedAt: '2025-02-01T11:00:00Z' }
+    ] // 복수 언어
+  }
+];
+
+export const getUserById = (id) => {
+  const numId = Number(id);
+  const guide = DUMMY_GUIDES.find(g => g.id === numId);
+  if (guide) return guide;
+  return DUMMY_TRAVELERS.find(t => t.id === numId);
+};
+
+export const getUserByName = (name) => {
+  const guide = DUMMY_GUIDES.find(g => g.name === name);
+  if (guide) return guide;
+  return DUMMY_TRAVELERS.find(t => t.name === name);
+};

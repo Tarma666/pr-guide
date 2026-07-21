@@ -38,6 +38,7 @@ export default function PlanRegistrationPage() {
   const [languages, setLanguages] = useState([]);
   const [themes, setThemes] = useState([]);
   const [content, setContent] = useState('');
+  const [offlineRequested, setOfflineRequested] = useState(false);
 
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const [isLanguageOpen, setIsLanguageOpen] = useState(false);
@@ -124,6 +125,7 @@ export default function PlanRegistrationPage() {
       setLanguages(plan.languages || []);
       setThemes(plan.themes || []);
       setContent(plan.content || '');
+      setOfflineRequested(plan.offlineRequested || false);
     }
   }, [id, isEditMode, plans, user, navigate]);
 
@@ -144,7 +146,8 @@ export default function PlanRegistrationPage() {
         budgetMax: parseInt(budgetMax, 10),
         languages,
         themes,
-        content
+        content,
+        offlineRequested
       });
       navigate(`/plans/${id}`, { replace: true });
     } else {
@@ -162,7 +165,8 @@ export default function PlanRegistrationPage() {
         budgetMax: parseInt(budgetMax, 10),
         languages,
         themes,
-        content
+        content,
+        offlineRequested
       });
       
       navigate('/plans');
@@ -319,6 +323,22 @@ export default function PlanRegistrationPage() {
             placeholder="예: 2~3일 일정, 로컬 맛집 위주로 다니고 싶어요. 영어 가능하신 가이드분이면 좋겠습니다."
             className="w-full border border-gray-300 rounded-lg px-4 py-3 h-32 resize-none focus:outline-none focus:border-[#F5A623]"
           />
+        </section>
+
+        {/* 오프라인 대면 동행 원함 */}
+        <section>
+          <label className="flex items-center gap-3 cursor-pointer p-4 bg-gray-50 rounded-lg border border-gray-200 hover:bg-gray-100 transition-colors">
+            <input
+              type="checkbox"
+              checked={offlineRequested}
+              onChange={(e) => setOfflineRequested(e.target.checked)}
+              className="w-5 h-5 text-[#F5A623] border-gray-300 rounded focus:ring-[#F5A623] cursor-pointer"
+            />
+            <div className="flex flex-col">
+              <span className="font-semibold text-gray-800">오프라인 대면 동행 원함</span>
+              <span className="text-sm text-gray-500">현지에서 가이드를 직접 만나 안내를 받고 싶다면 체크해주세요.</span>
+            </div>
+          </label>
         </section>
 
         {/* 예산 */}

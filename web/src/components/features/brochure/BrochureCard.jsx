@@ -5,12 +5,14 @@ import { useNavigate } from 'react-router-dom';
 import { useUiStore } from '../../../stores/uiStore';
 import { useAuthStore } from '../../../stores/authStore';
 import ImageWithFallback from '../../common/ImageWithFallback';
+import GuideLicenseBadge from '../guide/GuideLicenseBadge';
 
 export default function BrochureCard({
   id = 1,
   thumbnail = 'https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?q=80&w=600&auto=format&fit=crop',
   profileImage = 'https://i.pravatar.cc/150?u=1',
   guideName = '김타르마',
+  guideId,
   rating = 4.8,
   region = '서울 강남구',
   onlineAvailable = true,
@@ -95,19 +97,24 @@ export default function BrochureCard({
       </div>
 
       {/* 2. 프로필 & 이름 & 별점 */}
-      <div className="flex items-center justify-between mt-1">
-        <div className="flex items-center gap-2 min-w-0">
-          <ImageWithFallback
-            src={profileImage}
-            alt={guideName}
-            fallbackType="avatar"
-            className="w-6 h-6 rounded-full object-cover bg-gray-200 shrink-0"
-          />
-          <span className="font-medium text-sm truncate">{guideName}</span>
+      <div className="flex flex-col mt-1">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2 min-w-0">
+            <ImageWithFallback
+              src={profileImage}
+              alt={guideName}
+              fallbackType="avatar"
+              className="w-6 h-6 rounded-full object-cover bg-gray-200 shrink-0"
+            />
+            <span className="font-medium text-sm truncate">{guideName}</span>
+          </div>
+          <div className="flex items-center gap-1 shrink-0">
+            <Star className="w-4 h-4 fill-[#F5A623] text-[#F5A623]" />
+            <span className="text-sm font-semibold">{rating.toFixed(1)}</span>
+          </div>
         </div>
-        <div className="flex items-center gap-1 shrink-0">
-          <Star className="w-4 h-4 fill-[#F5A623] text-[#F5A623]" />
-          <span className="text-sm font-semibold">{rating.toFixed(1)}</span>
+        <div className="mt-1">
+          <GuideLicenseBadge userId={guideId} className="scale-90 origin-left" />
         </div>
       </div>
 

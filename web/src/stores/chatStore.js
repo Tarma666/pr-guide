@@ -40,7 +40,9 @@ const DUMMY_CHATS = [
   { id: 23, brochureThumbnail: 'https://via.placeholder.com/48', brochureTitle: '제주 우도 스쿠터 투어', guideName: 'Rider', lastMessage: '면허증 꼭 챙겨오세요!', lastMessageAt: '2025-07-09T17:20:00', unreadCount: 1, status: 'booked' },
   { id: 3010, brochureThumbnail: 'https://images.unsplash.com/photo-1596700673412-2c0f20d6f2fb?auto=format&fit=crop&q=80&w=800', brochureTitle: '제주도 푸른 밤 투어 (완료)', guideName: 'Kim', lastMessage: '투어가 완료되었습니다.', lastMessageAt: '2024-05-03T18:00:00', unreadCount: 0, status: 'booked', isSystem: true },
   { id: 4010, brochureThumbnail: 'https://via.placeholder.com/64', brochureTitle: '강릉 바다 드라이브 (취소)', guideName: 'Lee', lastMessage: '취소된 예약입니다.', lastMessageAt: '2025-10-01T10:00:00', unreadCount: 0, status: 'booked', isSystem: true },
-  { id: 901, brochureThumbnail: null, brochureTitle: null, planId: 12, guideName: '김타르마', lastMessage: '채팅이 시작되었습니다.', lastMessageAt: '2026-07-15T09:00:00', unreadCount: 0, status: 'inquiring' }
+  { id: 901, brochureThumbnail: null, brochureTitle: null, planId: 12, guideName: '김타르마', lastMessage: '채팅이 시작되었습니다.', lastMessageAt: '2026-07-15T09:00:00', unreadCount: 0, status: 'inquiring' },
+  // 검증용 - C1 배지, 검증 후 정리
+  { id: 992, brochureThumbnail: 'https://via.placeholder.com/48', brochureTitle: '가이드D 투어', guideName: '가이드D', guideId: 204, lastMessage: '안녕하세요', lastMessageAt: '2026-07-20T10:00:00', unreadCount: 0, status: 'inquiring' }
 ];
 
 const DUMMY_ROOMS = {
@@ -168,6 +170,13 @@ const DUMMY_ROOMS = {
     messages: [
       { id: 1, senderId: 99, content: '채팅이 시작되었습니다.\n여행 날짜: 2026.09.01 ~ 09.03\n인원: 2명\n요청사항: 검증용 플랜C — closePlanAuto 실연동 확인용, 이미 채팅 시작된 상태로 세팅', contentType: 'system', createdAt: '2026-07-15T09:00:00', isRead: true },
     ],
+  },
+  // 검증용 - C1 배지, 검증 후 정리
+  992: {
+    id: 992, brochureId: 991, brochureThumbnail: 'https://via.placeholder.com/32', brochureTitle: '가이드D 투어', guideName: '가이드D', guideId: 204, guideProfileImage: 'https://via.placeholder.com/32', status: 'inquiring',
+    messages: [
+      { id: 1, senderId: 204, content: '안녕하세요', contentType: 'text', createdAt: '2026-07-20T10:00:00', isRead: true }
+    ]
   }
 };
 

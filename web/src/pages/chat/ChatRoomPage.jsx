@@ -11,6 +11,8 @@ import BookingRequestSheet from '../../components/features/chat/BookingRequestSh
 import BookingAgreementCard from '../../components/features/chat/BookingAgreementCard';
 import ScheduleProposalSheet from '../../components/features/chat/ScheduleProposalSheet';
 import ItinerarySummarySheet from '../../components/features/chat/ItinerarySummarySheet';
+import { canOfferOffline } from '../../utils/guideLicense';
+import GuideLicenseBadge from '../../components/features/guide/GuideLicenseBadge';
 
 const dummyBrochureItinerary = {
   1: [
@@ -264,7 +266,10 @@ export default function ChatRoomPage(props) {
                     {roomInfo.brochureTitle || '플랜 문의'}
                   </span>
                 </div>
-                <span className="text-xs text-gray-500 mt-0.5 lg:ml-8">{roomInfo.guideName}</span>
+                <div className="flex items-center gap-2 mt-0.5 lg:ml-8">
+                  <span className="text-xs text-gray-500">{roomInfo.guideName}</span>
+                  {isTraveler && <GuideLicenseBadge userId={roomInfo.guideId} className="scale-90 origin-left" />}
+                </div>
               </>
             ) : (
               <span className="text-[15px] font-semibold text-gray-900">
@@ -449,6 +454,9 @@ export default function ChatRoomPage(props) {
                 <ImageIcon className="w-4 h-4 mr-2" />
                 <span>🖼 사진 전송</span>
               </button>
+
+              {/* GUARD: 여행 중 오프라인 전환 기능을 신설할 때 반드시 canOfferOffline(guide) 통과자만 노출/실행할 것 (무자격 대면 안내 누수 방지) */}
+
               <input 
                 type="file" 
                 accept="image/*" 

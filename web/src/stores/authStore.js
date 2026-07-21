@@ -1,7 +1,11 @@
 import { create } from 'zustand';
 
 export const useAuthStore = create((set) => ({
-  user: { id: 5, name: '김타르마' },
+  user: { 
+    id: 5, 
+    name: '김타르마',
+    licenses: [] 
+  },
   role: 'guide',
   isLoggedIn: true,
   isPhoneVerified: false,

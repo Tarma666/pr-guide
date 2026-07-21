@@ -7,6 +7,7 @@ import AuthModal from '@/components/features/auth/AuthModal';
 import ConfirmModal from '@/components/common/ConfirmModal';
 import WishlistOverlay from '@/components/features/brochure/WishlistOverlay';
 import PhoneVerificationModal from '@/components/features/auth/PhoneVerificationModal';
+import DevUserSwitcher from '@/components/dev/DevUserSwitcher';
 
 import Login from '@/pages/auth/Login';
 import Register from '@/pages/auth/Register';
@@ -36,6 +37,7 @@ const GlobalLayout = () => (
     <ConfirmModal />
     <WishlistOverlay />
     <PhoneVerificationModal />
+    <DevUserSwitcher />
   </>
 );
 

@@ -5,7 +5,11 @@ import { Camera, Check, X, Plus, ChevronDown, Search, ChevronRight, ExternalLink
 import countries from 'i18n-iso-countries';
 import koLocale from 'i18n-iso-countries/langs/ko.json';
 import { useAuthStore } from '@/stores/authStore';
+import { useUiStore } from '@/stores/uiStore';
+import { guideLicenseStatus, verifiedLanguages } from '@/utils/guideLicense';
 import ImageWithFallback from '@/components/common/ImageWithFallback';
+import GuideLicenseVerifyModal from '@/components/features/guide/GuideLicenseVerifyModal';
+import GuideLicenseBadge from '../../components/features/guide/GuideLicenseBadge';
 
 countries.registerLocale(koLocale);
 
@@ -32,7 +36,8 @@ const getLevelColor = (level) => {
 const ProfilePage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { isLoggedIn, role, user } = useAuthStore();
+  const { isLoggedIn, role, user, setUser } = useAuthStore();
+  const { openModal } = useUiStore();
   
   const [formData, setFormData] = useState(DUMMY_DATA);
   const [isEditingName, setIsEditingName] = useState(false);
@@ -111,6 +116,17 @@ const ProfilePage = () => {
   const countryObj = countries.getNames('ko', { select: 'official' });
   const countryEntries = Object.entries(countryObj).map(([code, name]) => ({ code, name }));
   const filteredCountries = countryEntries.filter(c => c.name.toLowerCase().includes(countrySearch.toLowerCase()));
+
+  // 개발용: pending 상태인 자격을 일괄 verified로 변경 (mock)
+  const handleDevApproveLicense = () => {
+    if (!user?.licenses) return;
+    const updatedLicenses = user.licenses.map(l => 
+      l.status === 'pending' 
+        ? { ...l, status: 'verified', verifiedAt: new Date().toISOString() } 
+        : l
+    );
+    setUser({ ...user, licenses: updatedLicenses });
+  };
 
   if (!isLoggedIn) return null;
 
@@ -207,7 +223,8 @@ const ProfilePage = () => {
               {formData.name}
             </h2>
           )}
-          <p className="text-sm text-gray-500">{new Date(formData.createdAt).getFullYear()}년부터 활동</p>
+          {role === 'guide' && <GuideLicenseBadge user={user} className="mt-1" showLanguages={true} />}
+          <p className="text-sm text-gray-500 mt-1">{new Date(formData.createdAt).getFullYear()}년부터 활동</p>
         </div>
       </section>
 
@@ -359,6 +376,93 @@ const ProfilePage = () => {
         </div>
       </section>
 
+      {/* 5. 가이드 자격 인증 (가이드 전용) */}
+      {role === 'guide' && (
+        <section className="flex flex-col gap-3 w-full border-t pt-6">
+          <div className="flex justify-between items-center">
+            <label className="font-semibold text-gray-800">가이드 자격 인증</label>
+            {guideLicenseStatus(user) === 'none' && (
+              <button 
+                onClick={() => openModal('guideLicenseVerify')}
+                className="text-sm bg-blue-50 text-blue-600 px-3 py-1.5 rounded hover:bg-blue-100 font-medium transition-colors"
+              >
+                자격 인증하기
+              </button>
+            )}
+            {guideLicenseStatus(user) === 'rejected' && (
+              <button 
+                onClick={() => openModal('guideLicenseVerify')}
+                className="text-sm bg-red-50 text-red-600 px-3 py-1.5 rounded hover:bg-red-100 font-medium transition-colors"
+              >
+                재신청
+              </button>
+            )}
+          </div>
+          
+          <div className="bg-gray-50 rounded-lg p-4 border flex flex-col gap-2">
+            {guideLicenseStatus(user) === 'none' && (
+              <p className="text-sm text-gray-500">
+                인증된 관광통역안내사 자격이 없습니다. 오프라인 투어를 진행하려면 자격을 인증해주세요.
+              </p>
+            )}
+            
+            {guideLicenseStatus(user) === 'pending' && (
+              <div className="flex flex-col gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="px-2 py-1 text-xs font-medium bg-yellow-100 text-yellow-800 rounded-full">
+                    검증 중
+                  </span>
+                  <p className="text-sm text-gray-600">제출하신 자격증을 검증하고 있습니다. (영업일 기준 1~2일 소요)</p>
+                </div>
+                {/* 개발용 mock 액션 버튼 */}
+                <button 
+                  onClick={handleDevApproveLicense}
+                  className="mt-2 text-xs bg-gray-200 text-gray-600 p-1.5 rounded w-max hover:bg-gray-300"
+                  title="개발용: 진행중인 내역을 검증 완료로 처리합니다"
+                >
+                  [Dev Only] 검증 승인 처리
+                </button>
+              </div>
+            )}
+            
+            {guideLicenseStatus(user) === 'verified' && (
+              <div className="flex flex-col gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="px-2 py-1 text-xs font-medium bg-green-100 text-green-800 rounded-full flex items-center gap-1">
+                    <Check size={12} /> 인증 완료
+                  </span>
+                </div>
+                <div className="text-sm text-gray-700">
+                  <span className="font-semibold">인증 언어:</span> {verifiedLanguages(user).join(', ')}
+                </div>
+              </div>
+            )}
+            
+            {guideLicenseStatus(user) === 'rejected' && (
+              <div className="flex items-start gap-2">
+                <span className="px-2 py-1 text-xs font-medium bg-red-100 text-red-800 rounded-full mt-0.5">
+                  반려됨
+                </span>
+                <p className="text-sm text-gray-600">
+                  입력하신 자격증 정보가 유효하지 않아 반려되었습니다. 정확한 정보로 다시 신청해주세요.
+                </p>
+              </div>
+            )}
+            
+            {guideLicenseStatus(user) === 'suspended' && (
+              <div className="flex items-start gap-2">
+                <span className="px-2 py-1 text-xs font-medium bg-gray-200 text-gray-800 rounded-full mt-0.5">
+                  자격 정지
+                </span>
+                <p className="text-sm text-gray-600">
+                  현재 오프라인 투어 자격이 정지된 상태입니다. 고객센터로 문의해주세요.
+                </p>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
           {/* 7. 하단 버튼 영역 */}
           <div className="mt-4 flex justify-center w-full">
             <div className="w-full">
@@ -372,6 +476,7 @@ const ProfilePage = () => {
           </div>
         </div>
       </div>
+      <GuideLicenseVerifyModal />
     </div>
   );
 };

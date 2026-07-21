@@ -323,6 +323,36 @@ export const DUMMY_PLANS = [
         createdAt: '2026-07-15T00:00:00Z',
         updatedAt: '2026-07-15T00:00:00Z',
       },
+      // 검증용 - C1 배지, 검증 후 정리
+      {
+        id: 104,
+        guideId: 204,
+        guideName: '가이드D',
+        guideProfileImage: 'https://via.placeholder.com/40',
+        price: 250000,
+        comment: '검증용 지원 - 가이드D (verified)',
+        scheduleProposal: '테스트',
+        offlineOffered: true,
+        status: 'applied',
+        chatId: null,
+        createdAt: '2026-07-16T00:00:00Z',
+        updatedAt: '2026-07-16T00:00:00Z',
+      },
+      // 검증용 - C1 배지, 검증 후 정리
+      {
+        id: 105,
+        guideId: 201,
+        guideName: '가이드A',
+        guideProfileImage: 'https://via.placeholder.com/40',
+        price: 200000,
+        comment: '검증용 지원 - 가이드A (none)',
+        scheduleProposal: '테스트',
+        offlineOffered: false,
+        status: 'applied',
+        chatId: null,
+        createdAt: '2026-07-16T01:00:00Z',
+        updatedAt: '2026-07-16T01:00:00Z',
+      },
     ],
   }
 ];

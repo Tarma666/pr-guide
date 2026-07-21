@@ -3,6 +3,8 @@ import { X } from 'lucide-react';
 import useScrollLock from '../../../hooks/useScrollLock';
 import { usePlanStore } from '../../../stores/usePlanStore';
 import { useUiStore } from '../../../stores/uiStore';
+import { useAuthStore } from '../../../stores/authStore';
+import { canOfferOffline } from '../../../utils/guideLicense';
 
 export default function PlanApplicationSheet({
   isOpen,
@@ -15,12 +17,18 @@ export default function PlanApplicationSheet({
   const [isAnimating, setIsAnimating] = useState(false);
   useScrollLock(isOpen);
 
-  const { applyToPlan, withdrawApplication } = usePlanStore();
+  const { applyToPlan, withdrawApplication, plans } = usePlanStore();
   const { openModal } = useUiStore();
+  const { user: currentUser } = useAuthStore();
+  
+  const plan = plans.find(p => p.id === planId);
+  const isVerified = canOfferOffline(currentUser);
+  const isOfflineRequested = plan?.offlineRequested || false;
 
   const [price, setPrice] = useState('');
   const [scheduleProposal, setScheduleProposal] = useState('');
   const [comment, setComment] = useState('');
+  const [offlineOffered, setOfflineOffered] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
@@ -31,10 +39,10 @@ export default function PlanApplicationSheet({
         setPrice(existingApplication.price || '');
         setScheduleProposal(existingApplication.scheduleProposal || '');
         setComment(existingApplication.comment || '');
-      } else {
         setPrice('');
         setScheduleProposal('');
         setComment('');
+        setOfflineOffered(false);
       }
     } else {
       setIsAnimating(false);
@@ -51,10 +59,17 @@ export default function PlanApplicationSheet({
       return;
     }
 
+    if (offlineOffered && !isVerified) {
+      console.error('Save blocked: Guide is not authorized for offline services.');
+      alert('오프라인 서비스는 인증된 가이드만 제공할 수 있습니다.');
+      return;
+    }
+
     applyToPlan(planId, guideId, {
       price: parseInt(price, 10),
       scheduleProposal,
-      comment
+      comment,
+      offlineOffered
     });
 
     onClose();
@@ -108,6 +123,30 @@ export default function PlanApplicationSheet({
             <div className="bg-amber-50 text-amber-800 p-4 rounded-xl text-sm font-medium leading-relaxed">
               철회했던 지원입니다. 다시 제출하면 '대기중' 상태로 전환되어 여행자가 다시 검토할 수 있습니다.
             </div>
+          )}
+
+          {/* 오프라인 대면 동행 경고 및 선택 */}
+          {isOfflineRequested && !isVerified && (
+            <div className="bg-red-50 text-red-800 p-4 rounded-xl text-sm font-medium leading-relaxed">
+              이 여행자는 오프라인 동행을 원해요. 오프라인은 국가자격 인증 가이드만 제공할 수 있어요. 온라인 지원만 가능합니다.
+            </div>
+          )}
+          
+          {isVerified && (
+            <section>
+              <label className="flex items-center gap-3 cursor-pointer p-4 bg-gray-50 rounded-xl border border-gray-200 hover:bg-gray-100 transition-colors">
+                <input
+                  type="checkbox"
+                  checked={offlineOffered}
+                  onChange={(e) => setOfflineOffered(e.target.checked)}
+                  className="w-5 h-5 text-[#F5A623] border-gray-300 rounded focus:ring-[#F5A623] cursor-pointer"
+                />
+                <div className="flex flex-col">
+                  <span className="font-semibold text-gray-800 text-sm">오프라인 대면 동행 제공</span>
+                  <span className="text-xs text-gray-500 mt-1">여행자의 플랜에 직접 만나서 가이드를 진행할 수 있습니다.</span>
+                </div>
+              </label>
+            </section>
           )}
 
           {/* 가격 제안 */}

@@ -8,6 +8,8 @@ import BrochureCard from '../../components/features/brochure/BrochureCard';
 import BrochureGallery from '../../components/features/brochure/BrochureGallery';
 import BrochureCTA from '../../components/features/brochure/BrochureCTA';
 import ReviewListOverlay from '../../components/features/review/ReviewListOverlay';
+import BookingRequestSheet from '../../components/features/chat/BookingRequestSheet';
+import GuideLicenseBadge from '../../components/features/guide/GuideLicenseBadge';
 
 // 더미 데이터
 const DUMMY_DATA_1 = {
@@ -34,13 +36,13 @@ const DUMMY_DATA_1 = {
   brochureRating: 4.8,
   brochureReviewCount: 24,
   guideRating: 4.5,
-  guide: {
-    id: 1,
-    name: 'Tarma',
-    profileImage: 'invalid-url',
+  guide: { // 검증용 - C1 배지, 검증 후 정리
+    id: 204,
+    name: '가이드D',
+    profileImage: 'https://i.pravatar.cc/150?u=1',
     languages: [
-      { name: '일본어', level: 5 },
-      { name: '영어', level: 3 },
+      { name: '영어', level: 5 },
+      { name: '일본어', level: 2 },
     ],
   },
   reviews: [
@@ -69,7 +71,7 @@ const DUMMY_DATA_999 = {
   ...DUMMY_DATA_1,
   id: 999,
   title: '검증용 - 내 브로셔',
-  guide: {
+  guide: { // 검증용 - C1 배지, 검증 후 정리
     ...DUMMY_DATA_1.guide,
     id: 2,
     name: 'Tarma 가이드 계정',
@@ -235,8 +237,11 @@ export default function BrochureDetailPage() {
           >
             <ImageWithFallback src={DUMMY_DATA.guide.profileImage} alt={DUMMY_DATA.guide.name} fallbackType="avatar" initial={DUMMY_DATA.guide.name} className="w-14 h-14 rounded-full object-cover bg-gray-100" />
             <div>
-              <h3 className="font-bold text-lg text-gray-900">{DUMMY_DATA.guide.name} 가이드</h3>
-              <div className="text-sm text-gray-500 mt-0.5">
+              <div className="flex flex-col items-start gap-1">
+                <h3 className="font-bold text-lg text-gray-900">{DUMMY_DATA.guide.name} 가이드</h3>
+                <GuideLicenseBadge userId={DUMMY_DATA.guide.id} />
+              </div>
+              <div className="text-sm text-gray-500 mt-1">
                 언어: {DUMMY_DATA.guide.languages.map(l => l.name).join(', ')}
               </div>
             </div>

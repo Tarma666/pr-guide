@@ -4,6 +4,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { usePlanStore } from '@/stores/usePlanStore';
 import { useUiStore } from '@/stores/uiStore';
 import ImageWithFallback from '@/components/common/ImageWithFallback';
+import GuideLicenseBadge from '@/components/features/guide/GuideLicenseBadge';
 import { MessageCircle, Minus, Wallet } from 'lucide-react';
 
 export default function PlanDetailPage() {
@@ -160,7 +161,10 @@ export default function PlanDetailPage() {
                       className="w-12 h-12 lg:w-14 lg:h-14 rounded-full object-cover border bg-gray-50 text-lg lg:text-xl shrink-0"
                     />
                     <div className="min-w-0">
-                      <h3 className="font-bold text-gray-900 text-base lg:text-lg mb-0.5">{app.guideName}</h3>
+                      <div className="flex flex-col items-start gap-1 mb-1.5">
+                        <h3 className="font-bold text-gray-900 text-base lg:text-lg">{app.guideName}</h3>
+                        <GuideLicenseBadge userId={app.guideId} />
+                      </div>
                       <div className="flex items-center gap-1">
                         <Wallet className="w-[14px] h-[14px] text-[#F5A623] lg:hidden shrink-0" />
                         <p className="text-xs lg:text-sm font-bold text-[#F5A623] whitespace-nowrap">제안가: {app.price.toLocaleString()}원</p>

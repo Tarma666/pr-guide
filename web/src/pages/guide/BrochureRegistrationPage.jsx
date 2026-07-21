@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuthStore } from '../../stores/authStore';
+import { canOfferOffline, verifiedLanguages } from '../../utils/guideLicense';
 import AccordionSection from '../../components/common/AccordionSection';
 import ItineraryEditor from '../../components/common/ItineraryEditor';
 import { Plus, Trash2, Image as ImageIcon, Star, GripVertical, Check, Info, X } from 'lucide-react';
@@ -103,10 +104,13 @@ function SortableImageItem({ image, isThumbnail, onSetThumbnail, onRemove, disab
 }
 
 export default function BrochureRegistrationPage() {
-  const { role } = useAuthStore();
+  const { role, user } = useAuthStore();
   const navigate = useNavigate();
   const { id } = useParams();
   const isEditMode = !!id;
+
+  const isVerified = canOfferOffline(user);
+  const verifiedLangs = verifiedLanguages(user);
 
   useEffect(() => {
     if (role !== 'guide') {
@@ -373,6 +377,12 @@ export default function BrochureRegistrationPage() {
   };
 
   const handleSubmit = () => {
+    if (formData.offlineAvailable && !isVerified) {
+      console.error('Save blocked: Guide is not authorized for offline services.');
+      alert('오프라인 서비스는 인증된 가이드만 제공할 수 있습니다.');
+      return;
+    }
+
     let finalLanguage = '한국어';
     let finalContent = formData.content;
 
@@ -828,9 +838,14 @@ export default function BrochureRegistrationPage() {
             onHeaderClick={() => setActiveSection(3)}
           >
             <div className="space-y-6">
-              {!formData.onlineAvailable && !formData.offlineAvailable && (
+              {!formData.onlineAvailable && !formData.offlineAvailable && isVerified && (
                 <div className="p-3 bg-red-50 text-red-600 text-sm rounded-lg border border-red-100">
                   최소 1개 이상의 투어 방식을 활성화해야 합니다.
+                </div>
+              )}
+              {!formData.onlineAvailable && !isVerified && (
+                <div className="p-3 bg-red-50 text-red-600 text-sm rounded-lg border border-red-100">
+                  온라인 투어를 활성화해야 합니다. (오프라인 투어는 자격 인증 후 가능)
                 </div>
               )}
 
@@ -869,38 +884,71 @@ export default function BrochureRegistrationPage() {
               </div>
 
               {/* 오프라인 */}
-              <div className={`p-4 border rounded-xl transition-colors ${formData.offlineAvailable ? 'border-[#F5A623] bg-[#FFF4E0]/20' : 'border-gray-200 bg-white'}`}>
-                <div className="flex items-center justify-between mb-4">
-                  <div>
-                    <h4 className="font-bold text-gray-900">오프라인 투어</h4>
-                    <p className="text-xs text-gray-500 mt-0.5">현장에서 직접 만나 진행되는 투어</p>
-                  </div>
-                  <label className="relative inline-flex items-center cursor-pointer">
-                    <input 
-                      type="checkbox" 
-                      className="sr-only peer" 
-                      checked={formData.offlineAvailable}
-                      onChange={(e) => setFormData({ ...formData, offlineAvailable: e.target.checked })}
-                    />
-                    <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#F5A623]"></div>
-                  </label>
-                </div>
-                {formData.offlineAvailable && (
-                  <div>
-                    <label className="block text-xs font-semibold text-gray-600 mb-1.5">1일 기준 가격</label>
-                    <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 font-medium">₩</span>
+              {isVerified ? (
+                <div className={`p-4 border rounded-xl transition-colors ${formData.offlineAvailable ? 'border-[#F5A623] bg-[#FFF4E0]/20' : 'border-gray-200 bg-white'}`}>
+                  <div className="flex items-center justify-between mb-4">
+                    <div>
+                      <h4 className="font-bold text-gray-900">오프라인 투어</h4>
+                      <p className="text-xs text-gray-500 mt-0.5">현장에서 직접 만나 진행되는 투어</p>
+                    </div>
+                    <label className="relative inline-flex items-center cursor-pointer">
                       <input 
-                        type="number"
-                        value={formData.offlinePrice}
-                        onChange={e => setFormData({ ...formData, offlinePrice: e.target.value })}
-                        className="w-full pl-8 pr-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:border-[#F5A623] focus:ring-1 focus:ring-[#F5A623] bg-white font-medium [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                        placeholder="0"
+                        type="checkbox" 
+                        className="sr-only peer" 
+                        checked={formData.offlineAvailable}
+                        onChange={(e) => setFormData({ ...formData, offlineAvailable: e.target.checked })}
                       />
+                      <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#F5A623]"></div>
+                    </label>
+                  </div>
+                  {formData.offlineAvailable && (
+                    <div className="flex flex-col gap-3">
+                      <div>
+                        <label className="block text-xs font-semibold text-gray-600 mb-1.5">1일 기준 가격</label>
+                        <div className="relative">
+                          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 font-medium">₩</span>
+                          <input 
+                            type="number"
+                            value={formData.offlinePrice}
+                            onChange={e => setFormData({ ...formData, offlinePrice: e.target.value })}
+                            className="w-full pl-8 pr-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:border-[#F5A623] focus:ring-1 focus:ring-[#F5A623] bg-white font-medium [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                            placeholder="0"
+                          />
+                        </div>
+                      </div>
+                      
+                      <div className="p-3 bg-blue-50 text-blue-800 text-sm rounded-lg">
+                        <span className="font-semibold">오프라인 제공 가능 언어:</span>{' '}
+                        {verifiedLangs.filter(lang => formData.languages.map(l => l.language).includes(lang)).join(', ') || '없음'}
+                        <p className="text-xs mt-1 text-blue-600">
+                          (오프라인 응대 언어는 인증된 자격 언어 중 브로셔 가능 언어에 포함된 언어로 제한됩니다.)
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="p-4 border rounded-xl bg-gray-50 border-gray-200 flex flex-col gap-2">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h4 className="font-bold text-gray-400">오프라인 투어</h4>
+                      <p className="text-xs text-gray-400 mt-0.5">현장에서 직접 만나 진행되는 투어</p>
+                    </div>
+                    <div className="w-11 h-6 bg-gray-200 rounded-full opacity-50 cursor-not-allowed flex items-center p-[2px]">
+                      <div className="bg-white rounded-full h-5 w-5 border border-gray-300"></div>
                     </div>
                   </div>
-                )}
-              </div>
+                  <div className="mt-2 text-sm text-gray-500 flex flex-col gap-1">
+                    <p>국가자격 인증 후 오프라인 투어를 제공할 수 있어요.</p>
+                    <button 
+                      onClick={() => navigate('/profile')} 
+                      className="text-[#F5A623] font-medium underline text-left hover:text-[#E08C10] w-fit"
+                    >
+                      자격 인증하러 가기
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           </AccordionSection>
 

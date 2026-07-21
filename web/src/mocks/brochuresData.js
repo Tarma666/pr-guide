@@ -224,5 +224,38 @@ export const DUMMY_DATA = [
     offlinePrice: 30000,
     themes: ['전통시장', '자연/아웃도어'],
     itinerary: { 1: [], 2: [] }
+  },
+  // 검증용 - C1 배지, 검증 후 정리
+  {
+    id: 991,
+    thumbnail: 'https://images.unsplash.com/photo-1542281286-9e0a16bb7366?q=80&w=600&auto=format&fit=crop',
+    profileImage: 'https://i.pravatar.cc/150?u=204',
+    guideName: '가이드D',
+    guideId: 204,
+    rating: 5.0,
+    region: '서울 강남구',
+    onlineAvailable: true,
+    offlineAvailable: true,
+    languages: [{ name: '영어', level: 5 }, { name: '일본어', level: 4 }],
+    onlinePrice: 15000,
+    offlinePrice: 25000,
+    themes: ['맛집/로컬푸드'],
+    itinerary: { 1: [] }
+  },
+  {
+    id: 993,
+    thumbnail: 'https://images.unsplash.com/photo-1513622470522-26c31154f3b7?q=80&w=600&auto=format&fit=crop',
+    profileImage: 'https://i.pravatar.cc/150?u=203',
+    guideName: '가이드C',
+    guideId: 203,
+    rating: 4.0,
+    region: '서울 마포구',
+    onlineAvailable: true,
+    offlineAvailable: true,
+    languages: [{ name: '중국어', level: 5 }],
+    onlinePrice: 10000,
+    offlinePrice: 20000,
+    themes: ['쇼핑'],
+    itinerary: { 1: [] }
   }
 ];
