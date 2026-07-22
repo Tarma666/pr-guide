@@ -34,20 +34,14 @@ export default function PlanApplicationSheet({
     if (isOpen) {
       setShouldRender(true);
       requestAnimationFrame(() => requestAnimationFrame(() => setIsAnimating(true)));
-
-      if (existingApplication) {
-        setPrice(existingApplication.price || '');
-        setScheduleProposal(existingApplication.scheduleProposal || '');
-        setComment(existingApplication.comment || '');
-        setPrice('');
-        setScheduleProposal('');
-        setComment('');
-        setOfflineOffered(false);
-      }
+      setPrice(existingApplication?.price ? String(existingApplication.price) : '');
+      setScheduleProposal(existingApplication?.scheduleProposal || '');
+      setComment(existingApplication?.comment || '');
+      setOfflineOffered(existingApplication?.offlineOffered || false);
     } else {
       setIsAnimating(false);
     }
-  }, [isOpen, existingApplication]);
+  }, [isOpen, planId, existingApplication]);
 
   const handleTransitionEnd = (e) => {
     if (e.target === e.currentTarget && !isOpen) setShouldRender(false);

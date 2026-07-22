@@ -109,9 +109,6 @@ export default function BrochureRegistrationPage() {
   const { id } = useParams();
   const isEditMode = !!id;
 
-  const isVerified = canOfferOffline(user);
-  const verifiedLangs = verifiedLanguages(user);
-
   useEffect(() => {
     if (role !== 'guide') {
       navigate('/explore', { replace: true });
@@ -134,6 +131,18 @@ export default function BrochureRegistrationPage() {
     itinerary: { 1: [{ time: '', title: '', note: '' }] },
     availableDays: [],
   });
+
+  const isVerified = canOfferOffline(user);
+  const verifiedLangs = verifiedLanguages(user);
+  const brochureLangs = formData.languages.map(l => l.language);
+  const allBrochureLangsVerified = brochureLangs.length > 0 && brochureLangs.every(lang => verifiedLangs.includes(lang));
+  const canEnableOffline = isVerified && allBrochureLangsVerified;
+
+  useEffect(() => {
+    if (!canEnableOffline && formData.offlineAvailable) {
+      setFormData(prev => ({ ...prev, offlineAvailable: false }));
+    }
+  }, [canEnableOffline]);
 
   useEffect(() => {
     if (isEditMode && DUMMY_BROCHURES[id]) {
@@ -380,6 +389,12 @@ export default function BrochureRegistrationPage() {
     if (formData.offlineAvailable && !isVerified) {
       console.error('Save blocked: Guide is not authorized for offline services.');
       alert('오프라인 서비스는 인증된 가이드만 제공할 수 있습니다.');
+      return;
+    }
+
+    if (formData.offlineAvailable && !allBrochureLangsVerified) {
+      console.error('Save blocked: brochure contains uncertified language for offline');
+      alert('오프라인은 브로셔 가능 언어가 모두 인증 자격 언어일 때만 제공할 수 있습니다.');
       return;
     }
 
@@ -884,7 +899,7 @@ export default function BrochureRegistrationPage() {
               </div>
 
               {/* 오프라인 */}
-              {isVerified ? (
+              {canEnableOffline ? (
                 <div className={`p-4 border rounded-xl transition-colors ${formData.offlineAvailable ? 'border-[#F5A623] bg-[#FFF4E0]/20' : 'border-gray-200 bg-white'}`}>
                   <div className="flex items-center justify-between mb-4">
                     <div>
@@ -918,14 +933,26 @@ export default function BrochureRegistrationPage() {
                       </div>
                       
                       <div className="p-3 bg-blue-50 text-blue-800 text-sm rounded-lg">
-                        <span className="font-semibold">오프라인 제공 가능 언어:</span>{' '}
-                        {verifiedLangs.filter(lang => formData.languages.map(l => l.language).includes(lang)).join(', ') || '없음'}
-                        <p className="text-xs mt-1 text-blue-600">
-                          (오프라인 응대 언어는 인증된 자격 언어 중 브로셔 가능 언어에 포함된 언어로 제한됩니다.)
-                        </p>
+                        <span className="font-semibold">오프라인 응대 언어:</span>{' '}
+                        {brochureLangs.join(', ')}
                       </div>
                     </div>
                   )}
+                </div>
+              ) : isVerified ? (
+                <div className="p-4 border rounded-xl bg-gray-50 border-gray-200 flex flex-col gap-2">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h4 className="font-bold text-gray-400">오프라인 투어</h4>
+                      <p className="text-xs text-gray-400 mt-0.5">현장에서 직접 만나 진행되는 투어</p>
+                    </div>
+                    <div className="w-11 h-6 bg-gray-200 rounded-full opacity-50 cursor-not-allowed flex items-center p-[2px]">
+                      <div className="bg-white rounded-full h-5 w-5 border border-gray-300"></div>
+                    </div>
+                  </div>
+                  <div className="mt-2 text-sm text-gray-500 flex flex-col gap-1">
+                    <p>오프라인은 브로셔 '가능 언어'가 모두 인증 자격 언어일 때만 제공할 수 있어요. (인증 언어: {verifiedLangs.join(', ') || '없음'})</p>
+                  </div>
                 </div>
               ) : (
                 <div className="p-4 border rounded-xl bg-gray-50 border-gray-200 flex flex-col gap-2">

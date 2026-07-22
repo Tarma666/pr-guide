@@ -275,6 +275,7 @@ export const DUMMY_PLANS = [
     themes: ['전통/역사'],
     content: '[ID: 11] 검증용 플랜B — 플랜A와 동일 가이드(id:5)가 지원, 채팅 분리 확인용',
     status: 'open',
+    offlineRequested: true, // 검증용 - C1 시나리오6, 검증 후 정리
     createdAt: '2026-07-15T00:00:00Z',
     closedAt: null,
     applications: [

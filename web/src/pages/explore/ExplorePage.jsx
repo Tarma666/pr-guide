@@ -118,6 +118,7 @@ export default function ExplorePage() {
                       thumbnail={item.thumbnail}
                       profileImage={item.profileImage}
                       guideName={item.guideName}
+                      guideId={item.guideId}
                       rating={item.rating}
                       region={item.region}
                       onlineAvailable={item.onlineAvailable}
@@ -149,6 +150,7 @@ export default function ExplorePage() {
               thumbnail={item.thumbnail}
               profileImage={item.profileImage}
               guideName={item.guideName}
+              guideId={item.guideId}
               rating={item.rating}
               region={item.region}
               onlineAvailable={item.onlineAvailable}

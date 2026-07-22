@@ -36,13 +36,13 @@ const DUMMY_DATA_1 = {
   brochureRating: 4.8,
   brochureReviewCount: 24,
   guideRating: 4.5,
-  guide: { // 검증용 - C1 배지, 검증 후 정리
-    id: 204,
-    name: '가이드D',
-    profileImage: 'https://i.pravatar.cc/150?u=1',
+  guide: {
+    id: 1,
+    name: 'Tarma',
+    profileImage: 'invalid-url',
     languages: [
-      { name: '영어', level: 5 },
-      { name: '일본어', level: 2 },
+      { name: '일본어', level: 5 },
+      { name: '영어', level: 3 },
     ],
   },
   reviews: [
@@ -73,8 +73,8 @@ const DUMMY_DATA_999 = {
   title: '검증용 - 내 브로셔',
   guide: { // 검증용 - C1 배지, 검증 후 정리
     ...DUMMY_DATA_1.guide,
-    id: 2,
-    name: 'Tarma 가이드 계정',
+    id: 204,
+    name: '가이드D',
   }
 };
 
