@@ -6,7 +6,8 @@ import useScrollLock from '../../../hooks/useScrollLock';
 
 const dummyBrochureItinerary = {
   1: [
-    { time: '09:00', title: '압구정 갤러리아 오픈런 대기' },
+    // 배제: 오픈런 대기(대리 줄서기) 제거 -> 일반 투어
+    { time: '09:00', title: '압구정 갤러리아 명품관 투어' },
     { time: '11:00', title: '가로수길' },
     { time: '13:00', title: '점심 식사 — OO식당' },
   ],

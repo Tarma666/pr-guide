@@ -13,10 +13,12 @@ import ScheduleProposalSheet from '../../components/features/chat/SchedulePropos
 import ItinerarySummarySheet from '../../components/features/chat/ItinerarySummarySheet';
 import { canOfferOffline } from '../../utils/guideLicense';
 import GuideLicenseBadge from '../../components/features/guide/GuideLicenseBadge';
+import { detectProhibited } from '../../utils/ugcGuard';
 
 const dummyBrochureItinerary = {
   1: [
-    { time: '09:00', title: '압구정 갤러리아 오픈런 대기' },
+    // 배제: 오픈런 대기(대리 줄서기) 제거 -> 일반 투어
+    { time: '09:00', title: '압구정 갤러리아 명품관 투어' },
     { time: '11:00', title: '가로수길' },
     { time: '13:00', title: '점심 식사 — OO식당' },
   ],
@@ -55,6 +57,7 @@ export default function ChatRoomPage(props) {
   const [isBookingSheetOpen, setIsBookingSheetOpen] = useState(false);
   const [isScheduleProposalOpen, setIsScheduleProposalOpen] = useState(false);
   const [isHeaderItineraryOpen, setIsHeaderItineraryOpen] = useState(false);
+  const [showUgcBanner, setShowUgcBanner] = useState(true);
   
   // Action Menu State (for booked status)
   const [isActionMenuOpen, setIsActionMenuOpen] = useState(false);
@@ -111,31 +114,47 @@ export default function ChatRoomPage(props) {
   const handleSend = () => {
     if (!inputValue.trim()) return;
 
-    const newMessageId = Date.now();
-    const newMessage = {
-      id: newMessageId,
-      senderId: currentUserId,
-      content: inputValue,
-      contentType: 'text',
-      createdAt: new Date().toISOString(),
-      isRead: false,
-      status: 'sending' // Optimistic update
+    const executeSend = () => {
+      const newMessageId = Date.now();
+      const newMessage = {
+        id: newMessageId,
+        senderId: currentUserId,
+        content: inputValue,
+        contentType: 'text',
+        createdAt: new Date().toISOString(),
+        isRead: false,
+        status: 'sending' // Optimistic update
+      };
+
+      setMessages((prev) => [...prev, newMessage]);
+      setInputValue('');
+      if (textareaRef.current) {
+        textareaRef.current.style.height = 'auto';
+      }
+
+      // Mock API success or failure
+      setTimeout(() => {
+        setMessages((prev) =>
+          prev.map((msg) =>
+            msg.id === newMessageId ? { ...msg, status: 'sent' } : msg
+          )
+        );
+      }, 500);
     };
 
-    setMessages((prev) => [...prev, newMessage]);
-    setInputValue('');
-    if (textareaRef.current) {
-      textareaRef.current.style.height = 'auto';
+    const r = detectProhibited(inputValue);
+    if (r.matched) {
+      console.warn('[UGC-Guard]', { surface: 'chat', category: r.category, keyword: r.keyword });
+      openModal('confirm', {
+        title: '요청 내용 확인',
+        message: '대리구매·줄서기 대행 등 심부름/대행은 나란이 서비스 범위가 아니에요. 계속 진행하시겠어요?',
+        confirmLabel: '계속 진행',
+        cancelLabel: '취소',
+        onConfirm: executeSend,
+      });
+    } else {
+      executeSend();
     }
-
-    // Mock API success or failure
-    setTimeout(() => {
-      setMessages((prev) =>
-        prev.map((msg) =>
-          msg.id === newMessageId ? { ...msg, status: 'sent' } : msg
-        )
-      );
-    }, 500);
   };
 
   const handleAcceptAgreement = (msgId) => {
@@ -300,6 +319,12 @@ export default function ChatRoomPage(props) {
                     확정
                   </span>
                 )}
+                <button
+                  onClick={() => openModal('report', { subjectType: 'chat', subjectId: chatId })}
+                  className="text-xs text-gray-400 hover:text-red-500 underline px-1 py-1 transition-colors"
+                >
+                  신고
+                </button>
               </>
             )}
           </div>
@@ -313,6 +338,17 @@ export default function ChatRoomPage(props) {
 
       {roomInfo ? (
         <>
+          {showUgcBanner && (
+            <div className="bg-[#FFF4E0] border-b border-[#FFE0B2] px-4 py-2.5 flex items-center justify-between text-xs text-[#E08C10] shrink-0">
+              <span>가이드에게 대리구매·줄서기 대행 등 심부름/대행은 요청할 수 없어요. 나란이는 현지 경험·안내를 연결하는 서비스예요.</span>
+              <button 
+                onClick={() => setShowUgcBanner(false)} 
+                className="ml-2 text-[#E08C10] hover:text-[#B36B00] font-bold px-1"
+              >
+                ✕
+              </button>
+            </div>
+          )}
           {/* 메시지 목록만 스크롤 */}
       <div 
         ref={scrollContainerRef}

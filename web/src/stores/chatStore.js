@@ -2,7 +2,8 @@ import { create } from 'zustand';
 
 export const dummyBrochureItinerary = {
   1: [
-    { time: '09:00', title: '압구정 갤러리아 오픈런 대기' },
+    // 배제: 오픈런 대기(대리 줄서기) 제거 -> 일반 투어
+    { time: '09:00', title: '압구정 갤러리아 명품관 투어' },
     { time: '11:00', title: '가로수길' },
     { time: '13:00', title: '점심 식사 — OO식당' },
   ],
@@ -33,8 +34,10 @@ const DUMMY_CHATS = [
   { id: 16, brochureThumbnail: 'https://via.placeholder.com/48', brochureTitle: '남해 다랭이마을 투어', guideName: 'Ocean', lastMessage: '버스로 이동하나요?', lastMessageAt: '2025-07-16T16:50:00', unreadCount: 0, status: 'inquiring' },
   { id: 17, brochureThumbnail: 'https://via.placeholder.com/48', brochureTitle: '춘천 닭갈비 골목 투어', guideName: 'Chef', lastMessage: '매운거 잘 드시나요?', lastMessageAt: '2025-07-15T11:11:00', unreadCount: 1, status: 'inquiring' },
   { id: 18, brochureThumbnail: 'https://via.placeholder.com/48', brochureTitle: '대구 김광석거리 투어', guideName: 'Music', lastMessage: '근처 주차장 알려주세요.', lastMessageAt: '2025-07-14T19:30:00', unreadCount: 0, status: 'inquiring' },
-  { id: 19, brochureThumbnail: 'https://via.placeholder.com/48', brochureTitle: '광주 송정역 시장 투어', guideName: 'Market', lastMessage: '기차표 예매했습니다.', lastMessageAt: '2025-07-13T10:40:00', unreadCount: 0, status: 'booked' },
-  { id: 20, brochureThumbnail: 'https://via.placeholder.com/48', brochureTitle: '대전 성심당 빵지순례', guideName: 'Bread', lastMessage: '튀김소보로 꼭 살수있게 해주세요.', lastMessageAt: '2025-07-12T15:05:00', unreadCount: 2, status: 'inquiring' },
+  // 배제: 대리구매/대리예매 소지 문구 -> 정상 투어 대화로 순화
+  { id: 19, brochureThumbnail: 'https://via.placeholder.com/48', brochureTitle: '광주 송정역 시장 투어', guideName: 'Market', lastMessage: '송정역 도착 동선 안내드릴게요', lastMessageAt: '2025-07-13T10:40:00', unreadCount: 0, status: 'booked' },
+  // 배제: 대리구매/대리예매 소지 문구 -> 정상 투어 대화로 순화
+  { id: 20, brochureThumbnail: 'https://via.placeholder.com/48', brochureTitle: '대전 성심당 빵지순례', guideName: 'Bread', lastMessage: '성심당 방문 코스에 넣어주세요', lastMessageAt: '2025-07-12T15:05:00', unreadCount: 2, status: 'inquiring' },
   { id: 21, brochureThumbnail: 'https://via.placeholder.com/48', brochureTitle: '군산 근대문화역사 투어', guideName: 'History', lastMessage: '코스 요약본 보내드립니다.', lastMessageAt: '2025-07-11T12:00:00', unreadCount: 0, status: 'booked' },
   { id: 22, brochureThumbnail: 'https://via.placeholder.com/48', brochureTitle: '울릉도 독도 탐방', guideName: 'Island', lastMessage: '배편 결항으로 취소되었습니다.', lastMessageAt: '2025-07-10T09:00:00', unreadCount: 0, status: 'booked', isSystem: true },
   { id: 23, brochureThumbnail: 'https://via.placeholder.com/48', brochureTitle: '제주 우도 스쿠터 투어', guideName: 'Rider', lastMessage: '면허증 꼭 챙겨오세요!', lastMessageAt: '2025-07-09T17:20:00', unreadCount: 1, status: 'booked' },
@@ -106,7 +109,7 @@ const DUMMY_ROOMS = {
         bookingData: {
           mode: 'online', startDate: '2025-08-01', endDate: '2025-08-03', partySize: 2, price: 150000,
           request: '말씀하신 대로 첫날 갤러리아 일정은 빼고 다른 코스로 조정했습니다.', status: 'proposed',
-          itinerary: { 1: [{ time: '09:00', title: '압구정 갤러리아 오픈런 대기' }, { time: '11:00', title: '가로수길' }, { time: '13:00', title: '점심 식사 — OO식당' }] }
+          itinerary: { 1: [{ time: '09:00', title: '압구정 갤러리아 명품관 투어' }, { time: '11:00', title: '가로수길' }, { time: '13:00', title: '점심 식사 — OO식당' }] }
         }
       }
     ]

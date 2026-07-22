@@ -83,14 +83,22 @@ export default function PlanDetailPage() {
             <h1 className="text-2xl font-bold text-gray-900 truncate">{plan.region}</h1>
             {getStatusBadge(plan.status)}
           </div>
-          {plan.status === 'open' && (
-            <button 
-              onClick={handleClose}
-              className="bg-white border border-red-300 text-red-600 hover:bg-red-50 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors shrink-0"
+          <div className="flex items-center gap-2 shrink-0">
+            {plan.status === 'open' && (
+              <button 
+                onClick={handleClose}
+                className="bg-white border border-red-300 text-red-600 hover:bg-red-50 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors"
+              >
+                마감하기
+              </button>
+            )}
+            <button
+              onClick={() => openModal('report', { subjectType: 'plan', subjectId: plan.id })}
+              className="text-xs text-gray-400 hover:text-red-500 underline px-1 py-1 transition-colors"
             >
-              마감하기
+              부적절 요청 신고
             </button>
-          )}
+          </div>
         </div>
         <div className="flex flex-wrap gap-x-6 gap-y-2 text-gray-600 font-medium">
           <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 bg-[#5C7A94] rounded-full"></span> 일정: {plan.dateStart} ~ {plan.dateEnd}</span>

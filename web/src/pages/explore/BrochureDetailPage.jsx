@@ -8,6 +8,7 @@ import BrochureCard from '../../components/features/brochure/BrochureCard';
 import BrochureGallery from '../../components/features/brochure/BrochureGallery';
 import BrochureCTA from '../../components/features/brochure/BrochureCTA';
 import ReviewListOverlay from '../../components/features/review/ReviewListOverlay';
+import { useUiStore } from '../../stores/uiStore';
 import BookingRequestSheet from '../../components/features/chat/BookingRequestSheet';
 import GuideLicenseBadge from '../../components/features/guide/GuideLicenseBadge';
 
@@ -111,6 +112,7 @@ export default function BrochureDetailPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { id } = useParams();
+  const { openModal } = useUiStore();
 
   const DUMMY_DATA = id === '999' ? DUMMY_DATA_999 : DUMMY_DATA_1;
   
@@ -225,6 +227,13 @@ export default function BrochureDetailPage() {
                 <MapPin className="w-4 h-4" />
                 <span className="underline cursor-pointer hover:text-gray-900">{DUMMY_DATA.region}</span>
               </div>
+              <span>·</span>
+              <button
+                onClick={() => openModal('report', { subjectType: 'brochure', subjectId: id || DUMMY_DATA.id })}
+                className="text-xs text-gray-400 hover:text-red-500 underline transition-colors"
+              >
+                부적절 요청 신고
+              </button>
             </div>
           </div>
 
@@ -255,6 +264,9 @@ export default function BrochureDetailPage() {
             <p className="text-gray-700 leading-relaxed whitespace-pre-wrap">
               {DUMMY_DATA.content}
             </p>
+            <div className="mt-6 p-4 bg-gray-50 rounded-xl border border-gray-200 text-xs text-gray-500">
+              <p>대리구매·대금 대납·대리실행(심부름·줄서기 대행 등)은 서비스 범위가 아니며, 플랫폼은 관여하지 않습니다.</p>
+            </div>
           </div>
 
           <hr className="my-8 border-gray-100" />

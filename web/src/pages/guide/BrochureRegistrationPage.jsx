@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuthStore } from '../../stores/authStore';
+import { useUiStore } from '../../stores/uiStore';
 import { canOfferOffline, verifiedLanguages } from '../../utils/guideLicense';
+import { detectProhibited } from '../../utils/ugcGuard';
 import AccordionSection from '../../components/common/AccordionSection';
 import ItineraryEditor from '../../components/common/ItineraryEditor';
 import { Plus, Trash2, Image as ImageIcon, Star, GripVertical, Check, Info, X } from 'lucide-react';
@@ -38,7 +40,8 @@ const DUMMY_BROCHURES = {
     onlinePrice: 15000,
     offlineAvailable: true,
     offlinePrice: 30000,
-    itinerary: { 1: [{ time: '09:00', title: '압구정 갤러리아 오픈런', note: '' }, { time: '11:00', title: '가로수길', note: '' }] },
+    // 배제: 오픈런 대기(대리 줄서기) 제거 -> 일반 투어
+    itinerary: { 1: [{ time: '09:00', title: '압구정 갤러리아 명품관 투어', note: '' }, { time: '11:00', title: '가로수길', note: '' }] },
     availability: ['mon', 'wed', 'fri'],
   },
   2: {
@@ -104,10 +107,12 @@ function SortableImageItem({ image, isThumbnail, onSetThumbnail, onRemove, disab
 }
 
 export default function BrochureRegistrationPage() {
-  const { role, user } = useAuthStore();
-  const navigate = useNavigate();
   const { id } = useParams();
   const isEditMode = !!id;
+  const navigate = useNavigate();
+
+  const { role, user } = useAuthStore();
+  const { openModal } = useUiStore();
 
   useEffect(() => {
     if (role !== 'guide') {
@@ -398,27 +403,43 @@ export default function BrochureRegistrationPage() {
       return;
     }
 
-    let finalLanguage = '한국어';
-    let finalContent = formData.content;
+    const executeSubmit = () => {
+      let finalLanguage = '한국어';
+      let finalContent = formData.content;
 
-    if (isAiTranslationOn && selectedTargetLang && !useOriginalText) {
-      finalLanguage = selectedTargetLang;
-      finalContent = savedTranslations[selectedTargetLang] || '';
-    }
+      if (isAiTranslationOn && selectedTargetLang && !useOriginalText) {
+        finalLanguage = selectedTargetLang;
+        finalContent = savedTranslations[selectedTargetLang] || '';
+      }
 
-    const payload = {
-      ...formData,
-      content: finalContent
+      const payload = {
+        ...formData,
+        content: finalContent
+      };
+
+      console.log({ action: 'submit_brochure_prototype', finalLanguage, finalContent });
+
+      if (isEditMode) {
+        console.log(`PUT /api/brochures/${id}`, payload);
+      } else {
+        console.log('POST /api/brochures', payload);
+      }
+      navigate('/guide/brochures');
     };
 
-    console.log({ action: 'submit_brochure_prototype', finalLanguage, finalContent });
-
-    if (isEditMode) {
-      console.log(`PUT /api/brochures/${id}`, payload);
+    const r = detectProhibited(formData.content);
+    if (r.matched) {
+      console.warn('[UGC-Guard]', { surface: 'brochure', category: r.category, keyword: r.keyword });
+      openModal('confirm', {
+        title: '요청 내용 확인',
+        message: '대리구매·줄서기 대행 등 심부름/대행은 나란이 서비스 범위가 아니에요. 계속 진행하시겠어요?',
+        confirmLabel: '계속 진행',
+        cancelLabel: '취소',
+        onConfirm: executeSubmit,
+      });
     } else {
-      console.log('POST /api/brochures', payload);
+      executeSubmit();
     }
-    navigate('/guide/brochures');
   };
 
   const sidebarItems = [
@@ -673,6 +694,9 @@ export default function BrochureRegistrationPage() {
                     </div>
                   </>
                 )}
+                <p className="text-xs text-gray-500 mt-2 leading-relaxed">
+                  가이드에게 대리구매·줄서기 대행 등 심부름/대행은 요청할 수 없어요. 나란이는 현지 경험·안내를 연결하는 서비스예요.
+                </p>
               </div>
 
               <div>

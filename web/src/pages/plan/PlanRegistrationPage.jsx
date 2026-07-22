@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuthStore } from '@/stores/authStore';
 import { usePlanStore } from '@/stores/usePlanStore';
+import { useUiStore } from '@/stores/uiStore';
+import { detectProhibited } from '@/utils/ugcGuard';
 import CalendarRangePicker from '@/components/common/CalendarRangePicker';
 import { Minus, Plus, Calendar as CalendarIcon, ChevronDown } from 'lucide-react';
 import { BROCHURE_THEMES } from '@/constants/themes';
@@ -28,6 +30,7 @@ export default function PlanRegistrationPage() {
   const navigate = useNavigate();
   const { isLoggedIn, user } = useAuthStore();
   const { createPlan, updatePlan, plans } = usePlanStore();
+  const { openModal } = useUiStore();
 
   const [region, setRegion] = useState('');
   const [dateRange, setDateRange] = useState([null, null]);
@@ -136,40 +139,57 @@ export default function PlanRegistrationPage() {
       alert('모든 필드를 입력해주세요.');
       return;
     }
-    if (isEditMode) {
-      updatePlan(parseInt(id, 10), {
-        region,
-        dateStart: startDate.toISOString().split('T')[0],
-        dateEnd: endDate.toISOString().split('T')[0],
-        headcount,
-        budgetMin: parseInt(budgetMin, 10),
-        budgetMax: parseInt(budgetMax, 10),
-        languages,
-        themes,
-        content,
-        offlineRequested
-      });
-      navigate(`/plans/${id}`, { replace: true });
-    } else {
-      // 더미 유저일 경우 101 번호를 유지하여 리스트에서 확인할 수 있게 함
-      const travelerId = user?.id === 1 ? 101 : (user?.id || Date.now());
 
-      createPlan({
-        travelerId,
-        travelerName: user?.name || '여행자',
-        region,
-        dateStart: startDate.toISOString().split('T')[0],
-        dateEnd: endDate.toISOString().split('T')[0],
-        headcount,
-        budgetMin: parseInt(budgetMin, 10),
-        budgetMax: parseInt(budgetMax, 10),
-        languages,
-        themes,
-        content,
-        offlineRequested
+    const executeSubmit = () => {
+      if (isEditMode) {
+        updatePlan(parseInt(id, 10), {
+          region,
+          dateStart: startDate.toISOString().split('T')[0],
+          dateEnd: endDate.toISOString().split('T')[0],
+          headcount,
+          budgetMin: parseInt(budgetMin, 10),
+          budgetMax: parseInt(budgetMax, 10),
+          languages,
+          themes,
+          content,
+          offlineRequested
+        });
+        navigate(`/plans/${id}`, { replace: true });
+      } else {
+        // 더미 유저일 경우 101 번호를 유지하여 리스트에서 확인할 수 있게 함
+        const travelerId = user?.id === 1 ? 101 : (user?.id || Date.now());
+
+        createPlan({
+          travelerId,
+          travelerName: user?.name || '여행자',
+          region,
+          dateStart: startDate.toISOString().split('T')[0],
+          dateEnd: endDate.toISOString().split('T')[0],
+          headcount,
+          budgetMin: parseInt(budgetMin, 10),
+          budgetMax: parseInt(budgetMax, 10),
+          languages,
+          themes,
+          content,
+          offlineRequested
+        });
+        
+        navigate('/plans');
+      }
+    };
+
+    const r = detectProhibited(content);
+    if (r.matched) {
+      console.warn('[UGC-Guard]', { surface: 'plan', category: r.category, keyword: r.keyword });
+      openModal('confirm', {
+        title: '요청 내용 확인',
+        message: '대리구매·줄서기 대행 등 심부름/대행은 나란이 서비스 범위가 아니에요. 계속 진행하시겠어요?',
+        confirmLabel: '계속 진행',
+        cancelLabel: '취소',
+        onConfirm: executeSubmit,
       });
-      
-      navigate('/plans');
+    } else {
+      executeSubmit();
     }
   };
 
@@ -323,6 +343,9 @@ export default function PlanRegistrationPage() {
             placeholder="예: 2~3일 일정, 로컬 맛집 위주로 다니고 싶어요. 영어 가능하신 가이드분이면 좋겠습니다."
             className="w-full border border-gray-300 rounded-lg px-4 py-3 h-32 resize-none focus:outline-none focus:border-[#F5A623]"
           />
+          <p className="text-xs text-gray-500 mt-1.5 leading-relaxed">
+            가이드에게 대리구매·줄서기 대행 등 심부름/대행은 요청할 수 없어요. 나란이는 현지 경험·안내를 연결하는 서비스예요.
+          </p>
         </section>
 
         {/* 오프라인 대면 동행 원함 */}
