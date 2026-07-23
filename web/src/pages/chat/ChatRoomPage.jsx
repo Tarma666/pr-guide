@@ -44,9 +44,20 @@ export default function ChatRoomPage(props) {
 
   // Stores
   const { user, role } = useAuthStore();
-  const { openModal } = useUiStore();
+  const { openModal, noticeSeen, markNoticeSeen } = useUiStore();
   const currentUserId = user?.id || 1; // dummy current user
   const isTraveler = role === 'traveler';
+
+  // Educational notice trigger for traveler
+  useEffect(() => {
+    if (isTraveler && noticeSeen?.chat === false) {
+      openModal('notice', {
+        title: '나란이 이용 안내',
+        message: '나란이는 현지 경험·안내를 연결하는 서비스예요. 가이드에게 대리구매·줄서기 대행 등 심부름/대행은 요청하거나 제공할 수 없습니다.'
+      });
+      markNoticeSeen('chat');
+    }
+  }, [isTraveler, noticeSeen?.chat, openModal, markNoticeSeen]);
 
   // State
   const [roomInfo, setRoomInfo] = useState(room);
@@ -57,7 +68,6 @@ export default function ChatRoomPage(props) {
   const [isBookingSheetOpen, setIsBookingSheetOpen] = useState(false);
   const [isScheduleProposalOpen, setIsScheduleProposalOpen] = useState(false);
   const [isHeaderItineraryOpen, setIsHeaderItineraryOpen] = useState(false);
-  const [showUgcBanner, setShowUgcBanner] = useState(true);
   
   // Action Menu State (for booked status)
   const [isActionMenuOpen, setIsActionMenuOpen] = useState(false);
@@ -145,16 +155,8 @@ export default function ChatRoomPage(props) {
     const r = detectProhibited(inputValue);
     if (r.matched) {
       console.warn('[UGC-Guard]', { surface: 'chat', category: r.category, keyword: r.keyword });
-      openModal('confirm', {
-        title: '요청 내용 확인',
-        message: '대리구매·줄서기 대행 등 심부름/대행은 나란이 서비스 범위가 아니에요. 계속 진행하시겠어요?',
-        confirmLabel: '계속 진행',
-        cancelLabel: '취소',
-        onConfirm: executeSend,
-      });
-    } else {
-      executeSend();
     }
+    executeSend();
   };
 
   const handleAcceptAgreement = (msgId) => {
@@ -338,17 +340,6 @@ export default function ChatRoomPage(props) {
 
       {roomInfo ? (
         <>
-          {showUgcBanner && (
-            <div className="bg-[#FFF4E0] border-b border-[#FFE0B2] px-4 py-2.5 flex items-center justify-between text-xs text-[#E08C10] shrink-0">
-              <span>가이드에게 대리구매·줄서기 대행 등 심부름/대행은 요청할 수 없어요. 나란이는 현지 경험·안내를 연결하는 서비스예요.</span>
-              <button 
-                onClick={() => setShowUgcBanner(false)} 
-                className="ml-2 text-[#E08C10] hover:text-[#B36B00] font-bold px-1"
-              >
-                ✕
-              </button>
-            </div>
-          )}
           {/* 메시지 목록만 스크롤 */}
       <div 
         ref={scrollContainerRef}

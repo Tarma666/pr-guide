@@ -47,6 +47,7 @@ const DUMMY_DATA_1 = {
     ],
   },
   reviews: [
+    // 검증용 - C3 moderation, 검증 후 정리
     {
       id: 1,
       type: 'brochure',
@@ -55,7 +56,9 @@ const DUMMY_DATA_1 = {
       date: '2025.06.01',
       comment: '정말 좋았어요! 친절한 안내 감사합니다.',
       ratings: { 소통: 5, 친절도: 5, '정보 유용성': 4, '시간 준수': 5 },
+      moderationStatus: 'reported',
     },
+    // 검증용 - C3 moderation, 검증 후 정리
     {
       id: 2,
       type: 'brochure',
@@ -64,8 +67,9 @@ const DUMMY_DATA_1 = {
       date: '2025.05.28',
       comment: '알찬 시간이었습니다.',
       ratings: { 소통: 5, 친절도: 4, '정보 유용성': 5, '시간 준수': 5 },
+      moderationStatus: 'blinded',
     }
-    ]
+  ]
 };
 
 const DUMMY_DATA_999 = {
@@ -264,9 +268,6 @@ export default function BrochureDetailPage() {
             <p className="text-gray-700 leading-relaxed whitespace-pre-wrap">
               {DUMMY_DATA.content}
             </p>
-            <div className="mt-6 p-4 bg-gray-50 rounded-xl border border-gray-200 text-xs text-gray-500">
-              <p>대리구매·대금 대납·대리실행(심부름·줄서기 대행 등)은 서비스 범위가 아니며, 플랫폼은 관여하지 않습니다.</p>
-            </div>
           </div>
 
           <hr className="my-8 border-gray-100" />

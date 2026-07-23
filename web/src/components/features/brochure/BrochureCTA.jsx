@@ -221,6 +221,9 @@ export default function BrochureCTA({
               <p className="text-[11px] text-gray-400 mt-1 leading-tight">
                 결제 금액은 가이드 서비스 요금이며, 식사·입장료·교통비 등은 별도로 현장에서 직접 결제하셔야 합니다
               </p>
+              <p className="text-[11px] text-gray-400 mt-1 leading-tight">
+                대리구매·대금 대납·대리실행(심부름·줄서기 대행 등)은 서비스 범위가 아니며, 플랫폼은 관여하지 않습니다.
+              </p>
             </div>
           )}
           
@@ -270,6 +273,9 @@ export default function BrochureCTA({
               )}
               <p className="text-[9px] text-gray-400 leading-[1.1] break-keep pr-2">
                 결제 금액은 가이드 서비스 요금이며, 식사·입장료·교통비 등은 별도로 현장에서 직접 결제하셔야 합니다
+              </p>
+              <p className="text-[9px] text-gray-400 leading-[1.1] break-keep pr-2 mt-0.5">
+                대리구매·대금 대납·대리실행(심부름·줄서기 대행 등)은 서비스 범위가 아니며, 플랫폼은 관여하지 않습니다.
               </p>
             </div>
             <div>

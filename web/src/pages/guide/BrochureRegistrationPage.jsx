@@ -112,13 +112,24 @@ export default function BrochureRegistrationPage() {
   const navigate = useNavigate();
 
   const { role, user } = useAuthStore();
-  const { openModal } = useUiStore();
+  const { openModal, noticeSeen, markNoticeSeen } = useUiStore();
 
   useEffect(() => {
     if (role !== 'guide') {
       navigate('/explore', { replace: true });
     }
   }, [role, navigate]);
+
+  // Educational notice trigger for guide
+  useEffect(() => {
+    if (role === 'guide' && noticeSeen?.brochure === false) {
+      openModal('notice', {
+        title: '나란이 이용 안내',
+        message: '나란이는 현지 경험·안내를 연결하는 서비스예요. 가이드에게 대리구매·줄서기 대행 등 심부름/대행은 요청하거나 제공할 수 없습니다.'
+      });
+      markNoticeSeen('brochure');
+    }
+  }, [role, noticeSeen?.brochure, openModal, markNoticeSeen]);
 
   const [formData, setFormData] = useState({
     title: '',
@@ -430,16 +441,8 @@ export default function BrochureRegistrationPage() {
     const r = detectProhibited(formData.content);
     if (r.matched) {
       console.warn('[UGC-Guard]', { surface: 'brochure', category: r.category, keyword: r.keyword });
-      openModal('confirm', {
-        title: '요청 내용 확인',
-        message: '대리구매·줄서기 대행 등 심부름/대행은 나란이 서비스 범위가 아니에요. 계속 진행하시겠어요?',
-        confirmLabel: '계속 진행',
-        cancelLabel: '취소',
-        onConfirm: executeSubmit,
-      });
-    } else {
-      executeSubmit();
     }
+    executeSubmit();
   };
 
   const sidebarItems = [
@@ -694,9 +697,6 @@ export default function BrochureRegistrationPage() {
                     </div>
                   </>
                 )}
-                <p className="text-xs text-gray-500 mt-2 leading-relaxed">
-                  가이드에게 대리구매·줄서기 대행 등 심부름/대행은 요청할 수 없어요. 나란이는 현지 경험·안내를 연결하는 서비스예요.
-                </p>
               </div>
 
               <div>

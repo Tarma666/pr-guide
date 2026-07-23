@@ -30,7 +30,17 @@ export default function PlanRegistrationPage() {
   const navigate = useNavigate();
   const { isLoggedIn, user } = useAuthStore();
   const { createPlan, updatePlan, plans } = usePlanStore();
-  const { openModal } = useUiStore();
+  const { openModal, noticeSeen, markNoticeSeen } = useUiStore();
+
+  useEffect(() => {
+    if (noticeSeen?.plan === false) {
+      openModal('notice', {
+        title: '나란이 이용 안내',
+        message: '나란이는 현지 경험·안내를 연결하는 서비스예요. 가이드에게 대리구매·줄서기 대행 등 심부름/대행은 요청하거나 제공할 수 없습니다.'
+      });
+      markNoticeSeen('plan');
+    }
+  }, [noticeSeen?.plan, openModal, markNoticeSeen]);
 
   const [region, setRegion] = useState('');
   const [dateRange, setDateRange] = useState([null, null]);
@@ -181,16 +191,8 @@ export default function PlanRegistrationPage() {
     const r = detectProhibited(content);
     if (r.matched) {
       console.warn('[UGC-Guard]', { surface: 'plan', category: r.category, keyword: r.keyword });
-      openModal('confirm', {
-        title: '요청 내용 확인',
-        message: '대리구매·줄서기 대행 등 심부름/대행은 나란이 서비스 범위가 아니에요. 계속 진행하시겠어요?',
-        confirmLabel: '계속 진행',
-        cancelLabel: '취소',
-        onConfirm: executeSubmit,
-      });
-    } else {
-      executeSubmit();
     }
+    executeSubmit();
   };
 
   return (
@@ -343,9 +345,6 @@ export default function PlanRegistrationPage() {
             placeholder="예: 2~3일 일정, 로컬 맛집 위주로 다니고 싶어요. 영어 가능하신 가이드분이면 좋겠습니다."
             className="w-full border border-gray-300 rounded-lg px-4 py-3 h-32 resize-none focus:outline-none focus:border-[#F5A623]"
           />
-          <p className="text-xs text-gray-500 mt-1.5 leading-relaxed">
-            가이드에게 대리구매·줄서기 대행 등 심부름/대행은 요청할 수 없어요. 나란이는 현지 경험·안내를 연결하는 서비스예요.
-          </p>
         </section>
 
         {/* 오프라인 대면 동행 원함 */}

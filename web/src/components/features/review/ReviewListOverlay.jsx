@@ -4,6 +4,8 @@ import { useInView } from 'react-intersection-observer';
 import { ChevronLeft, X, Star } from 'lucide-react';
 import useScrollLock from '../../../hooks/useScrollLock';
 import ImageWithFallback from '../../common/ImageWithFallback';
+import { useUiStore } from '../../../stores/uiStore';
+import { isBlinded, isRemoved, canReport } from '../../../utils/reviewModeration';
 
 // --- 더미 데이터 생성기 ---
 export const generateDummyReviews = (type, count) => {
@@ -44,6 +46,11 @@ export const generateDummyReviews = (type, count) => {
           { name: '신뢰도', score: c4 }
         ];
 
+    // 검증용 - C3 moderation, 검증 후 정리
+    let modStatus = 'visible';
+    if (i === 1) modStatus = 'reported';
+    if (i === 2) modStatus = 'blinded';
+
     return {
       id: `${type}-${i}`,
       reviewerName: names[Math.floor(Math.random() * names.length)],
@@ -51,7 +58,8 @@ export const generateDummyReviews = (type, count) => {
       date: `2025.0${Math.floor(Math.random() * 5) + 1}.${Math.floor(Math.random() * 28) + 1}`,
       overallRating: Number(overall),
       categoryRatings: categories,
-      comment: comments[Math.floor(Math.random() * comments.length)]
+      comment: comments[Math.floor(Math.random() * comments.length)],
+      moderationStatus: modStatus,
     };
   }).sort((a, b) => new Date(b.date) - new Date(a.date)); // 최신순 (더미 정렬)
 };
@@ -61,31 +69,65 @@ export const DUMMY_GUIDE_REVIEWS = generateDummyReviews('guide', 18);
 
 // --- 서브 컴포넌트: 리뷰 카드 ---
 export const ReviewCard = ({ review }) => {
+  const { openModal } = useUiStore();
+  const blinded = isBlinded(review);
+
   return (
     <div className="flex flex-col border-b border-gray-100 py-6 last:border-0">
       <div className="flex items-center gap-3 mb-3">
         <ImageWithFallback src={review.reviewerImage} alt={review.reviewerName} fallbackType="avatar" initial={review.reviewerName} className="w-10 h-10 rounded-full object-cover bg-gray-100" />
         <div className="flex-1">
           <div className="font-bold text-gray-900 text-sm">{review.reviewerName}</div>
-          <div className="text-xs text-gray-500">{review.date}</div>
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-gray-500">{review.date}</span>
+            {canReport(review) && (
+              <button
+                onClick={() => {
+                  // C3 mock: 신고 로그만, 상태전이는 서버/admin
+                  const reviewId = review.id || review.reviewerName;
+                  openModal('report', {
+                    subjectType: 'review',
+                    subjectId: reviewId,
+                    onConfirm: (reason) => {
+                      // C3 mock: 신고 로그만, 상태전이는 서버/admin
+                      console.log('[ReviewReport]', { reviewId, reason });
+                    }
+                  });
+                }}
+                className="text-xs text-gray-400 hover:text-red-500 underline transition-colors"
+              >
+                신고
+              </button>
+            )}
+          </div>
         </div>
-        <div className="flex items-center gap-1 bg-orange-50 px-2 py-1 rounded-lg">
-          <Star className="w-4 h-4 text-[#F5A623] fill-[#F5A623]" />
-          <span className="font-extrabold text-[#F5A623] text-sm">{review.overallRating.toFixed(1)}</span>
-        </div>
+        {!blinded && (
+          <div className="flex items-center gap-1 bg-orange-50 px-2 py-1 rounded-lg">
+            <Star className="w-4 h-4 text-[#F5A623] fill-[#F5A623]" />
+            <span className="font-extrabold text-[#F5A623] text-sm">{review.overallRating.toFixed(1)}</span>
+          </div>
+        )}
       </div>
       
-      <div className="flex flex-wrap gap-1.5 text-[11px] text-gray-600 mb-3">
-        {review.categoryRatings.map((cat, idx) => (
-          <span key={idx} className="bg-gray-50 px-2 py-1 rounded-md border border-gray-100 font-medium">
-            {cat.name} <span className="text-[#F5A623] font-bold ml-0.5">{cat.score}</span>
-          </span>
-        ))}
-      </div>
+      {blinded ? (
+        <div className="bg-gray-100 p-3 rounded-lg text-xs text-gray-500 font-medium">
+          임시조치된 리뷰입니다.
+        </div>
+      ) : (
+        <>
+          <div className="flex flex-wrap gap-1.5 text-[11px] text-gray-600 mb-3">
+            {review.categoryRatings.map((cat, idx) => (
+              <span key={idx} className="bg-gray-50 px-2 py-1 rounded-md border border-gray-100 font-medium">
+                {cat.name} <span className="text-[#F5A623] font-bold ml-0.5">{cat.score}</span>
+              </span>
+            ))}
+          </div>
 
-      <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">
-        {review.comment}
-      </p>
+          <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">
+            {review.comment}
+          </p>
+        </>
+      )}
     </div>
   );
 };
@@ -243,7 +285,7 @@ export default function ReviewListOverlay({ isOpen, onClose, initialTab = 'broch
 
           {/* 리스트 */}
           <div className="px-6 pb-6">
-            {currentDisplayData.map((review) => (
+            {currentDisplayData.filter(review => !isRemoved(review)).map((review) => (
               <ReviewCard key={review.id} review={review} />
             ))}
             

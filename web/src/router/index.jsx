@@ -5,6 +5,7 @@ import AuthLayout from '@/components/layout/AuthLayout';
 
 import AuthModal from '@/components/features/auth/AuthModal';
 import ConfirmModal from '@/components/common/ConfirmModal';
+import NoticeModal from '@/components/common/NoticeModal';
 import ReportModal from '@/components/features/report/ReportModal';
 import WishlistOverlay from '@/components/features/brochure/WishlistOverlay';
 import PhoneVerificationModal from '@/components/features/auth/PhoneVerificationModal';
@@ -36,6 +37,7 @@ const GlobalLayout = () => (
     <Outlet />
     <AuthModal />
     <ConfirmModal />
+    <NoticeModal />
     <ReportModal />
     <WishlistOverlay />
     <PhoneVerificationModal />
