@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../../stores/authStore';
 import GuidePlanBoard from '../../components/features/plan/GuidePlanBoard';
-import { Store, ClipboardList } from 'lucide-react';
+import GuideSubTabs from '../../components/features/guide/GuideSubTabs';
 
 const INITIAL_DUMMY_DATA = [
   {
@@ -44,11 +44,14 @@ const INITIAL_DUMMY_DATA = [
 export default function GuideBrochuresPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const location = useLocation();
   const { role } = useAuthStore();
   
   // 빈 배열 테스트용으로 DUMMY_DATA를 사용합니다.
   const [brochures, setBrochures] = useState(INITIAL_DUMMY_DATA);
-  const [mainTab, setMainTab] = useState('brochures');
+  const [mainTab, setMainTab] = useState(
+    location.state?.tab === 'plan_board' ? 'plan_board' : 'brochures'
+  );
 
   // 가이드 role 가드
   useEffect(() => {
@@ -84,20 +87,13 @@ export default function GuideBrochuresPage() {
             )}
           </div>
           
-          <div className="inline-flex bg-[#F3F4F6] p-1 rounded-full self-start lg:hidden">
-            <button
-              onClick={() => setMainTab('brochures')}
-              className={`flex items-center gap-1.5 px-4 py-2 text-sm font-bold rounded-full transition-all duration-200 ${mainTab === 'brochures' ? 'bg-white text-[#B86E0A] shadow-sm' : 'text-[#6B7280] bg-transparent'}`}
-            >
-              <Store size={16} /> 내 브로셔 관리
-            </button>
-            <button
-              onClick={() => setMainTab('plan_board')}
-              className={`flex items-center gap-1.5 px-4 py-2 text-sm font-bold rounded-full transition-all duration-200 ${mainTab === 'plan_board' ? 'bg-white text-[#B86E0A] shadow-sm' : 'text-[#6B7280] bg-transparent'}`}
-            >
-              <ClipboardList size={16} /> 플랜 게시판
-            </button>
-          </div>
+          <GuideSubTabs
+            active={mainTab}
+            onSelect={(id) => {
+              if (id === 'reviews') navigate('/reviews');
+              else setMainTab(id);
+            }}
+          />
         </div>
       </div>
 

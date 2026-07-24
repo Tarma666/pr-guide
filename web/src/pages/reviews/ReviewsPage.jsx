@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Star } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { isBlinded, isRemoved, canReport } from '../../utils/reviewModeration';
+import GuideSubTabs from '../../components/features/guide/GuideSubTabs';
 
 const GUIDE_BROCHURE_REVIEWS = [
   { reviewerName: '김여행', brochureTitle: '서울 강남 현지인 투어', overallRating: 4.5, categoryRatings: [{name:'소통',score:5},{name:'친절도',score:4},{name:'정보 유용성',score:4},{name:'시간 준수',score:5}], comment: '정말 좋았어요!', createdAt: '2026-06-15', moderationStatus: 'visible' },
@@ -114,6 +115,16 @@ export default function ReviewsPage() {
       <div className="sticky top-0 bg-white border-b border-gray-200 z-10">
         <div className="px-4 py-4 lg:px-8">
           <h1 className="text-xl font-bold text-gray-900">리뷰</h1>
+        </div>
+        <div className="px-4 lg:px-8 pb-3 lg:hidden">
+          <GuideSubTabs
+            active="reviews"
+            onSelect={(id) => {
+              if (id === 'reviews') return;
+              if (id === 'plan_board') navigate('/guide/brochures', { state: { tab: 'plan_board' } });
+              else navigate('/guide/brochures');
+            }}
+          />
         </div>
         <div className="flex space-x-6 px-4 lg:px-8 border-b border-transparent">
           {guideTabs.map((tab) => (
