@@ -82,18 +82,7 @@ export const ReviewCard = ({ review }) => {
             <span className="text-xs text-gray-500">{review.date}</span>
             {canReport(review) && (
               <button
-                onClick={() => {
-                  // C3 mock: 신고 로그만, 상태전이는 서버/admin
-                  const reviewId = review.id || review.reviewerName;
-                  openModal('report', {
-                    subjectType: 'review',
-                    subjectId: reviewId,
-                    onConfirm: (reason) => {
-                      // C3 mock: 신고 로그만, 상태전이는 서버/admin
-                      console.log('[ReviewReport]', { reviewId, reason });
-                    }
-                  });
-                }}
+                onClick={() => openModal('report', { subjectType: 'review', subjectId: review.id ?? review.reviewerName })}
                 className="text-xs text-gray-400 hover:text-red-500 underline transition-colors"
               >
                 신고
