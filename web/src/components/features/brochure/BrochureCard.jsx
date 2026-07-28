@@ -163,7 +163,7 @@ export default function BrochureCard({
         <span className="font-bold text-lg">
           ₩{displayPrice?.toLocaleString() || 0}
         </span>
-        <span className="text-sm font-normal text-gray-500"> / 시간~</span>
+        <span className="text-sm font-normal text-gray-500"> / 1일~</span>
       </div>
     </div>
   );

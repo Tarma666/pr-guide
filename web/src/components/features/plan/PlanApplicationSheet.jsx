@@ -193,7 +193,7 @@ export default function PlanApplicationSheet({
               onClick={() => {
                 openModal('confirm', {
                   title: '지원을 철회하시겠습니까?',
-                  content: '철회 후에는 되돌릴 수 없습니다.',
+                  message: '철회 후에는 되돌릴 수 없습니다.',
                   confirmLabel: '철회하기',
                   cancelLabel: '취소',
                   onConfirm: () => {

@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useInView } from 'react-intersection-observer';
@@ -11,6 +11,7 @@ import ReviewListOverlay from '../../components/features/review/ReviewListOverla
 import { useUiStore } from '../../stores/uiStore';
 import BookingRequestSheet from '../../components/features/chat/BookingRequestSheet';
 import GuideLicenseBadge from '../../components/features/guide/GuideLicenseBadge';
+import { DUMMY_DATA as BROCHURES_DATA } from '../../mocks/brochuresData';
 
 // 더미 데이터
 const DUMMY_DATA_1 = {
@@ -119,7 +120,11 @@ export default function BrochureDetailPage() {
   const { openModal } = useUiStore();
 
   const DUMMY_DATA = id === '999' ? DUMMY_DATA_999 : DUMMY_DATA_1;
-  
+
+  const guardBrochure = id === '999' 
+    ? DUMMY_DATA_999 
+    : (id === '1' ? DUMMY_DATA_1 : BROCHURES_DATA.find(b => String(b.id) === String(id)));
+
   const [activeTab, setActiveTab] = useState('overview');
   const [isWishlisted, setIsWishlisted] = useState(false);
   
@@ -138,6 +143,13 @@ export default function BrochureDetailPage() {
     rootMargin: "-80px 0px 0px 0px" // 헤더 높이 등을 고려한 마진
   });
 
+  useEffect(() => {
+    if (!guardBrochure || guardBrochure.status === 'inactive') {
+      alert('현재 볼 수 없는 브로셔입니다.');
+      navigate('/explore', { replace: true });
+    }
+  }, [guardBrochure, navigate]);
+
   const scrollToSection = (sectionId, ref) => {
     setActiveTab(sectionId);
     if (ref.current) {
@@ -154,6 +166,8 @@ export default function BrochureDetailPage() {
     { id: 'location', label: '위치', ref: locationRef },
     { id: 'guide', label: '가이드', ref: guideRef },
   ];
+
+  if (!guardBrochure || guardBrochure.status === 'inactive') return null;
 
   return (
     <div className="min-h-screen bg-white pb-32 lg:pb-12">
